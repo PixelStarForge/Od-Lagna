@@ -10,6 +10,7 @@ import {
 import { getAnimeCatalog } from "../lib/anime-loader";
 import { SearchHeroButton } from "../components/SearchHeroButton";
 import { HomeDownloadSection } from "../components/HomeDownloadSection";
+import { Badge, buttonVariants } from "../components/ui";
 
 export default function HomePage() {
   const stats = getContentStats();
@@ -26,9 +27,9 @@ export default function HomePage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-16">
       {/* Hero Section */}
       <section className="text-center max-w-3xl mx-auto space-y-6">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)]">
+        <Badge variant="accent" size="md" className="font-mono font-medium">
           <span>Answers of Od-Lagna</span>
-        </div>
+        </Badge>
 
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[var(--text-main)]">
           Every Tappei Q&amp;A. <br />
@@ -43,7 +44,7 @@ export default function HomePage() {
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <Link
             href="/browse"
-            className="px-6 py-3 rounded-lg text-sm font-semibold bg-[var(--accent-solid)] text-white hover:bg-[var(--accent-solid-hover)] transition-colors shadow-xs"
+            className={buttonVariants({ variant: "primary", size: "lg" })}
           >
             Browse Archive Index
           </Link>

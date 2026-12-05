@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } fr
 import Link from "next/link";
 import { TimelineEra, TimelineEvent, TimelineIfRoute, TimelineIfEvent } from "../lib/schema";
 import { CustomSelect, SelectOption } from "./CustomSelect";
+import { Button, Modal } from "./ui";
 
 interface TimelineClientProps {
   eras: TimelineEra[];
@@ -2891,7 +2892,7 @@ export function TimelineClient({ eras, events, initialIfRoutes }: TimelineClient
                   </div>
                 </div>
 
-                <div className="max-h-72 overflow-y-auto space-y-1 py-0.5">
+                <div className="max-h-72 overflow-y-auto ui-scrollbar space-y-1 py-0.5">
                   {ifRoutes.map((r) => {
                     const th = IF_ROUTE_THEMES[r.slug];
                     const isSelected = selectedIfSlugs.includes(r.slug);
@@ -4208,7 +4209,7 @@ export function TimelineClient({ eras, events, initialIfRoutes }: TimelineClient
           onClick={handleCloseModal}
         >
           <div
-            className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-xl space-y-5 animate-in zoom-in-95 duration-150 select-text"
+            className="w-full max-w-xl max-h-[90vh] overflow-y-auto ui-scrollbar rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl space-y-5 animate-in zoom-in-95 duration-150 select-text"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Image Header (if event has image) */}
@@ -4518,39 +4519,26 @@ export function TimelineClient({ eras, events, initialIfRoutes }: TimelineClient
       )}
 
       {/* Controls & Shortcuts Guide Modal */}
-      {isControlsModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="controls-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
-          onClick={() => setIsControlsModalOpen(false)}
-        >
-          <div
-            className="w-full max-w-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-2xl shadow-2xl p-6 sm:p-7 space-y-6 max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
-              <div>
-                <h3 id="controls-modal-title" className="text-lg sm:text-xl font-bold text-[var(--text-main)]">
-                  Canvas Navigation &amp; Controls
-                </h3>
-                <p className="text-xs text-[var(--text-muted)] mt-1">
-                  How to operate and navigate the Re:Zero interactive multiverse timeline
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsControlsModalOpen(false)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer shrink-0"
-                aria-label="Close controls guide"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
+      <Modal
+        open={isControlsModalOpen}
+        onOpenChange={setIsControlsModalOpen}
+        maxWidth="2xl"
+        title="Canvas Navigation & Controls"
+        description="How to operate and navigate the Re:Zero interactive multiverse timeline"
+        closeLabel="Close controls guide"
+        bodyClassName="p-6 sm:p-7 space-y-6"
+        footer={
+          <div className="w-full flex items-center justify-end">
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setIsControlsModalOpen(false)}
+            >
+              Got it, back to timeline
+            </Button>
+          </div>
+        }
+      >
 
             {/* Mouse & Trackpad Navigation Section */}
             <div className="space-y-3">
@@ -4721,19 +4709,7 @@ export function TimelineClient({ eras, events, initialIfRoutes }: TimelineClient
               </div>
             </div>
 
-            {/* Footer */}
-            <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-end">
-              <button
-                type="button"
-                onClick={() => setIsControlsModalOpen(false)}
-                className="px-5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent)]/90 text-white font-semibold text-xs transition-colors cursor-pointer shadow-md"
-              >
-                Got it, back to timeline
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 }

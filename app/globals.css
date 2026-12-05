@@ -1,18 +1,24 @@
 @layer ui-sdk;
 @import "tailwindcss";
+@import "@ui-sdk/core/web.css";
+
+@layer ui-sdk {
+  :where([data-slot][hidden]:not([hidden="until-found"])) {
+    display: none !important;
+  }
+}
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 :root {
   color-scheme: light dark;
-  --scrollbar-thumb: var(--border-strong);
-  --scrollbar-track: transparent;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-  scrollbar-width: thin;
+  accent-color: var(--accent);
+
   --bg-main: #fbfbfb;
   --bg-surface: #ffffff;
   --bg-elevated: #f4f4f5;
@@ -35,17 +41,33 @@
   --unverified-bg: #fffbeb;
   --unverified-border: #fde68a;
 
-  /* ui-sdk design tokens mapped to theme */
+  /* Scrollbar tokens (>= 3:1 thumb contrast against track) */
+  --scrollbar-thumb: #71717a;
+  --scrollbar-thumb-hover: #52525b;
+  --scrollbar-track: #f4f4f5;
+
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: auto;
+
+  /* ui-sdk design tokens mapped explicitly for .dark toggle parity */
   --ui-background: var(--bg-surface);
   --ui-foreground: var(--text-main);
   --ui-muted: var(--bg-elevated);
   --ui-muted-foreground: var(--text-muted);
   --ui-border: var(--border-subtle);
   --ui-input: var(--border-strong);
-  --ui-primary: var(--accent);
+  --ui-primary: var(--accent-solid);
   --ui-primary-foreground: #ffffff;
+  --ui-destructive: var(--accent-solid);
+  --ui-ring: color-mix(in srgb, var(--accent) 16%, transparent);
+  --ui-ring-border: var(--border-strong);
+  --ui-overlay: rgba(9, 9, 11, 0.58);
+  --ui-shadow:
+    0 1px 2px rgba(9, 9, 11, 0.06),
+    0 10px 28px -8px rgba(9, 9, 11, 0.16);
   --ui-radius: 0.5rem;
   --ui-font-sans: var(--font-sans);
+  --ui-font-mono: var(--font-mono);
 }
 
 .dark {
@@ -72,15 +94,25 @@
   --unverified-bg: #451a03;
   --unverified-border: #78350f;
 
-  /* ui-sdk design tokens in dark mode */
+  --scrollbar-thumb: #71717a;
+  --scrollbar-thumb-hover: #a1a1aa;
+  --scrollbar-track: #18181b;
+
   --ui-background: var(--bg-surface);
   --ui-foreground: var(--text-main);
   --ui-muted: var(--bg-elevated);
   --ui-muted-foreground: var(--text-muted);
   --ui-border: var(--border-subtle);
   --ui-input: var(--border-strong);
-  --ui-primary: var(--accent);
+  --ui-primary: var(--accent-solid);
   --ui-primary-foreground: #ffffff;
+  --ui-destructive: var(--accent-solid);
+  --ui-ring: color-mix(in srgb, var(--accent) 20%, transparent);
+  --ui-ring-border: var(--border-strong);
+  --ui-overlay: rgba(0, 0, 0, 0.72);
+  --ui-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 12px 32px -8px rgba(0, 0, 0, 0.68);
 }
 
 body {
@@ -93,36 +125,57 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom typography classes */
+::selection {
+  background-color: var(--accent-bg);
+  color: var(--accent-text);
+}
+
+/* Reading prose typography */
 .font-prose {
   font-family: var(--font-sans);
   line-height: 1.68;
   letter-spacing: -0.01em;
 }
 
-/* Smooth transitions for theme toggle & modals */
 *, *::before, *::after {
   box-sizing: border-box;
 }
 
-/* Scrollbar styling */
+/* Unified scrollbar styling for internal scrollable panels, lists, and modals */
+.ui-scrollbar {
+  --scrollbar-thumb: #71717a;
+  --scrollbar-track: var(--bg-surface);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+.dark .ui-scrollbar {
+  --scrollbar-thumb: #71717a;
+  --scrollbar-track: var(--bg-surface);
+}
+
 @supports not (scrollbar-color: auto) {
+  .ui-scrollbar {
+    scrollbar-width: auto;
+  }
+
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
   }
 
   ::-webkit-scrollbar-track {
-    background: transparent;
+    background: var(--scrollbar-track);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: var(--border-strong);
-    border-radius: 3px;
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+    border: 2px solid var(--scrollbar-track);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--text-faint);
+    background: var(--scrollbar-thumb-hover);
   }
 }
 
@@ -133,6 +186,10 @@ body {
 }
 
 @supports not (scrollbar-color: auto) {
+  .timeline-scrollbar {
+    scrollbar-width: auto;
+  }
+
   .timeline-scrollbar::-webkit-scrollbar {
     height: 8px;
   }
@@ -246,4 +303,3 @@ html, body {
   touch-action: pan-x pan-y;
   -webkit-text-size-adjust: 100%;
 }
-

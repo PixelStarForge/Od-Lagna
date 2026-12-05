@@ -9,6 +9,7 @@ import { usePreferences } from "../lib/preferences";
 import { formatQnaDate, getEntryDate } from "../lib/date-utils";
 import { BookmarkButton } from "./BookmarkButton";
 import { useShareModal } from "../lib/share";
+import { Badge, Button, Card, DateBadge, VerificationBadge } from "./ui";
 
 interface TriviaCardProps {
   entry: TriviaEntry;
@@ -63,40 +64,6 @@ export function TriviaCard({ entry, onTagClick, unmaskSpoiler = false }: TriviaC
     }
   };
 
-  // Verification Badge markup
-  const verificationBadge = entry.verified ? (
-    <span
-      title="Verified with primary source"
-      className="inline-flex items-center gap-1 font-semibold px-2 sm:px-2.5 py-0.5 rounded-full bg-[var(--verified-bg)] text-[var(--verified-text)] border border-[var(--verified-border)] text-xs"
-    >
-      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-      </svg>
-      <span>Verified</span>
-    </span>
-  ) : (
-    <span
-      title="Awaiting primary citation verification"
-      className="inline-flex items-center gap-1 font-semibold px-2 sm:px-2.5 py-0.5 rounded-full bg-[var(--unverified-bg)] text-[var(--unverified-text)] border border-[var(--unverified-border)] text-xs"
-    >
-      <span className="font-bold text-xs">!</span>
-      <span>Unverified</span>
-    </span>
-  );
-
-  // Statement Date Badge markup
-  const dateBadge = dateFormatted ? (
-    <span
-      title={`Statement Date: ${rawDate}`}
-      className="inline-flex items-center gap-1.5 font-mono text-xs px-2 sm:px-2.5 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-muted)]"
-    >
-      <svg className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-      </svg>
-      <span>{dateFormatted}</span>
-    </span>
-  ) : null;
-
   // Arc Badge markup
   const arcBadge = (
     <>
@@ -129,9 +96,10 @@ export function TriviaCard({ entry, onTagClick, unmaskSpoiler = false }: TriviaC
   );
 
   return (
-    <article
+    <Card
       id={`trivia-${entry.id}`}
-      className="group relative rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 transition-all hover:border-[var(--border-strong)] shadow-xs space-y-4"
+      padding="md"
+      className="group relative transition-all hover:border-[var(--border-strong)] shadow-xs space-y-4"
     >
       {/* Top Meta Bar */}
       <div className="space-y-2 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-3 text-xs sm:text-sm">
@@ -139,17 +107,17 @@ export function TriviaCard({ entry, onTagClick, unmaskSpoiler = false }: TriviaC
         <div className="flex items-center justify-between sm:justify-start gap-2 min-w-0">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 sm:flex-initial">
             {/* Trivia Type Badge */}
-            <span className="font-mono text-[11px] sm:text-[12px] font-bold px-2 sm:px-2.5 py-0.5 rounded border border-[var(--accent-border)] text-[var(--accent)] tracking-wider shrink-0">
+            <Badge variant="mono" size="xs" className="text-[11px] sm:text-xs px-2 sm:px-2.5 shrink-0">
               TRIVIA
-            </span>
+            </Badge>
 
             {/* Arc / Route Badge */}
             {arcBadge}
 
             {/* Desktop-only: Verification and Date Badges */}
             <div className="hidden sm:flex items-center gap-2">
-              {verificationBadge}
-              {dateBadge}
+              <VerificationBadge verified={entry.verified} />
+              <DateBadge formattedDate={dateFormatted} rawDate={rawDate} />
             </div>
           </div>
 
@@ -163,8 +131,8 @@ export function TriviaCard({ entry, onTagClick, unmaskSpoiler = false }: TriviaC
         <div className="flex items-center justify-between gap-2 pt-0.5 sm:pt-0">
           {/* Mobile-only Left: Verification and Date Badges */}
           <div className="flex sm:hidden items-center gap-1.5 flex-wrap">
-            {verificationBadge}
-            {dateBadge}
+            <VerificationBadge verified={entry.verified} />
+            <DateBadge formattedDate={dateFormatted} rawDate={rawDate} />
           </div>
 
           {/* Actions & Permalink */}
@@ -224,13 +192,14 @@ export function TriviaCard({ entry, onTagClick, unmaskSpoiler = false }: TriviaC
               The author statement and tags contain narrative revelations beyond your current story cutoff.
             </p>
           </div>
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => setIsManuallyRevealed(true)}
-            className="px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer whitespace-nowrap shadow-2xs shrink-0"
+            className="whitespace-nowrap shrink-0"
           >
             Reveal Spoiler
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="space-y-4 animate-in fade-in">
@@ -345,24 +314,25 @@ export function TriviaCard({ entry, onTagClick, unmaskSpoiler = false }: TriviaC
                   )}
 
                   {/* Share Button on bottom right */}
-                  <button
-                    type="button"
+                  <Button
+                    variant="subtle"
+                    size="xs"
                     onClick={() => openShareModal(entry)}
                     title="Share or export Trivia (Image / Markdown)"
                     aria-label="Share statement"
-                    className="text-xs font-semibold px-2.5 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-surface)] text-[var(--text-main)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-all inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                    className="hover:text-[var(--accent)] hover:border-[var(--accent-border)] shadow-2xs"
                   >
-                    <svg className="w-3.5 h-3.5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-3.5 h-3.5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
                     </svg>
                     <span>Share</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
             );
           })()}
         </div>
       )}
-    </article>
+    </Card>
   );
 }

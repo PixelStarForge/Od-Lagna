@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useMemo, useDeferredValue, useCallb
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AuthorComment, FlatAnimeComment } from "../lib/schema";
+import { Badge, Button, Modal } from "./ui";
 
 interface AnimeSearchModalProps {
   isOpen: boolean;
@@ -245,23 +246,49 @@ export function AnimeSearchModal({
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-4 bg-black/60 backdrop-blur-xs transition-opacity overscroll-contain"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Anime Live-Tweets Search"
-      onClick={onClose}
+    <Modal
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      align="top"
+      maxWidth="2xl"
+      ariaLabel="Anime Live-Tweets Search"
+      hideCloseButton
+      bodyClassName="flex flex-col min-h-0 overflow-hidden"
+      onContentKeyDown={handleKeyDown}
+      footer={
+        <div className="w-full flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)]">
+          <div className="flex items-center gap-3">
+            <span>
+              <Badge variant="kbd" size="xs" className="mr-1">↑</Badge>
+              <Badge variant="kbd" size="xs" className="mr-1">↓</Badge>
+              navigate
+            </span>
+            <span>
+              <Badge variant="kbd" size="xs" className="mr-1">↵</Badge>
+              select
+            </span>
+            <span>
+              <Badge variant="kbd" size="xs" className="mr-1">esc</Badge>
+              close
+            </span>
+          </div>
+
+          <Link
+            href="/anime/browse"
+            onClick={onClose}
+            className="text-[var(--accent)] hover:underline inline-flex items-center gap-1 font-semibold"
+          >
+            <span>Open in Full Archive</span>
+            <span>→</span>
+          </Link>
+        </div>
+      }
     >
-      <div
-        className="w-full max-w-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh] animate-in fade-in zoom-in-95 duration-100 overscroll-contain"
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={handleKeyDown}
-      >
         {/* Top Search Input Bar */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] shrink-0">
           <svg
             className="w-5 h-5 text-[var(--accent)] shrink-0"
             fill="none"
@@ -290,54 +317,48 @@ export function AnimeSearchModal({
           />
 
           {query && (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="xs"
               onClick={() => setQuery("")}
               aria-label="Clear search"
-              className="text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text-main)] px-1.5 py-0.5 rounded cursor-pointer"
             >
               ✕
-            </button>
+            </Button>
           )}
 
-          <kbd className="hidden sm:inline-block font-mono text-[10px] px-1.5 py-0.5 border rounded border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)]">
+          <Badge variant="kbd" size="xs" className="hidden sm:inline-flex">
             ESC
-          </kbd>
+          </Badge>
         </div>
 
         {/* Scope Selector Bar (if on an episode page) */}
         {currentEpisodeComments && currentEpisodeComments.length > 0 && (
-          <div className="flex items-center gap-2 px-4 py-2 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 text-xs">
+          <div className="flex items-center gap-2 px-4 py-2 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 text-xs shrink-0">
             <span className="font-mono text-[var(--text-muted)]">Search in:</span>
             <div className="flex items-center gap-1.5">
-              <button
-                type="button"
+              <Button
+                variant={scope === "episode" ? "primary" : "secondary"}
+                size="xs"
                 onClick={() => setScope("episode")}
-                className={`px-2.5 py-1 rounded-md font-mono text-xs font-semibold cursor-pointer transition-colors ${
-                  scope === "episode"
-                    ? "bg-[var(--accent)] text-white"
-                    : "bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] border border-[var(--border-subtle)]"
-                }`}
+                className="font-mono"
               >
                 Ep {currentEpisodeNumber} ({currentEpisodeComments.length})
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant={scope === "global" ? "primary" : "secondary"}
+                size="xs"
                 onClick={() => setScope("global")}
-                className={`px-2.5 py-1 rounded-md font-mono text-xs font-semibold cursor-pointer transition-colors ${
-                  scope === "global"
-                    ? "bg-[var(--accent)] text-white"
-                    : "bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] border border-[var(--border-subtle)]"
-                }`}
+                className="font-mono"
               >
                 All Anime Tweets ({allComments.length})
-              </button>
+              </Button>
             </div>
           </div>
         )}
 
         {/* Results List */}
-        <div ref={listRef} className="overflow-y-auto max-h-[55vh] p-2 space-y-1.5 divide-y divide-[var(--border-subtle)]">
+        <div ref={listRef} className="overflow-y-auto ui-scrollbar max-h-[55vh] p-2 space-y-1.5 divide-y divide-[var(--border-subtle)]">
           {searchResults.length > 0 ? (
             searchResults.map((comment, index) => {
               const isSelected = index === selectedIndex;
@@ -414,35 +435,6 @@ export function AnimeSearchModal({
             </div>
           )}
         </div>
-
-        {/* Modal Footer */}
-        <div className="px-4 py-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)]">
-          <div className="flex items-center gap-3">
-            <span>
-              <kbd className="px-1 py-0.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] mr-1">↑</kbd>
-              <kbd className="px-1 py-0.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] mr-1">↓</kbd>
-              navigate
-            </span>
-            <span>
-              <kbd className="px-1 py-0.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] mr-1">↵</kbd>
-              select
-            </span>
-            <span>
-              <kbd className="px-1 py-0.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] mr-1">esc</kbd>
-              close
-            </span>
-          </div>
-
-          <Link
-            href="/anime/browse"
-            onClick={onClose}
-            className="text-[var(--accent)] hover:underline inline-flex items-center gap-1 font-semibold"
-          >
-            <span>Open in Full Archive</span>
-            <span>→</span>
-          </Link>
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

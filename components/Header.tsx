@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { usePreferences } from "../lib/preferences";
@@ -9,6 +9,16 @@ import { preloadSearchIndex } from "../lib/search-index";
 import { dispatchUrlChange } from "../lib/navigation-events";
 import { useBookmarks } from "../lib/bookmarks";
 import { useIsApp } from "../lib/is-app";
+import {
+  Badge,
+  Button,
+  buttonVariants,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./ui";
 
 export function Header() {
   const pathname = usePathname();
@@ -24,37 +34,14 @@ export function Header() {
   } = usePreferences();
   const { bookmarkCount, mounted: bookmarksMounted } = useBookmarks();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [openDropdown, setOpenDropdown] = useState<"stories" | "more" | null>(null);
   const [isRolling, setIsRolling] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
-  const navRef = useRef<HTMLElement>(null);
 
-  // Close menus on route change during render
+  // Close mobile menu on route change during render
   if (prevPathname !== pathname) {
     setPrevPathname(pathname);
     setIsMobileMenuOpen(false);
-    setOpenDropdown(null);
   }
-
-  // Handle clicking outside or pressing Escape to close dropdowns
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(event.target as Node)) {
-        setOpenDropdown(null);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpenDropdown(null);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, []);
 
   const handleSurpriseMe = async () => {
     if (isRolling) return;
@@ -118,7 +105,7 @@ export function Header() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav ref={navRef} className="hidden lg:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-1">
             <Link
               href="/browse"
               className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
@@ -171,241 +158,166 @@ export function Header() {
             </Link>
 
             {/* Stories Dropdown */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setOpenDropdown((prev) => (prev === "stories" ? null : "stories"))}
-                aria-expanded={openDropdown === "stories"}
-                aria-haspopup="true"
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer ${
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className={
                   isStoriesActive
                     ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
-                    : openDropdown === "stories"
-                    ? "bg-[var(--bg-elevated)] text-[var(--text-main)] font-semibold"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
-                }`}
+                    : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)] data-open:bg-[var(--bg-elevated)] data-open:text-[var(--text-main)]"
+                }
               >
                 <span>Stories</span>
                 <svg
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                    openDropdown === "stories" ? "rotate-180" : ""
-                  } ${
-                    isStoriesActive
-                      ? "text-[var(--accent)]"
-                      : openDropdown === "stories"
-                      ? "text-[var(--text-main)]"
-                      : "text-[var(--text-muted)]"
-                  }`}
+                  className="w-3.5 h-3.5 transition-transform duration-200 [[data-open]_&]:rotate-180"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
+                  aria-hidden="true"
                 >
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
-              </button>
-
-              {openDropdown === "stories" && (
-                <div
-                  role="menu"
-                  className="absolute left-0 mt-1.5 w-60 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 shadow-xl animate-in fade-in-50 zoom-in-95 duration-100 z-50"
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem
+                  render={<Link href="/side-stories" />}
+                  className={pathname?.startsWith("/side-stories") ? "bg-[var(--bg-elevated)]" : undefined}
                 >
-                  <Link
-                    href="/side-stories"
-                    role="menuitem"
-                    onClick={() => setOpenDropdown(null)}
-                    className={`block px-3 py-2 rounded-lg text-sm transition-colors ${
-                      pathname?.startsWith("/side-stories")
-                        ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
-                        : "hover:bg-[var(--bg-elevated)] text-[var(--text-main)]"
-                    }`}
-                  >
-                    <div className={`font-medium text-xs sm:text-sm ${pathname?.startsWith("/side-stories") ? "text-[var(--accent)] font-semibold" : "text-[var(--text-main)]"}`}>
-                      Side Stories
-                    </div>
-                    <div className={`text-xs ${pathname?.startsWith("/side-stories") ? "text-[var(--accent)] opacity-85" : "text-[var(--text-muted)]"}`}>
-                      Canon side stories
-                    </div>
-                  </Link>
-                  <Link
-                    href="/ifs"
-                    role="menuitem"
-                    onClick={() => setOpenDropdown(null)}
-                    className={`block px-3 py-2 rounded-lg text-sm transition-colors mt-0.5 ${
-                      pathname?.startsWith("/ifs")
-                        ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
-                        : "hover:bg-[var(--bg-elevated)] text-[var(--text-main)]"
-                    }`}
-                  >
-                    <div className={`font-medium text-xs sm:text-sm ${pathname?.startsWith("/ifs") ? "text-[var(--accent)] font-semibold" : "text-[var(--text-main)]"}`}>
-                      IF Routes
-                    </div>
-                    <div className={`text-xs ${pathname?.startsWith("/ifs") ? "text-[var(--accent)] opacity-85" : "text-[var(--text-muted)]"}`}>
-                      Alternative what-if timelines
-                    </div>
-                  </Link>
-                  <Link
-                    href="/twitter-short-stories"
-                    role="menuitem"
-                    onClick={() => setOpenDropdown(null)}
-                    className={`block px-3 py-2 rounded-lg text-sm transition-colors mt-0.5 ${
-                      pathname?.startsWith("/twitter-short-stories")
-                        ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
-                        : "hover:bg-[var(--bg-elevated)] text-[var(--text-main)]"
-                    }`}
-                  >
-                    <div className={`font-medium text-xs sm:text-sm ${pathname?.startsWith("/twitter-short-stories") ? "text-[var(--accent)] font-semibold" : "text-[var(--text-main)]"}`}>
-                      Twitter Short Stories
-                    </div>
-                    <div className={`text-xs ${pathname?.startsWith("/twitter-short-stories") ? "text-[var(--accent)] opacity-85" : "text-[var(--text-muted)]"}`}>
-                      Short Story on Twitter
-                    </div>
-                  </Link>
-                </div>
-              )}
-            </div>
+                  <div className={`font-medium text-xs sm:text-sm ${pathname?.startsWith("/side-stories") ? "text-[var(--accent)] font-semibold" : "text-[var(--text-main)]"}`}>
+                    Side Stories
+                  </div>
+                  <div className={`text-xs ${pathname?.startsWith("/side-stories") ? "text-[var(--accent)] opacity-85" : "text-[var(--text-muted)]"}`}>
+                    Canon side stories
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  render={<Link href="/ifs" />}
+                  className={pathname?.startsWith("/ifs") ? "bg-[var(--bg-elevated)] mt-0.5" : "mt-0.5"}
+                >
+                  <div className={`font-medium text-xs sm:text-sm ${pathname?.startsWith("/ifs") ? "text-[var(--accent)] font-semibold" : "text-[var(--text-main)]"}`}>
+                    IF Routes
+                  </div>
+                  <div className={`text-xs ${pathname?.startsWith("/ifs") ? "text-[var(--accent)] opacity-85" : "text-[var(--text-muted)]"}`}>
+                    Alternative what-if timelines
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  render={<Link href="/twitter-short-stories" />}
+                  className={pathname?.startsWith("/twitter-short-stories") ? "bg-[var(--bg-elevated)] mt-0.5" : "mt-0.5"}
+                >
+                  <div className={`font-medium text-xs sm:text-sm ${pathname?.startsWith("/twitter-short-stories") ? "text-[var(--accent)] font-semibold" : "text-[var(--text-main)]"}`}>
+                    Twitter Short Stories
+                  </div>
+                  <div className={`text-xs ${pathname?.startsWith("/twitter-short-stories") ? "text-[var(--accent)] opacity-85" : "text-[var(--text-muted)]"}`}>
+                    Short Story on Twitter
+                  </div>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
 
             {/* More Dropdown */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setOpenDropdown((prev) => (prev === "more" ? null : "more"))}
-                aria-expanded={openDropdown === "more"}
-                aria-haspopup="true"
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer ${
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className={
                   isMoreActive
                     ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
-                    : openDropdown === "more"
-                    ? "bg-[var(--bg-elevated)] text-[var(--text-main)] font-semibold"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
-                }`}
+                    : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)] data-open:bg-[var(--bg-elevated)] data-open:text-[var(--text-main)]"
+                }
               >
                 <span>More</span>
                 <svg
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                    openDropdown === "more" ? "rotate-180" : ""
-                  } ${
-                    isMoreActive
-                      ? "text-[var(--accent)]"
-                      : openDropdown === "more"
-                      ? "text-[var(--text-main)]"
-                      : "text-[var(--text-muted)]"
-                  }`}
+                  className="w-3.5 h-3.5 transition-transform duration-200 [[data-open]_&]:rotate-180"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
+                  aria-hidden="true"
                 >
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
-              </button>
-
-              {openDropdown === "more" && (
-                <div
-                  role="menu"
-                  className="absolute left-0 mt-1.5 w-60 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 shadow-xl animate-in fade-in-50 zoom-in-95 duration-100 z-50"
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem
+                  render={<Link href="/guide" />}
+                  className={isGuideActive ? "bg-[var(--bg-elevated)]" : undefined}
                 >
-                  <Link
-                    href="/guide"
-                    role="menuitem"
-                    onClick={() => setOpenDropdown(null)}
-                    className={`block px-3 py-2 rounded-lg text-sm transition-colors ${
-                      isGuideActive
-                        ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
-                        : "hover:bg-[var(--bg-elevated)] text-[var(--text-main)]"
-                    }`}
+                  <div className={`font-medium text-xs sm:text-sm ${isGuideActive ? "text-[var(--accent)] font-semibold" : "text-[var(--text-main)]"}`}>
+                    Reading Guide
+                  </div>
+                  <div className={`text-xs ${isGuideActive ? "text-[var(--accent)] opacity-85" : "text-[var(--text-muted)]"}`}>
+                    Post-anime novel &amp; manga guide
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  render={<Link href="/about" />}
+                  className={pathname === "/about" ? "bg-[var(--bg-elevated)] mt-0.5" : "mt-0.5"}
+                >
+                  <div className={`font-medium text-xs sm:text-sm ${pathname === "/about" ? "text-[var(--accent)] font-semibold" : "text-[var(--text-main)]"}`}>
+                    About
+                  </div>
+                  <div className={`text-xs ${pathname === "/about" ? "text-[var(--accent)] opacity-85" : "text-[var(--text-muted)]"}`}>
+                    About this Website
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  render={<Link href="/contribute" />}
+                  className={pathname === "/contribute" ? "bg-[var(--bg-elevated)] mt-0.5" : "mt-0.5"}
+                >
+                  <div className={`font-medium text-xs sm:text-sm ${pathname === "/contribute" ? "text-[var(--accent)] font-semibold" : "text-[var(--text-main)]"}`}>
+                    Contribute
+                  </div>
+                  <div className={`text-xs ${pathname === "/contribute" ? "text-[var(--accent)] opacity-85" : "text-[var(--text-muted)]"}`}>
+                    Contribution guidelines &amp; templates
+                  </div>
+                </DropdownMenuItem>
+                {!inApp && (
+                  <DropdownMenuItem
+                    render={<Link href="/download" />}
+                    className={pathname === "/download" ? "bg-[var(--bg-elevated)] mt-0.5" : "mt-0.5"}
                   >
-                    <div className={`font-medium text-xs sm:text-sm ${isGuideActive ? "text-[var(--accent)] font-semibold" : "text-[var(--text-main)]"}`}>
-                      Reading Guide
+                    <div className={`font-medium text-xs sm:text-sm ${pathname === "/download" ? "text-[var(--accent)] font-semibold" : "text-[var(--text-main)]"}`}>
+                      Download App
                     </div>
-                    <div className={`text-xs ${isGuideActive ? "text-[var(--accent)] opacity-85" : "text-[var(--text-muted)]"}`}>
-                      Post-anime novel &amp; manga guide
+                    <div className={`text-xs ${pathname === "/download" ? "text-[var(--accent)] opacity-85" : "text-[var(--text-muted)]"}`}>
+                      Windows, Mac, Linux, Android &amp; iOS
                     </div>
-                  </Link>
-                  <Link
-                    href="/about"
-                    role="menuitem"
-                    onClick={() => setOpenDropdown(null)}
-                    className={`block px-3 py-2 rounded-lg text-sm transition-colors mt-0.5 ${
-                      pathname === "/about"
-                        ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
-                        : "hover:bg-[var(--bg-elevated)] text-[var(--text-main)]"
-                    }`}
-                  >
-                    <div className={`font-medium text-xs sm:text-sm ${pathname === "/about" ? "text-[var(--accent)] font-semibold" : "text-[var(--text-main)]"}`}>
-                      About
-                    </div>
-                    <div className={`text-xs ${pathname === "/about" ? "text-[var(--accent)] opacity-85" : "text-[var(--text-muted)]"}`}>
-                      About this Website
-                    </div>
-                  </Link>
-                  <Link
-                    href="/contribute"
-                    role="menuitem"
-                    onClick={() => setOpenDropdown(null)}
-                    className={`block px-3 py-2 rounded-lg text-sm transition-colors mt-0.5 ${
-                      pathname === "/contribute"
-                        ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
-                        : "hover:bg-[var(--bg-elevated)] text-[var(--text-main)]"
-                    }`}
-                  >
-                    <div className={`font-medium text-xs sm:text-sm ${pathname === "/contribute" ? "text-[var(--accent)] font-semibold" : "text-[var(--text-main)]"}`}>
-                      Contribute
-                    </div>
-                    <div className={`text-xs ${pathname === "/contribute" ? "text-[var(--accent)] opacity-85" : "text-[var(--text-muted)]"}`}>
-                      Contribution guidelines &amp; templates</div>
-                  </Link>
-                  {!inApp && (
-                    <Link
-                      href="/download"
-                      role="menuitem"
-                      onClick={() => setOpenDropdown(null)}
-                      className={`block px-3 py-2 rounded-lg text-sm transition-colors mt-0.5 ${
-                        pathname === "/download"
-                          ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
-                          : "hover:bg-[var(--bg-elevated)] text-[var(--text-main)]"
-                      }`}
-                    >
-                      <div className={`font-medium text-xs sm:text-sm ${pathname === "/download" ? "text-[var(--accent)] font-semibold" : "text-[var(--text-main)]"}`}>
-                        Download App
-                      </div>
-                      <div className={`text-xs ${pathname === "/download" ? "text-[var(--accent)] opacity-85" : "text-[var(--text-muted)]"}`}>
-                        Windows, Mac, Linux, Android &amp; iOS
-                      </div>
-                    </Link>
-                  )}
-                  <div className="my-1 border-t border-[var(--border-subtle)]" />
-                  <a
-                    href="https://github.com/PixelStarForge/Od-Lagna"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    role="menuitem"
-                    onClick={() => setOpenDropdown(null)}
-                    className="flex items-center justify-between px-3 py-2 rounded-lg text-xs sm:text-sm text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)] transition-colors"
-                  >
-                    <span>GitHub Repository</span>
-                    <span className="text-xs text-[var(--text-muted)]">↗</span>
-                  </a>
-                </div>
-              )}
-            </div>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  render={
+                    <a
+                      href="https://github.com/PixelStarForge/Od-Lagna"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    />
+                  }
+                  className="flex-row items-center justify-between text-xs sm:text-sm text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                >
+                  <span>GitHub Repository</span>
+                  <span className="text-xs text-[var(--text-muted)]">↗</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </nav>
         </div>
 
         {/* Search trigger & Control buttons */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Search Trigger Button */}
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => setIsSearchOpen(true)}
             onMouseEnter={preloadSearchIndex}
             onFocus={preloadSearchIndex}
             aria-label="Search archive... (press / or Cmd+K)"
-            className="flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 text-xs sm:text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
+            className="px-2 sm:px-3 text-[var(--text-muted)] hover:text-[var(--text-main)] font-normal"
           >
             <svg
               className="w-4 h-4 shrink-0"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <path
                 strokeLinecap="round"
@@ -414,20 +326,21 @@ export function Header() {
                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
               />
             </svg>
-            <span className="hidden md:inline">Search archive...</span>
-            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-xs font-mono border rounded bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-muted)] font-medium">
+            <span className="hidden md:inline text-xs sm:text-sm">Search archive...</span>
+            <Badge variant="kbd" size="xs" className="hidden sm:inline-flex">
               /
-            </kbd>
-          </button>
+            </Badge>
+          </Button>
 
           {/* Surprise Me / Random Entry Button */}
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="icon"
             onClick={handleSurpriseMe}
             disabled={isRolling}
             aria-label="Discover a random lore statement"
             title="Surprise Me — Discover a random spoiler-safe statement"
-            className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors cursor-pointer group"
+            className="group text-[var(--text-muted)] hover:text-[var(--accent)]"
           >
             <svg
               className={`w-4 h-4 transition-transform duration-300 ${
@@ -436,6 +349,7 @@ export function Header() {
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <rect x="3" y="3" width="18" height="18" rx="3" strokeWidth="2" />
               <circle cx="8" cy="8" r="1.5" fill="currentColor" />
@@ -444,24 +358,29 @@ export function Header() {
               <circle cx="8" cy="16" r="1.5" fill="currentColor" />
               <circle cx="16" cy="16" r="1.5" fill="currentColor" />
             </svg>
-          </button>
+          </Button>
 
           {/* Saved Hub Quick Access */}
           <Link
             href="/saved"
             aria-label={`Saved bookmarks (${bookmarksMounted ? bookmarkCount : 0} items)`}
             title={`Saved bookmarks (${bookmarksMounted ? bookmarkCount : 0} items)`}
-            className={`relative p-2 rounded-lg border transition-colors cursor-pointer ${
-              pathname === "/saved"
-                ? "border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent)]"
-                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
-            }`}
+            className={buttonVariants({
+              variant: "secondary",
+              size: "icon",
+              className: `relative ${
+                pathname === "/saved"
+                  ? "border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+              }`,
+            })}
           >
             <svg
               className="w-4 h-4"
               fill={pathname === "/saved" ? "currentColor" : "none"}
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <path
                 strokeLinecap="round"
@@ -476,15 +395,16 @@ export function Header() {
           </Link>
 
           {/* Quick Theme Toggle Button */}
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="icon"
             onClick={toggleTheme}
             aria-label={`Current theme: ${theme}. Click to switch theme.`}
             title={`Current theme: ${theme}. Click to switch.`}
-            className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
+            className="text-[var(--text-muted)] hover:text-[var(--text-main)]"
           >
             {theme === "dark" ? (
-              <svg className="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -493,7 +413,7 @@ export function Header() {
                 />
               </svg>
             ) : theme === "light" ? (
-              <svg className="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="12" r="4" strokeWidth={2} />
                 <path
                   strokeLinecap="round"
@@ -503,7 +423,7 @@ export function Header() {
                 />
               </svg>
             ) : (
-              <svg className="w-4 h-4 text-[var(--text-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-[var(--text-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -512,21 +432,23 @@ export function Header() {
                 />
               </svg>
             )}
-          </button>
+          </Button>
 
           {/* Settings Button */}
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="icon"
             onClick={() => setIsSettingsOpen(true)}
             aria-label="Open Preferences and Spoiler Settings"
             title="Spoiler & Preferences Settings"
-            className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
+            className="text-[var(--text-muted)] hover:text-[var(--text-main)]"
           >
             <svg
               className="w-4 h-4"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <path
                 strokeLinecap="round"
@@ -541,32 +463,33 @@ export function Header() {
                 d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
               />
             </svg>
-          </button>
+          </Button>
 
           {/* Mobile Menu Toggle Button */}
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="icon"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label={isMobileMenuOpen ? "Close menu" : "Open navigation menu"}
             aria-expanded={isMobileMenuOpen}
-            className="lg:hidden p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
+            className="lg:hidden text-[var(--text-muted)] hover:text-[var(--text-main)]"
           >
             {isMobileMenuOpen ? (
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             ) : (
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             )}
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Mobile Navigation Dropdown Menu */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 space-y-3 shadow-lg animate-in slide-in-from-top-2 duration-150 max-h-[calc(100vh-4rem)] overflow-y-auto">
+        <div className="lg:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 space-y-3 shadow-lg animate-in slide-in-from-top-2 duration-150 max-h-[calc(100vh-4rem)] overflow-y-auto ui-scrollbar">
           {/* Section: Explore */}
           <div className="space-y-1">
             <div className="px-3 pt-1 pb-1 text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] font-semibold">

@@ -10,6 +10,7 @@ import { SkyControls } from "./SkyControls";
 import { raDecToVector3 } from "./celestial-math";
 import type { StarHitTarget } from "./CelestialEngine";
 import type { StarRecord, ConstellationRecord, CharacterStarRecord } from "../../lib/constellation-schema";
+import { Badge, Modal } from "../ui";
 
 // Dynamically import Three.js Canvas with ssr: false to prevent SSR hydration errors
 const CelestialCanvas = dynamic(
@@ -258,71 +259,49 @@ export function ConstellationClient({
         />
 
         {/* Hotkey & Guide Modal */}
-        {showHelp && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Navigation Shortcuts"
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
-            onClick={() => setShowHelp(false)}
-          >
-            <div
-              className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4 text-left animate-in fade-in zoom-in-95 duration-150"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
-                <h3 className="font-bold text-sm text-[var(--text-main)]">
-                  Navigation & Shortcuts
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowHelp(false)}
-                  aria-label="Close shortcuts guide"
-                  className="p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)] cursor-pointer"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-
-              <div className="space-y-2 text-xs font-mono">
-                <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
-                  <span className="text-[var(--text-muted)]">Orbit Sky</span>
-                  <span className="font-semibold text-[var(--text-main)]">Left Click + Drag</span>
-                </div>
-                <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
-                  <span className="text-[var(--text-muted)]">Zoom In / Out</span>
-                  <span className="font-semibold text-[var(--text-main)]">Scroll or + / -</span>
-                </div>
-                <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
-                  <span className="text-[var(--text-muted)]">Select Star</span>
-                  <span className="font-semibold text-[var(--text-main)]">Left Click Star</span>
-                </div>
-                <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
-                  <span className="text-[var(--text-muted)]">Reset View</span>
-                  <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-main)] font-bold">R</kbd>
-                </div>
-                <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
-                  <span className="text-[var(--text-muted)]">Toggle Lines</span>
-                  <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-main)] font-bold">L</kbd>
-                </div>
-                <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
-                  <span className="text-[var(--text-muted)]">Toggle Beacons</span>
-                  <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-main)] font-bold">B</kbd>
-                </div>
-                <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
-                  <span className="text-[var(--text-muted)]">Character Index</span>
-                  <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-main)] font-bold">C</kbd>
-                </div>
-                <div className="flex items-center justify-between py-1">
-                  <span className="text-[var(--text-muted)]">Close Overlays</span>
-                  <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-main)] font-bold">Esc</kbd>
-                </div>
-              </div>
+        <Modal
+          open={showHelp}
+          onOpenChange={setShowHelp}
+          maxWidth="sm"
+          title="Navigation & Shortcuts"
+          closeLabel="Close shortcuts guide"
+          bodyClassName="p-5"
+        >
+          <div className="space-y-2 text-xs font-mono">
+            <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
+              <span className="text-[var(--text-muted)]">Orbit Sky</span>
+              <span className="font-semibold text-[var(--text-main)]">Left Click + Drag</span>
+            </div>
+            <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
+              <span className="text-[var(--text-muted)]">Zoom In / Out</span>
+              <span className="font-semibold text-[var(--text-main)]">Scroll or + / -</span>
+            </div>
+            <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
+              <span className="text-[var(--text-muted)]">Select Star</span>
+              <span className="font-semibold text-[var(--text-main)]">Left Click Star</span>
+            </div>
+            <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
+              <span className="text-[var(--text-muted)]">Reset View</span>
+              <Badge variant="kbd" size="xs">R</Badge>
+            </div>
+            <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
+              <span className="text-[var(--text-muted)]">Toggle Lines</span>
+              <Badge variant="kbd" size="xs">L</Badge>
+            </div>
+            <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
+              <span className="text-[var(--text-muted)]">Toggle Beacons</span>
+              <Badge variant="kbd" size="xs">B</Badge>
+            </div>
+            <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
+              <span className="text-[var(--text-muted)]">Character Index</span>
+              <Badge variant="kbd" size="xs">C</Badge>
+            </div>
+            <div className="flex items-center justify-between py-1">
+              <span className="text-[var(--text-muted)]">Close Overlays</span>
+              <Badge variant="kbd" size="xs">Esc</Badge>
             </div>
           </div>
-        )}
+        </Modal>
       </main>
     </div>
   );

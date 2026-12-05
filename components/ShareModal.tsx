@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import { Button } from "@ui-sdk/react/button";
+import React, { useState, useRef } from "react";
 import { toBlob } from "html-to-image";
 import { useShareModal } from "../lib/share";
 import { getEntrySources } from "../lib/schema";
@@ -14,6 +13,7 @@ import {
   type AnyShareableEntry,
   isTwitterShortStory,
 } from "../lib/share-utils";
+import { Badge, Button, Modal } from "./ui";
 
 interface ShareModalDialogProps {
   entry: AnyShareableEntry;
@@ -22,22 +22,9 @@ interface ShareModalDialogProps {
 
 function ShareModalDialog({ entry, onClose }: ShareModalDialogProps) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const modalRef = useRef<HTMLDivElement>(null);
 
   const [copiedAction, setCopiedAction] = useState<string | null>(null);
   const [isCapturing, setIsCapturing] = useState(false);
-
-  // Keyboard accessibility (Escape to close)
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
 
   // Reset copied status after 2.5s
   const showCopied = (action: string) => {
@@ -162,16 +149,25 @@ function ShareModalDialog({ entry, onClose }: ShareModalDialogProps) {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-xs transition-opacity overscroll-contain"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="share-heading"
-      onClick={(e) => {
-        if (modalRef.current && !modalRef.current.contains(e.target as Node)) {
-          onClose();
-        }
+    <Modal
+      open={true}
+      onOpenChange={(open) => {
+        if (!open) onClose();
       }}
+      maxWidth="3xl"
+      closeLabel="Close share dialog"
+      headerExtra={
+        <div className="flex items-center gap-2">
+          <Badge variant="mono" size="xs">
+            {typeLabel} #{entry.id}
+          </Badge>
+          <span className="text-lg font-bold tracking-tight text-[var(--text-main)]">
+            Share &amp; Export
+          </span>
+        </div>
+      }
+      description="Export high-resolution card image or copy formatted Markdown."
+      bodyClassName="p-5 sm:p-6 space-y-5"
     >
       {/* Hidden off-screen capture container: Rendered with 16px edge padding and full unclipped height */}
       <div
@@ -201,46 +197,16 @@ function ShareModalDialog({ entry, onClose }: ShareModalDialogProps) {
         </div>
       </div>
 
-      <div
-        ref={modalRef}
-        className="w-full sm:max-w-2xl md:max-w-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 sm:p-6 space-y-5 max-h-[92vh] overflow-y-auto animate-in fade-in zoom-in-95 sm:zoom-in-95 min-w-0 overscroll-contain"
-      >
-        {/* Header */}
-        <div className="flex items-start justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold px-2 py-0.5 rounded border border-[var(--accent-border)] text-[var(--accent)] tracking-wider">
-                {typeLabel} #{entry.id}
-              </span>
-              <h2 id="share-heading" className="text-lg font-bold text-[var(--text-main)]">
-                Share &amp; Export
-              </h2>
-            </div>
-            <p className="text-xs text-[var(--text-muted)] mt-1">
-              Export high-resolution card image or copy formatted Markdown.
-            </p>
-          </div>
-          <Button
-            onClick={onClose}
-            aria-label="Close share dialog"
-            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)] border border-transparent hover:border-[var(--border-subtle)] transition-colors cursor-pointer shrink-0 h-auto"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </Button>
-        </div>
-
         {/* Section 1: Exact Card Preview & Image Export */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
               Card Image Export
             </span>
           </div>
 
           {/* Card Preview Window in Modal */}
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] p-3 sm:p-4 flex justify-center max-h-[340px] overflow-y-auto">
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] p-3 sm:p-4 flex justify-center max-h-[340px] overflow-y-auto ui-scrollbar">
             <div className="w-full max-w-[680px]">
               <ShareCardView entry={entry} />
             </div>
@@ -249,9 +215,11 @@ function ShareModalDialog({ entry, onClose }: ShareModalDialogProps) {
           {/* Image Action Buttons */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             <Button
+              variant="primary"
+              size="sm"
               onClick={handleCopyImage}
               disabled={isCapturing}
-              className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-xs active:scale-98 disabled:opacity-50 h-auto"
+              className="h-9"
             >
               {copiedAction === "image" ? (
                 <>
@@ -278,9 +246,11 @@ function ShareModalDialog({ entry, onClose }: ShareModalDialogProps) {
             </Button>
 
             <Button
+              variant="subtle"
+              size="sm"
               onClick={handleDownloadImage}
               disabled={isCapturing}
-              className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[var(--bg-elevated)] hover:bg-[var(--border-subtle)] border border-[var(--border-subtle)] text-[var(--text-main)] text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-2xs active:scale-98 disabled:opacity-50 h-auto"
+              className="h-9"
             >
               {copiedAction === "download" ? (
                 <>
@@ -300,9 +270,11 @@ function ShareModalDialog({ entry, onClose }: ShareModalDialogProps) {
             </Button>
 
             <Button
+              variant="subtle"
+              size="sm"
               onClick={handleCopySources}
               title="Copy primary source citations and Od-Lagna archive link"
-              className="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[var(--bg-elevated)] hover:bg-[var(--border-subtle)] border border-[var(--border-subtle)] hover:border-[var(--accent-border)] text-[var(--accent)] hover:text-[var(--accent-hover)] text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-2xs active:scale-98 h-auto"
+              className="col-span-2 sm:col-span-1 h-9 hover:border-[var(--accent-border)] text-[var(--accent)] hover:text-[var(--accent-hover)]"
             >
               {copiedAction === "sources" ? (
                 <>
@@ -326,7 +298,7 @@ function ShareModalDialog({ entry, onClose }: ShareModalDialogProps) {
         {/* Section 2: Plain Markdown */}
         <div className="space-y-3 pt-3 border-t border-[var(--border-subtle)]">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
               Plain Markdown
             </span>
             <span className="text-[11px] text-[var(--text-muted)]">
@@ -335,15 +307,17 @@ function ShareModalDialog({ entry, onClose }: ShareModalDialogProps) {
           </div>
 
           {/* Markdown preview box */}
-          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-main)] p-3 font-mono text-xs text-[var(--text-muted)] leading-relaxed max-h-36 overflow-y-auto whitespace-pre-wrap select-all">
+          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-main)] p-3 font-mono text-xs text-[var(--text-muted)] leading-relaxed max-h-36 overflow-y-auto ui-scrollbar whitespace-pre-wrap select-all">
             {plainMarkdown}
           </div>
 
           {/* Action buttons */}
           <div className="flex items-center gap-2 flex-wrap">
             <Button
+              variant="subtle"
+              size="sm"
               onClick={handleCopyMarkdown}
-              className="flex-1 min-w-[130px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[var(--bg-elevated)] hover:bg-[var(--border-subtle)] border border-[var(--border-subtle)] text-[var(--text-main)] text-xs sm:text-sm font-semibold transition-colors cursor-pointer h-auto"
+              className="flex-1 min-w-[130px] h-9"
             >
               <svg className="w-4 h-4 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -352,15 +326,16 @@ function ShareModalDialog({ entry, onClose }: ShareModalDialogProps) {
             </Button>
 
             <Button
+              variant="secondary"
+              size="sm"
               onClick={handleCopyText}
-              className="px-3 py-2 rounded-lg bg-[var(--bg-elevated)] hover:bg-[var(--border-subtle)] border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-main)] text-xs sm:text-sm font-medium transition-colors cursor-pointer h-auto"
+              className="h-9 text-[var(--text-muted)]"
             >
               <span>{copiedAction === "text" ? "✓ Copied!" : "Copy Plain Text"}</span>
             </Button>
           </div>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }
 

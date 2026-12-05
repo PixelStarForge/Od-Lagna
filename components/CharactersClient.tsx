@@ -572,7 +572,7 @@ export function CharactersClient({
             {showSuggestions && (
               <div
                 ref={suggestionsRef}
-                className="absolute top-full left-0 right-0 z-50 mt-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-lg overflow-y-auto max-h-64"
+                className="absolute top-full left-0 right-0 z-50 mt-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xl overflow-y-auto ui-scrollbar max-h-64"
                 role="listbox"
                 aria-label="Search suggestions"
               >

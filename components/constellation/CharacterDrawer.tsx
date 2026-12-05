@@ -137,7 +137,7 @@ export function CharacterDrawer({
       </div>
 
       {/* Scrollable Character List */}
-      <div className="flex-1 overflow-y-auto divide-y divide-[var(--border-subtle)]/50 p-2 space-y-1">
+      <div className="flex-1 overflow-y-auto ui-scrollbar divide-y divide-[var(--border-subtle)]/50 p-2 space-y-1">
         {filteredCharacters.length === 0 ? (
           <div className="p-8 text-center text-xs text-[var(--text-muted)] font-mono">
             No characters found matching search.

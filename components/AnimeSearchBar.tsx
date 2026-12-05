@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Button } from "@ui-sdk/react/button";
+import { Badge, Button } from "./ui";
 
 interface AnimeSearchBarProps {
   placeholder?: string;
@@ -18,8 +18,10 @@ export function AnimeSearchBar({
 }: AnimeSearchBarProps) {
   return (
     <Button
+      variant="secondary"
+      size="lg"
       onClick={onClick}
-      className={`group w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] hover:border-[var(--accent)] transition-all cursor-pointer shadow-2xs text-left h-auto ${className}`}
+      className={`group w-full justify-between px-4 py-3 h-auto rounded-xl hover:border-[var(--accent)] text-left ${className}`}
     >
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <svg
@@ -27,6 +29,7 @@ export function AnimeSearchBar({
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
+          aria-hidden="true"
         >
           <path
             strokeLinecap="round"
@@ -35,23 +38,20 @@ export function AnimeSearchBar({
             d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
           />
         </svg>
-        <span className="text-xs sm:text-sm text-[var(--text-muted)] group-hover:text-[var(--text-main)] transition-colors truncate">
+        <span className="text-xs sm:text-sm font-normal text-[var(--text-muted)] group-hover:text-[var(--text-main)] transition-colors truncate">
           {placeholder}
         </span>
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
         {badgeText && (
-          <span className="hidden sm:inline-block font-mono text-[11px] px-2 py-0.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-muted)]">
+          <Badge variant="neutral" size="xs" className="hidden sm:inline-flex font-mono rounded-md px-2">
             {badgeText}
-          </span>
+          </Badge>
         )}
-        <kbd
-          title="Press ? or Shift + / to search"
-          className="font-mono text-xs px-2 py-0.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)] group-hover:text-[var(--text-main)] group-hover:border-[var(--accent-border)] font-semibold transition-colors"
-        >
-          ?
-        </kbd>
+        <Badge variant="kbd" size="xs" className="px-2 py-0.5">
+          /
+        </Badge>
       </div>
     </Button>
   );

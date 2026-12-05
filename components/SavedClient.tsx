@@ -10,6 +10,7 @@ import { CustomSelect, SelectOption } from "./CustomSelect";
 import { CustomMultiSelect, MultiSelectOption } from "./CustomMultiSelect";
 import { useBookmarks } from "../lib/bookmarks";
 import { getArcMetadata } from "../lib/arc-utils";
+import { Button, Modal } from "./ui";
 
 type SavedItemType = "qna" | "trivia" | "twitter-story";
 
@@ -1010,53 +1011,43 @@ export function SavedClient({
       )}
 
       {/* Clear All Confirmation Modal */}
-      {isClearModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="clear-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
-        >
-          <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-              </div>
-              <div>
-                <h3 id="clear-modal-title" className="text-base font-bold text-[var(--text-main)]">
-                  Clear all saved bookmarks?
-                </h3>
-                <p className="text-xs text-[var(--text-muted)]">
-                  This will remove all {allSavedItems.length} saved entries from your browser.
-                </p>
-              </div>
-            </div>
-
-            <p className="text-xs text-[var(--text-muted)] leading-relaxed bg-[var(--bg-elevated)] p-3 rounded-lg border border-[var(--border-subtle)]">
-              Tip: You can export your bookmarks to JSON first if you want to keep a backup. Once cleared, this action cannot be undone.
+      <Modal
+        open={isClearModalOpen}
+        onOpenChange={setIsClearModalOpen}
+        maxWidth="md"
+        hideCloseButton
+        bodyClassName="p-6 space-y-4"
+        footer={
+          <div className="w-full flex items-center justify-end gap-2.5">
+            <Button variant="secondary" size="sm" onClick={() => setIsClearModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="danger" size="sm" onClick={handleConfirmClear}>
+              Yes, Clear All
+            </Button>
+          </div>
+        }
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[var(--text-main)]">
+              Clear all saved bookmarks?
+            </h3>
+            <p className="text-xs text-[var(--text-muted)]">
+              This will remove all {allSavedItems.length} saved entries from your browser.
             </p>
-
-            <div className="flex items-center justify-end gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => setIsClearModalOpen(false)}
-                className="px-4 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-main)] transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmClear}
-                className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-colors cursor-pointer shadow-xs"
-              >
-                Yes, Clear All
-              </button>
-            </div>
           </div>
         </div>
-      )}
+
+        <p className="text-xs text-[var(--text-muted)] leading-relaxed bg-[var(--bg-elevated)] p-3 rounded-lg border border-[var(--border-subtle)]">
+          Tip: You can export your bookmarks to JSON first if you want to keep a backup. Once cleared, this action cannot be undone.
+        </p>
+      </Modal>
     </div>
   );
 }

@@ -14,6 +14,7 @@ import { CANON_ARCS, IF_ROUTES, isArcSpoiler } from "../lib/arc-utils";
 import { formatQnaDate } from "../lib/date-utils";
 import { dispatchUrlChange } from "../lib/navigation-events";
 import { BookmarkButton } from "./BookmarkButton";
+import { Badge, Modal } from "./ui";
 
 type SearchResultItem =
   | { type: "character-profile"; id: string; name: string; arc: string; japaneseName?: string; aliases?: string[] }
@@ -489,25 +490,31 @@ export function SearchModal() {
     }
   };
 
-  if (!isSearchOpen) return null;
-
   let currentItemOffset = 0;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-4 bg-black/60 transition-opacity overscroll-contain"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Command Palette Search"
-      onClick={() => setIsSearchOpen(false)}
+    <Modal
+      open={isSearchOpen}
+      onOpenChange={setIsSearchOpen}
+      align="top"
+      maxWidth="2xl"
+      ariaLabel="Command Palette Search"
+      hideCloseButton
+      bodyClassName="flex flex-col min-h-0 overflow-hidden"
+      onContentKeyDown={handleKeyDown}
+      footer={
+        <div className="w-full flex items-center justify-between text-xs text-[var(--text-muted)] font-mono font-medium">
+          <div className="flex items-center gap-3">
+            <span>↑↓ Navigate</span>
+            <span>↵ Select</span>
+            <span>ESC Close</span>
+          </div>
+          <span>Multi-Token &amp; Fuzzy Search</span>
+        </div>
+      }
     >
-      <div
-        className="w-full max-w-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh] animate-in fade-in zoom-in-95 overscroll-contain"
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={handleKeyDown}
-      >
         {/* Search Input Bar */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] shrink-0">
           <svg className="w-5 h-5 text-[var(--text-muted)] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
@@ -538,13 +545,13 @@ export function SearchModal() {
               Clear
             </button>
           )}
-          <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-xs font-mono border rounded bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-muted)] font-medium">
+          <Badge variant="kbd" size="xs" className="hidden sm:inline-flex">
             ESC
-          </kbd>
+          </Badge>
         </div>
 
         {/* Results Body */}
-        <div ref={listRef} className="overflow-y-auto p-2 space-y-4 flex-1">
+        <div ref={listRef} className="overflow-y-auto ui-scrollbar p-2 space-y-4 flex-1 min-h-0 max-h-[55vh]">
           {isLoading && (
             <div className="p-8 text-center text-sm text-[var(--text-muted)] font-mono">
               Loading search index...
@@ -831,17 +838,6 @@ export function SearchModal() {
             </div>
           )}
         </div>
-
-        {/* Footer shortcuts */}
-        <div className="px-4 py-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex items-center justify-between text-xs text-[var(--text-muted)] font-mono font-medium">
-          <div className="flex items-center gap-3">
-            <span>↑↓ Navigate</span>
-            <span>↵ Select</span>
-            <span>ESC Close</span>
-          </div>
-          <span>Multi-Token &amp; Fuzzy Search</span>
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

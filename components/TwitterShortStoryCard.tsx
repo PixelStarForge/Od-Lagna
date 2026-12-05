@@ -7,6 +7,7 @@ import { TwitterShortStory } from "../lib/schema";
 import { formatQnaDate } from "../lib/date-utils";
 import { BookmarkButton } from "./BookmarkButton";
 import { useShareModal } from "../lib/share";
+import { Badge, Button, Card, DateBadge, VerificationBadge } from "./ui";
 
 interface TwitterShortStoryCardProps {
   story: TwitterShortStory;
@@ -40,46 +41,15 @@ export function TwitterShortStoryCard({
     }
   };
 
-  const verificationBadge = story.verified ? (
-    <span
-      title="Verified with primary source"
-      className="inline-flex items-center gap-1 font-semibold px-2 sm:px-2.5 py-0.5 rounded-full bg-[var(--verified-bg)] text-[var(--verified-text)] border border-[var(--verified-border)] text-xs"
-    >
-      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-      </svg>
-      <span>Verified</span>
-    </span>
-  ) : (
-    <span
-      title="Awaiting primary citation verification"
-      className="inline-flex items-center gap-1 font-semibold px-2 sm:px-2.5 py-0.5 rounded-full bg-[var(--unverified-bg)] text-[var(--unverified-text)] border border-[var(--unverified-border)] text-xs"
-    >
-      <span className="font-bold text-xs">!</span>
-      <span>Unverified</span>
-    </span>
-  );
-
-  const dateBadge = dateFormatted ? (
-    <span
-      title={`Published Date: ${story.date}`}
-      className="inline-flex items-center gap-1.5 font-mono text-xs px-2 sm:px-2.5 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-muted)]"
-    >
-      <svg className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-      </svg>
-      <span>{dateFormatted}</span>
-    </span>
-  ) : null;
-
   return (
-    <article
+    <Card
       id={`story-${story.id}`}
-      className={`group relative rounded-xl border ${
+      padding="md"
+      className={`group relative transition-all shadow-xs space-y-4 ${
         isHighlighted
           ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/30"
-          : "border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
-      } bg-[var(--bg-surface)] p-5 sm:p-6 transition-all shadow-xs space-y-4`}
+          : "hover:border-[var(--border-strong)]"
+      }`}
     >
       {/* Top Meta Bar */}
       <div className="space-y-2 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-3 text-xs sm:text-sm">
@@ -87,14 +57,14 @@ export function TwitterShortStoryCard({
         <div className="flex items-center justify-between sm:justify-start gap-2 min-w-0">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 sm:flex-initial">
             {/* Type Badge */}
-            <span className="font-mono text-[11px] sm:text-[12px] font-bold px-2 sm:px-2.5 py-0.5 rounded border border-[var(--accent-border)] text-[var(--accent)] tracking-wider shrink-0">
+            <Badge variant="mono" size="xs" className="text-[11px] sm:text-xs px-2 sm:px-2.5 shrink-0">
               TWITTER SHORT STORY
-            </span>
+            </Badge>
 
             {/* Desktop-only: Verification and Date Badges */}
             <div className="hidden sm:flex items-center gap-2">
-              {verificationBadge}
-              {dateBadge}
+              <VerificationBadge verified={story.verified} />
+              <DateBadge formattedDate={dateFormatted} rawDate={story.date} titlePrefix="Published Date" />
             </div>
           </div>
 
@@ -108,8 +78,8 @@ export function TwitterShortStoryCard({
         <div className="flex items-center justify-between gap-2 pt-0.5 sm:pt-0">
           {/* Mobile-only Left: Verification and Date Badges */}
           <div className="flex sm:hidden items-center gap-1.5 flex-wrap">
-            {verificationBadge}
-            {dateBadge}
+            <VerificationBadge verified={story.verified} />
+            <DateBadge formattedDate={dateFormatted} rawDate={story.date} titlePrefix="Published Date" />
           </div>
 
           {/* Actions & Permalink */}
@@ -278,20 +248,21 @@ export function TwitterShortStoryCard({
         {/* Right: Actions */}
         <div className="flex items-center gap-2 shrink-0 self-end sm:self-center ml-auto">
           {/* Share Button on bottom right */}
-          <button
-            type="button"
+          <Button
+            variant="subtle"
+            size="xs"
             onClick={() => openShareModal(story)}
             title="Share or export short story (Image / Markdown)"
             aria-label="Share short story"
-            className="text-xs font-semibold px-2.5 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-surface)] text-[var(--text-main)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-all inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+            className="hover:text-[var(--accent)] hover:border-[var(--accent-border)] shadow-2xs"
           >
-            <svg className="w-3.5 h-3.5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-3.5 h-3.5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
             </svg>
             <span>Share</span>
-          </button>
+          </Button>
         </div>
       </div>
-    </article>
+    </Card>
   );
 }
