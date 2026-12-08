@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { CharacterCatalogItem } from "../lib/content-loader";
 import { QnaEntry, TriviaEntry } from "../lib/schema";
@@ -8,6 +8,8 @@ import { QnaCard } from "./QnaCard";
 import { TriviaCard } from "./TriviaCard";
 import { usePreferences } from "../lib/preferences";
 import { getArcMetadata, isArcSpoiler } from "../lib/arc-utils";
+import { useAdmin } from "../lib/admin-auth";
+import { mergeOverlayEntries } from "../lib/shard-client";
 
 interface CharacterDetailClientProps {
   character: CharacterCatalogItem;
@@ -18,14 +20,35 @@ interface CharacterDetailClientProps {
 const PREVIEW_LIMIT = 4;
 
 export function CharacterDetailClient({
-  character,
-  qnas,
-  trivia,
+  character: baseCharacter,
+  qnas: baseQnas,
+  trivia: baseTrivia,
 }: CharacterDetailClientProps) {
   const { spoilerArc, allowedIfRoutes, mounted } = usePreferences();
+  const { admin, openEditor, overlay } = useAdmin();
   const [isManuallyRevealed, setIsManuallyRevealed] = useState(false);
 
   const [revealedItems, setRevealedItems] = useState<Record<string, boolean>>({});
+
+  const character = useMemo(() => {
+    const patch = (overlay.characters || []).find((c) => c.id === baseCharacter.id);
+    if (!patch || patch.deleted) return baseCharacter;
+    return { ...baseCharacter, ...patch.entry };
+  }, [baseCharacter, overlay.characters]);
+
+  const qnas = useMemo(() => {
+    const patched = (overlay.qnas || []).filter((e) =>
+      baseQnas.some((q) => q.id === e.entry.id)
+    );
+    return mergeOverlayEntries(baseQnas, patched);
+  }, [baseQnas, overlay.qnas]);
+
+  const trivia = useMemo(() => {
+    const patched = (overlay.trivia || []).filter((e) =>
+      baseTrivia.some((t) => t.id === e.entry.id)
+    );
+    return mergeOverlayEntries(baseTrivia, patched);
+  }, [baseTrivia, overlay.trivia]);
 
   const arcMeta = getArcMetadata(character.arc);
   const isSpoiled = mounted && isArcSpoiler(character.arc, spoilerArc, allowedIfRoutes);
@@ -39,7 +62,7 @@ export function CharacterDetailClient({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
+    <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-6 sm:py-10 space-y-8">
       {/* Breadcrumb Navigation & Back Link */}
       <div className="flex items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-3">
         <nav
@@ -141,6 +164,15 @@ export function CharacterDetailClient({
 
           {/* Quick Stats Badges */}
           <div className="flex sm:flex-col items-start sm:items-end gap-2 shrink-0">
+            {admin && (
+              <button
+                type="button"
+                onClick={() => openEditor({ type: "character", entry: character })}
+                className="text-xs font-mono font-semibold px-3 py-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+              >
+                Edit Character
+              </button>
+            )}
             <div className="text-xs font-mono px-3 py-1.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-main)]">
               <strong>{qnas.length}</strong> Q&amp;A{qnas.length !== 1 ? "s" : ""}
             </div>

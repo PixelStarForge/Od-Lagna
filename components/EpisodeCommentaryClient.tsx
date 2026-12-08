@@ -3,7 +3,8 @@
 import React, { useState, useMemo, useEffect, useCallback, useDeferredValue } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { AuthorComment } from "../lib/schema";
+import { AuthorComment, type EpisodeCommentary } from "../lib/schema";
+import { useAdmin } from "../lib/admin-auth";
 import { CustomSelect, SelectOption } from "./CustomSelect";
 import { CustomMultiSelect, MultiSelectOption } from "./CustomMultiSelect";
 import { AnimeSearchBar } from "./AnimeSearchBar";
@@ -26,12 +27,39 @@ const SORT_OPTIONS: SelectOption[] = [
   { value: "desc", label: "Reverse Order (#N → #1)" },
 ];
 
+interface EpisodeCommentaryClientProps {
+  seasonId: string;
+  seasonTitle: string;
+  episodeNumber: number;
+  comments: AuthorComment[];
+  initialEpisode?: EpisodeCommentary;
+}
+
 export function EpisodeCommentaryClient({
   seasonId,
   seasonTitle,
   episodeNumber,
-  comments,
+  comments: baseComments,
+  initialEpisode,
 }: EpisodeCommentaryClientProps) {
+  const { admin, openEditor, overlay } = useAdmin();
+  const liveEpisode = useMemo<EpisodeCommentary>(() => {
+    const patch = (overlay.animeEpisodes || []).find(
+      (e) => !e.deleted && e.seasonId === seasonId && e.entry.episodeNumber === episodeNumber
+    );
+    if (patch) return patch.entry;
+    return (
+      initialEpisode || {
+        id: `${seasonId}-ep${episodeNumber}`,
+        seasonId,
+        episodeNumber,
+        title: { en: `Episode ${episodeNumber}` },
+        airDate: "",
+        comments: baseComments,
+      }
+    );
+  }, [overlay.animeEpisodes, seasonId, episodeNumber, initialEpisode, baseComments]);
+  const comments = liveEpisode.comments;
   const searchParams = useSearchParams();
 
   // State initialized from URL params if present
@@ -247,14 +275,25 @@ export function EpisodeCommentaryClient({
           </span>
         </h2>
 
-        {/* Global browse link */}
-        <Link
-          href={`/anime/browse?seasons=${seasonId}`}
-          className="text-xs font-mono font-medium text-[var(--accent)] hover:underline inline-flex items-center gap-1 self-start sm:self-auto"
-        >
-          <span>Search all anime comments</span>
-          <span>↗</span>
-        </Link>
+        {/* Global browse link + Admin Add */}
+        <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+          {admin && (
+            <button
+              type="button"
+              onClick={() => openEditor({ type: "anime_comment", episode: liveEpisode })}
+              className="text-xs font-mono font-semibold px-2.5 py-1 rounded-md border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+            >
+              + Add Comment
+            </button>
+          )}
+          <Link
+            href={`/anime/browse?seasons=${seasonId}`}
+            className="text-xs font-mono font-medium text-[var(--accent)] hover:underline inline-flex items-center gap-1"
+          >
+            <span>Search all anime comments</span>
+            <span>↗</span>
+          </Link>
+        </div>
       </div>
 
       {/* Search Bar Popup Trigger */}
@@ -573,13 +612,26 @@ export function EpisodeCommentaryClient({
                   )}
                 </div>
 
-                <a
-                  href={`#comment-${comment.id}`}
-                  title="Permalink to this comment"
-                  className="font-mono text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] px-1.5 py-0.5 rounded hover:bg-[var(--bg-elevated)] transition-colors shrink-0 font-medium"
-                >
-                  #{comment.id}
-                </a>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {admin && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openEditor({ type: "anime_comment", episode: liveEpisode, comment })
+                      }
+                      className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+                    >
+                      Edit
+                    </button>
+                  )}
+                  <a
+                    href={`#comment-${comment.id}`}
+                    title="Permalink to this comment"
+                    className="font-mono text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] px-1.5 py-0.5 rounded hover:bg-[var(--bg-elevated)] transition-colors shrink-0 font-medium"
+                  >
+                    #{comment.id}
+                  </a>
+                </div>
               </div>
             </article>
           ))}

@@ -11,6 +11,8 @@ import { CustomSelect, SelectOption } from "./CustomSelect";
 import { CustomMultiSelect, MultiSelectOption } from "./CustomMultiSelect";
 import { getEntryDate, getYearFromDate } from "../lib/date-utils";
 import { dispatchUrlChange } from "../lib/navigation-events";
+import { useAdmin } from "../lib/admin-auth";
+import { mergeOverlayEntries } from "../lib/shard-client";
 
 interface BrowseClientProps {
   allQnas: QnaEntry[];
@@ -191,12 +193,16 @@ export function BrowseClient({
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState<boolean>(false);
 
-  // Combine Q&A and Trivia into a unified archive list
+  const { overlay } = useAdmin();
+
+  // Combine Q&A and Trivia into a unified archive list (merging live D1 overlay)
   const combinedEntries = useMemo<ArchiveEntry[]>(() => {
-    const qnas: ArchiveEntry[] = allQnas.map((q) => ({ entryType: "qna" as const, ...q }));
-    const trivias: ArchiveEntry[] = allTrivia.map((t) => ({ entryType: "trivia" as const, ...t }));
+    const mergedQnas = mergeOverlayEntries(allQnas, overlay.qnas);
+    const mergedTrivia = mergeOverlayEntries(allTrivia, overlay.trivia);
+    const qnas: ArchiveEntry[] = mergedQnas.map((q) => ({ entryType: "qna" as const, ...q }));
+    const trivias: ArchiveEntry[] = mergedTrivia.map((t) => ({ entryType: "trivia" as const, ...t }));
     return [...qnas, ...trivias];
-  }, [allQnas, allTrivia]);
+  }, [allQnas, allTrivia, overlay.qnas, overlay.trivia]);
 
   // Pre-index entries: compute all lowercase fields once when entries change.
   // filteredEntries reads from this instead of calling .toLowerCase() per keystroke per entry.
@@ -698,7 +704,7 @@ export function BrowseClient({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-8 space-y-8">
       {/* Header & Spoiler Quick-Bar */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[var(--border-subtle)]">
         <div>

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePreferences } from "../../lib/preferences";
+import { useAdmin } from "../../lib/admin-auth";
 import type { StarHitTarget } from "./CelestialEngine";
 
 interface StarDetailCardProps {
@@ -12,6 +13,7 @@ interface StarDetailCardProps {
 
 export function StarDetailCard({ target, onClose }: StarDetailCardProps) {
   const { spoilerArc, isIfRouteAllowed, mounted } = usePreferences();
+  const { admin, openEditor } = useAdmin();
   const [revealedSpoilers, setRevealedSpoilers] = useState<Record<string, boolean>>({});
 
   if (!target) return null;
@@ -170,6 +172,23 @@ export function StarDetailCard({ target, onClose }: StarDetailCardProps) {
       ) : (
         <div className="pt-3 text-xs text-[var(--text-muted)] leading-relaxed">
           This is an astronomical reference star in the constellation {star.constellationId}, providing accurate celestial context for the night sky.
+        </div>
+      )}
+      {admin && (
+        <div className="pt-3 border-t border-[var(--border-subtle)] mt-3">
+          <button
+            type="button"
+            onClick={() =>
+              openEditor({
+                type: "constellation_star",
+                star,
+                characterStar: character || null,
+              })
+            }
+            className="w-full py-1.5 px-3 text-xs font-mono font-semibold rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+          >
+            Edit Star / Lore
+          </button>
         </div>
       )}
     </div>

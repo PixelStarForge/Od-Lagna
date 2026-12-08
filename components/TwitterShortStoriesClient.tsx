@@ -7,6 +7,8 @@ import { TwitterShortStory } from "../lib/schema";
 import { TwitterShortStoryCard } from "./TwitterShortStoryCard";
 import { CustomMultiSelect, MultiSelectOption } from "./CustomMultiSelect";
 import { CustomSelect, SelectOption } from "./CustomSelect";
+import { useAdmin } from "../lib/admin-auth";
+import { mergeOverlayEntries } from "../lib/shard-client";
 
 interface TwitterShortStoriesClientProps {
   stories: TwitterShortStory[];
@@ -148,9 +150,15 @@ function PaginationNav({
   );
 }
 
-export function TwitterShortStoriesClient({ stories }: TwitterShortStoriesClientProps) {
+export function TwitterShortStoriesClient({ stories: baseStories }: TwitterShortStoriesClientProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { admin, openEditor, overlay } = useAdmin();
+
+  const stories = useMemo(
+    () => mergeOverlayEntries(baseStories, overlay.twitterStories || []),
+    [baseStories, overlay.twitterStories]
+  );
 
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get("search") || "");
   const [selectedCharacters, setSelectedCharacters] = useState<string[]>(() => {
@@ -436,7 +444,7 @@ export function TwitterShortStoriesClient({ stories }: TwitterShortStoriesClient
   );
 
   return (
-    <div ref={topRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
+    <div ref={topRef} className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-6 sm:py-10 space-y-8">
       {/* Breadcrumb Navigation */}
       <nav
         aria-label="Breadcrumb"
@@ -451,8 +459,19 @@ export function TwitterShortStoriesClient({ stories }: TwitterShortStoriesClient
 
       {/* Hero Header */}
       <div className="space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-main)]">
-          <span>{stories.length} Twitter Short Stor{stories.length !== 1 ? "ies" : "y"}</span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-main)]">
+            <span>{stories.length} Twitter Short Stor{stories.length !== 1 ? "ies" : "y"}</span>
+          </div>
+          {admin && (
+            <button
+              type="button"
+              onClick={() => openEditor({ type: "twitter_story" })}
+              className="text-xs font-mono font-semibold px-3 py-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+            >
+              + New Short Story
+            </button>
+          )}
         </div>
         <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-main)]">
           Twitter Short Stories

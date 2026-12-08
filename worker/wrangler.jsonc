@@ -1,0 +1,40 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "od-lagna-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-08",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.01
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "od-lagna-db",
+      "database_id": "0ca9f7f4-7e27-41ce-a4a8-8c1695d17b37",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "ALLOWED_ORIGIN": "https://od-lagna.pages.dev",
+    "GITHUB_REPO": "PixelStarForge/Od-Lagna"
+  },
+  "secrets": {
+    "required": [
+      "AUTH_PEPPER",
+      "EXPORT_SECRET",
+      "TURNSTILE_SECRET",
+      "GITHUB_DISPATCH_TOKEN"
+    ]
+  }
+}

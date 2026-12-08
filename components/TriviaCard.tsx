@@ -9,6 +9,7 @@ import { usePreferences } from "../lib/preferences";
 import { formatQnaDate, getEntryDate } from "../lib/date-utils";
 import { BookmarkButton } from "./BookmarkButton";
 import { useShareModal } from "../lib/share";
+import { useAdmin } from "../lib/admin-auth";
 import { Badge, Button, Card, DateBadge, VerificationBadge } from "./ui";
 
 interface TriviaCardProps {
@@ -17,18 +18,23 @@ interface TriviaCardProps {
   unmaskSpoiler?: boolean;
 }
 
-export function TriviaCard({ entry, onTagClick, unmaskSpoiler = false }: TriviaCardProps) {
+export function TriviaCard({ entry: baseEntry, onTagClick, unmaskSpoiler = false }: TriviaCardProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const isDetailPage =
-    pathname === `/qna/${entry.id}` ||
-    (pathname === "/qna" && searchParams.get("id") === entry.id);
 
   const { spoilerArc, isIfRouteAllowed, mounted } = usePreferences();
   const { openShareModal } = useShareModal();
+  const { admin, openEditor, overlay } = useAdmin();
+  const overlayMatch = overlay.trivia.find((t) => t.entry.id === baseEntry.id);
+  const entry = overlayMatch ? overlayMatch.entry : baseEntry;
+  const isDetailPage =
+    pathname === `/qna/${entry.id}` ||
+    (pathname === "/qna" && searchParams.get("id") === entry.id);
   const [isCopied, setIsCopied] = useState(false);
   const [isManuallyRevealed, setIsManuallyRevealed] = useState(false);
+
+  if (overlayMatch?.deleted) return null;
 
   const rawDate = getEntryDate(entry);
   const dateFormatted = formatQnaDate(rawDate);
@@ -311,6 +317,18 @@ export function TriviaCard({ entry, onTagClick, unmaskSpoiler = false }: TriviaC
                     >
                       Hide spoiler
                     </button>
+                  )}
+
+                  {/* Edit Button (Inline Admin) */}
+                  {admin && (
+                    <Button
+                      variant="outline"
+                      size="xs"
+                      onClick={() => openEditor({ type: "trivia", entry })}
+                      title="Edit this trivia inline"
+                    >
+                      Edit
+                    </Button>
                   )}
 
                   {/* Share Button on bottom right */}

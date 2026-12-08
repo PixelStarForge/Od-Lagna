@@ -514,7 +514,7 @@ export function SavedClient({
 
   if (!mounted) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-pulse space-y-6">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-12 animate-pulse space-y-6">
         <div className="h-10 bg-[var(--bg-elevated)] rounded-lg w-1/3"></div>
         <div className="h-20 bg-[var(--bg-elevated)] rounded-xl"></div>
         <div className="h-40 bg-[var(--bg-elevated)] rounded-xl"></div>
@@ -523,7 +523,7 @@ export function SavedClient({
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
+    <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-6 sm:py-10 space-y-6 sm:space-y-8">
       {/* Toast Feedback Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[var(--text-main)] shadow-xl text-sm font-medium animate-in fade-in slide-in-from-bottom-4 duration-200">

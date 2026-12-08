@@ -7,6 +7,8 @@ import { QnaCard } from "../../components/QnaCard";
 import { TriviaCard } from "../../components/TriviaCard";
 import { QnaEntry, TriviaEntry, ArchiveEntry } from "../../lib/schema";
 import { formatQnaDate, getEntryDate } from "../../lib/date-utils";
+import { useAdmin } from "../../lib/admin-auth";
+import { mergeOverlayEntries } from "../../lib/shard-client";
 
 interface QnaDetailClientProps {
   allQnas: QnaEntry[];
@@ -57,11 +59,15 @@ export function QnaDetailClient({ allQnas, allTrivia = [] }: QnaDetailClientProp
   const searchParams = useSearchParams();
   const pathname = usePathname();
 
+  const { overlay } = useAdmin();
+
   const allEntries = useMemo<ArchiveEntry[]>(() => {
-    const qnas: ArchiveEntry[] = allQnas.map((q) => ({ entryType: "qna" as const, ...q }));
-    const trivias: ArchiveEntry[] = allTrivia.map((t) => ({ entryType: "trivia" as const, ...t }));
+    const mergedQnas = mergeOverlayEntries(allQnas, overlay.qnas);
+    const mergedTrivia = mergeOverlayEntries(allTrivia, overlay.trivia);
+    const qnas: ArchiveEntry[] = mergedQnas.map((q) => ({ entryType: "qna" as const, ...q }));
+    const trivias: ArchiveEntry[] = mergedTrivia.map((t) => ({ entryType: "trivia" as const, ...t }));
     return [...qnas, ...trivias];
-  }, [allQnas, allTrivia]);
+  }, [allQnas, allTrivia, overlay.qnas, overlay.trivia]);
 
   const getIdFromUrl = useCallback(() => {
     if (typeof window !== "undefined") {

@@ -1,15 +1,24 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { StoryDetail, SupplementEntry } from "../lib/schema";
+import { useAdmin } from "../lib/admin-auth";
+import { mergeOverlayEntries } from "../lib/shard-client";
 
 interface SupplementsClientProps {
   story: StoryDetail;
   baseRoute?: string;
 }
 
-function SupplementCard({ supplement }: { supplement: SupplementEntry }) {
+function SupplementCard({
+  supplement,
+  storySlug,
+}: {
+  supplement: SupplementEntry;
+  storySlug: string;
+}) {
+  const { admin, openEditor } = useAdmin();
   const [isExpanded, setIsExpanded] = useState(false);
 
   const isLong = supplement.content.length > 350;
@@ -24,11 +33,22 @@ function SupplementCard({ supplement }: { supplement: SupplementEntry }) {
         <h3 className="text-base sm:text-lg font-bold text-[var(--text-main)] leading-snug">
           {supplement.title}
         </h3>
-        {supplement.date && (
-          <span className="text-xs font-mono text-[var(--text-muted)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-2.5 py-1 rounded-md shrink-0">
-            {supplement.date}
-          </span>
-        )}
+        <div className="flex items-center gap-2 shrink-0">
+          {admin && (
+            <button
+              type="button"
+              onClick={() => openEditor({ type: "supplement", storySlug, entry: supplement })}
+              className="text-xs font-mono font-semibold px-2.5 py-1 rounded-md border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+            >
+              Edit
+            </button>
+          )}
+          {supplement.date && (
+            <span className="text-xs font-mono text-[var(--text-muted)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-2.5 py-1 rounded-md shrink-0">
+              {supplement.date}
+            </span>
+          )}
+        </div>
       </div>
 
       <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed whitespace-pre-line">
@@ -76,14 +96,24 @@ function SupplementCard({ supplement }: { supplement: SupplementEntry }) {
   );
 }
 
-export function SupplementsClient({ story, baseRoute }: SupplementsClientProps) {
+export function SupplementsClient({ story: baseStory, baseRoute }: SupplementsClientProps) {
+  const { admin, openEditor, overlay } = useAdmin();
+  const story = useMemo<StoryDetail>(() => {
+    const storyPatch = (overlay.stories || []).find((s) => s.slug === baseStory.slug && !s.deleted);
+    const supEdits = (overlay.supplements || []).filter((s) => s.storySlug === baseStory.slug);
+    return {
+      ...(storyPatch ? { ...baseStory, ...storyPatch.entry } : baseStory),
+      supplements: mergeOverlayEntries(baseStory.supplements, supEdits),
+    };
+  }, [baseStory, overlay.stories, overlay.supplements]);
+
   const isIf = (story.type ?? "if") === "if";
   const categoryLabel = isIf ? "IF Routes" : "Side Stories";
   const categoryHref = baseRoute || (isIf ? "/ifs" : "/side-stories");
   const storyHref = `${categoryHref}/${story.slug}`;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
+    <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-6 sm:py-10 space-y-8">
       {/* Breadcrumb */}
       <nav
         aria-label="Breadcrumb"
@@ -118,13 +148,24 @@ export function SupplementsClient({ story, baseRoute }: SupplementsClientProps) 
             <strong className="text-[var(--text-main)] font-semibold">{story.name}</strong>.
           </p>
         </div>
-        <Link
-          href={storyHref}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] hover:border-[var(--text-muted)] text-[var(--text-main)] transition-colors text-xs sm:text-sm font-semibold self-start sm:self-auto"
-        >
-          <span>←</span>
-          <span>Back to {story.name}</span>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          {admin && (
+            <button
+              type="button"
+              onClick={() => openEditor({ type: "supplement", storySlug: story.slug })}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors text-xs sm:text-sm font-mono font-semibold cursor-pointer"
+            >
+              + Add Supplement
+            </button>
+          )}
+          <Link
+            href={storyHref}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] hover:border-[var(--text-muted)] text-[var(--text-main)] transition-colors text-xs sm:text-sm font-semibold"
+          >
+            <span>←</span>
+            <span>Back to {story.name}</span>
+          </Link>
+        </div>
       </div>
 
       {/* Supplements List */}
@@ -134,7 +175,7 @@ export function SupplementsClient({ story, baseRoute }: SupplementsClientProps) 
             {story.supplements.length} supplement{story.supplements.length !== 1 ? "s" : ""} cataloged
           </div>
           {story.supplements.map((supplement) => (
-            <SupplementCard key={supplement.id} supplement={supplement} />
+            <SupplementCard key={supplement.id} supplement={supplement} storySlug={story.slug} />
           ))}
         </div>
       ) : (

@@ -325,6 +325,7 @@ export default async function EpisodeCommentaryPage({ params }: PageProps) {
           seasonTitle={season.title}
           episodeNumber={currentEpNum}
           comments={commentary.comments}
+          initialEpisode={commentary}
         />
       </Suspense>
 

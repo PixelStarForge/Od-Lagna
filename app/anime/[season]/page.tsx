@@ -72,7 +72,7 @@ export default async function AnimeSeasonPage({ params }: PageProps) {
   const episodeNumbers = Array.from({ length: totalEpCount }, (_, i) => i + 1);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
+    <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-6 sm:py-10 space-y-8">
       {/* Breadcrumb Navigation & Back Button */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
         <nav

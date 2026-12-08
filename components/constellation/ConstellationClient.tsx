@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { StarHoverBadge } from "./StarHoverBadge";
@@ -10,6 +10,7 @@ import { SkyControls } from "./SkyControls";
 import { raDecToVector3 } from "./celestial-math";
 import type { StarHitTarget } from "./CelestialEngine";
 import type { StarRecord, ConstellationRecord, CharacterStarRecord } from "../../lib/constellation-schema";
+import { useAdmin } from "../../lib/admin-auth";
 import { Badge, Modal } from "../ui";
 
 // Dynamically import Three.js Canvas with ssr: false to prevent SSR hydration errors
@@ -32,10 +33,24 @@ interface ConstellationClientProps {
 }
 
 export function ConstellationClient({
-  stars,
-  constellations,
-  characterStars,
+  stars: baseStars,
+  constellations: baseConstellations,
+  characterStars: baseCharacterStars,
 }: ConstellationClientProps) {
+  const { admin, openEditor, overlay } = useAdmin();
+  const stars = useMemo(
+    () => overlay.constellationData?.stars || baseStars,
+    [baseStars, overlay.constellationData?.stars]
+  );
+  const constellations = useMemo(
+    () => overlay.constellationData?.constellations || baseConstellations,
+    [baseConstellations, overlay.constellationData?.constellations]
+  );
+  const characterStars = useMemo(
+    () => overlay.constellationData?.characterStars || baseCharacterStars,
+    [baseCharacterStars, overlay.constellationData?.characterStars]
+  );
+
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [selectedTarget, setSelectedTarget] = useState<StarHitTarget | null>(null);
   const [hoveredTarget, setHoveredTarget] = useState<StarHitTarget | null>(null);
@@ -51,6 +66,18 @@ export function ConstellationClient({
   const [resetTrigger, setResetTrigger] = useState(0);
   const [zoomInTrigger, setZoomInTrigger] = useState(0);
   const [zoomOutTrigger, setZoomOutTrigger] = useState(0);
+
+  const resolvedSelectedTarget = useMemo<StarHitTarget | null>(() => {
+    if (!selectedTarget) return null;
+    const star = stars.find((s) => s.id === selectedTarget.star.id) || selectedTarget.star;
+    const character =
+      characterStars.find(
+        (c) =>
+          c.starId === star.id ||
+          (selectedTarget.character && c.characterId === selectedTarget.character.characterId)
+      ) ?? selectedTarget.character;
+    return { ...selectedTarget, star, character };
+  }, [selectedTarget, stars, characterStars]);
 
   // Live astronomical coordinates HUD
   const [coords, setCoords] = useState<{ ra: string; dec: string }>({
@@ -156,8 +183,24 @@ export function ConstellationClient({
 
         {/* Controls Row */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs font-mono text-[var(--text-muted)] hidden sm:block">
-            Celestial Sphere • 360° Lore Map
+          <div className="flex items-center gap-2.5">
+            <span className="text-xs font-mono text-[var(--text-muted)] hidden sm:block">
+              Celestial Sphere • 360° Lore Map
+            </span>
+            {admin && (
+              <button
+                type="button"
+                onClick={() =>
+                  openEditor({
+                    type: "constellation_star",
+                    defaultConstellationId: selectedConstellationId || constellations[0]?.id || "ori",
+                  })
+                }
+                className="px-2.5 py-1 rounded-md text-xs font-mono font-semibold border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+              >
+                + New Star
+              </button>
+            )}
           </div>
           <SkyControls
             constellations={constellations}
@@ -254,7 +297,7 @@ export function ConstellationClient({
 
         {/* Floating Star Detail Card */}
         <StarDetailCard
-          target={selectedTarget}
+          target={resolvedSelectedTarget}
           onClose={() => setSelectedTarget(null)}
         />
 

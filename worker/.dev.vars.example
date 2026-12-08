@@ -1,0 +1,4 @@
+AUTH_PEPPER=dev-local-pepper-change-in-prod
+EXPORT_SECRET=dev-local-export-secret-change-in-prod
+TURNSTILE_SECRET=
+GITHUB_DISPATCH_TOKEN=

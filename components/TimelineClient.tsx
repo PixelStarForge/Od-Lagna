@@ -5,6 +5,8 @@ import Link from "next/link";
 import { TimelineEra, TimelineEvent, TimelineIfRoute, TimelineIfEvent } from "../lib/schema";
 import { CustomSelect, SelectOption } from "./CustomSelect";
 import { Button, Modal } from "./ui";
+import { useAdmin } from "../lib/admin-auth";
+import { mergeOverlayEntries } from "../lib/shard-client";
 
 interface TimelineClientProps {
   eras: TimelineEra[];
@@ -292,7 +294,19 @@ export const getEventTreeWaveOffset = (index: number): number => {
   return Math.round(raw);
 };
 
-export function TimelineClient({ eras, events, initialIfRoutes }: TimelineClientProps) {
+export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRoutes }: TimelineClientProps) {
+  const { admin, openEditor, overlay } = useAdmin();
+  const eras = useMemo(
+    () =>
+      mergeOverlayEntries(baseEras, overlay.timelineEras || []).sort(
+        (a, b) => a.order - b.order
+      ),
+    [baseEras, overlay.timelineEras]
+  );
+  const events = useMemo(
+    () => mergeOverlayEntries(baseEvents, overlay.timelineEvents),
+    [baseEvents, overlay.timelineEvents]
+  );
   // Continuous desktop zoom scale: 0.10 (Full multi-era World View) to 1.25 (125% full reading view)
   const [desktopZoom, setDesktopZoom] = useState<number>(1.0);
   const [contentBaseWidth, setContentBaseWidth] = useState<number>(0);
@@ -300,8 +314,15 @@ export function TimelineClient({ eras, events, initialIfRoutes }: TimelineClient
 
   // Resolved list of IF divergence routes (from JSON files with fallback)
   const ifRoutes = useMemo(() => {
-    return initialIfRoutes && initialIfRoutes.length > 0 ? initialIfRoutes : IF_BRANCHES;
-  }, [initialIfRoutes]);
+    const base = initialIfRoutes && initialIfRoutes.length > 0 ? initialIfRoutes : IF_BRANCHES;
+    const edits = overlay.timelineIfRoutes || [];
+    if (edits.length === 0) return base;
+    const map = new Map(edits.map((e) => [e.slug, e]));
+    return base.map((r) => {
+      const p = map.get(r.slug);
+      return p && !p.deleted ? p.entry : r;
+    });
+  }, [initialIfRoutes, overlay.timelineIfRoutes]);
 
   // Multi-selection state for IF routes: users can toggle any combination of routes to view or hide
   const [selectedIfSlugs, setSelectedIfSlugs] = useState<string[]>(() =>
@@ -2494,7 +2515,7 @@ export function TimelineClient({ eras, events, initialIfRoutes }: TimelineClient
   };
 
   return (
-    <div className={`space-y-8 select-none transition-all ${isExpanded ? "w-full" : "max-w-7xl mx-auto"}`}>
+    <div className={`space-y-8 select-none transition-all ${isExpanded ? "w-full" : "max-w-[1600px] mx-auto"}`}>
       {/* =========================================================================
           PAGE HEADER (Matches PostAnimeGuide & Browse Header)
           ========================================================================= */}
@@ -2722,6 +2743,15 @@ export function TimelineClient({ eras, events, initialIfRoutes }: TimelineClient
                 className="text-[var(--accent)] hover:underline font-semibold cursor-pointer ml-1"
               >
                 Reset view
+              </button>
+            )}
+            {admin && (
+              <button
+                type="button"
+                onClick={() => openEditor({ type: "timeline" })}
+                className="ml-2 px-2.5 py-1 rounded-md text-xs font-mono font-semibold border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+              >
+                + New Event
               </button>
             )}
           </div>
@@ -4459,6 +4489,15 @@ export function TimelineClient({ eras, events, initialIfRoutes }: TimelineClient
 
               {/* Modal Navigation & Close Controls */}
               <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+                {admin && !selectedIfRoute && (
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    onClick={() => openEditor({ type: "timeline", entry: selectedEvent })}
+                  >
+                    Edit Event
+                  </Button>
+                )}
                 <button
                   type="button"
                   disabled={currentModalIndex <= 0}

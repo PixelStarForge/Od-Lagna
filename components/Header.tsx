@@ -9,6 +9,7 @@ import { preloadSearchIndex } from "../lib/search-index";
 import { dispatchUrlChange } from "../lib/navigation-events";
 import { useBookmarks } from "../lib/bookmarks";
 import { useIsApp } from "../lib/is-app";
+import { useAdmin } from "../lib/admin-auth";
 import {
   Badge,
   Button,
@@ -33,6 +34,7 @@ export function Header() {
     allowedIfRoutes,
   } = usePreferences();
   const { bookmarkCount, mounted: bookmarksMounted } = useBookmarks();
+  const { admin: adminUser } = useAdmin();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isRolling, setIsRolling] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
@@ -87,9 +89,9 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[var(--border-subtle)] bg-[var(--bg-main)]/95 backdrop-blur-none transition-colors">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Logo and Brand */}
-        <div className="flex items-center gap-2 sm:gap-6 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-3 xl:gap-5 shrink-0">
           <Link href="/" aria-label="Od-Lagna Home" className="group flex items-center gap-2 text-decoration-none shrink-0">
             <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--accent)] text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-xs group-hover:bg-[var(--accent-hover)] transition-colors">
               Ω
@@ -105,10 +107,10 @@ export function Header() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 shrink-0">
             <Link
               href="/browse"
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+              className={`px-2.5 xl:px-3 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
                 isBrowseActive
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -118,7 +120,7 @@ export function Header() {
             </Link>
             <Link
               href="/characters"
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+              className={`px-2.5 xl:px-3 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
                 isCharactersActive
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -128,7 +130,7 @@ export function Header() {
             </Link>
             <Link
               href="/anime"
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+              className={`px-2.5 xl:px-3 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
                 isAnimeActive
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -138,7 +140,7 @@ export function Header() {
             </Link>
             <Link
               href="/timeline"
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+              className={`px-2.5 xl:px-3 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
                 isTimelineActive
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -148,7 +150,7 @@ export function Header() {
             </Link>
             <Link
               href="/constellation"
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+              className={`px-2.5 xl:px-3 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
                 isConstellationActive
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -160,11 +162,11 @@ export function Header() {
             {/* Stories Dropdown */}
             <DropdownMenu>
               <DropdownMenuTrigger
-                className={
+                className={`px-2.5 xl:px-3 whitespace-nowrap ${
                   isStoriesActive
                     ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                     : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)] data-open:bg-[var(--bg-elevated)] data-open:text-[var(--text-main)]"
-                }
+                }`}
               >
                 <span>Stories</span>
                 <svg
@@ -217,11 +219,11 @@ export function Header() {
             {/* More Dropdown */}
             <DropdownMenu>
               <DropdownMenuTrigger
-                className={
+                className={`px-2.5 xl:px-3 whitespace-nowrap ${
                   isMoreActive
                     ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                     : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)] data-open:bg-[var(--bg-elevated)] data-open:text-[var(--text-main)]"
-                }
+                }`}
               >
                 <span>More</span>
                 <svg
@@ -326,7 +328,7 @@ export function Header() {
                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
               />
             </svg>
-            <span className="hidden md:inline text-xs sm:text-sm">Search archive...</span>
+            <span className="hidden md:inline lg:hidden xl:inline text-xs sm:text-sm">Search archive...</span>
             <Badge variant="kbd" size="xs" className="hidden sm:inline-flex">
               /
             </Badge>
@@ -464,6 +466,40 @@ export function Header() {
               />
             </svg>
           </Button>
+
+          {/* Admin / Profile Button */}
+          <Link
+            href="/admin"
+            aria-label={adminUser ? `Admin Studio (${adminUser.username})` : "Admin / Profile"}
+            title={adminUser ? `Signed in as ${adminUser.username} (${adminUser.role})` : "Admin / Profile"}
+            className={buttonVariants({
+              variant: "secondary",
+              size: "icon",
+              className: `relative ${
+                pathname?.startsWith("/admin")
+                  ? "border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+              }`,
+            })}
+          >
+            <svg
+              className="w-4 h-4"
+              fill={pathname?.startsWith("/admin") ? "currentColor" : "none"}
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={pathname?.startsWith("/admin") ? 2 : 1.75}
+                d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"
+              />
+            </svg>
+            {adminUser && (
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-[var(--bg-surface)]" />
+            )}
+          </Link>
 
           {/* Mobile Menu Toggle Button */}
           <Button
@@ -700,6 +736,30 @@ export function Header() {
               <span>GitHub Repository</span>
               <span className="text-xs font-mono text-[var(--text-muted)]">↗</span>
             </a>
+          </div>
+
+          {/* Section: Admin & Profile */}
+          <div className="space-y-1 pt-2 border-t border-[var(--border-subtle)]">
+            <div className="px-3 pt-1 pb-1 text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] font-semibold">
+              Admin &amp; Profile
+            </div>
+            <Link
+              href="/admin"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                pathname?.startsWith("/admin")
+                  ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <span>{adminUser ? `Admin: ${adminUser.username}` : "Admin / Sign In"}</span>
+                {adminUser && <span className="w-2 h-2 rounded-full bg-emerald-500" />}
+              </span>
+              <span className={`text-xs font-mono ${pathname?.startsWith("/admin") ? "text-[var(--accent)] font-medium" : "text-[var(--text-muted)]"}`}>
+                Studio
+              </span>
+            </Link>
           </div>
 
           {/* Surprise Me / Action button in Mobile */}

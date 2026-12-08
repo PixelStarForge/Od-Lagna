@@ -52,7 +52,7 @@ export default async function StoryPage({
   return (
     <Suspense
       fallback={
-        <div className="max-w-7xl mx-auto p-16 text-center text-sm text-[var(--text-muted)] font-mono">
+        <div className="max-w-[1600px] mx-auto p-16 text-center text-sm text-[var(--text-muted)] font-mono">
           Loading story details...
         </div>
       }

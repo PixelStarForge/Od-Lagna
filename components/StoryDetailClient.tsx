@@ -1,7 +1,9 @@
 "use client";
 
+import React, { useMemo } from "react";
 import Link from "next/link";
 import { StoryDetail } from "../lib/schema";
+import { useAdmin } from "../lib/admin-auth";
 
 interface StoryDetailClientProps {
   story: StoryDetail;
@@ -11,18 +13,24 @@ interface StoryDetailClientProps {
 }
 
 export function StoryDetailClient({
-  story,
+  story: baseStory,
   qnaCount,
   divergenceArcName,
   baseRoute,
 }: StoryDetailClientProps) {
+  const { admin, openEditor, overlay } = useAdmin();
+  const story = useMemo<StoryDetail>(() => {
+    const patch = (overlay.stories || []).find((s) => s.slug === baseStory.slug && !s.deleted);
+    return patch ? { ...baseStory, ...patch.entry } : baseStory;
+  }, [baseStory, overlay.stories]);
+
   const isIf = (story.type ?? "if") === "if";
   const categoryLabel = isIf ? "IF Routes" : "Side Stories";
   const categoryHref = baseRoute || (isIf ? "/ifs" : "/side-stories");
   const supplementsHref = `${categoryHref}/${story.slug}/supplements`;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
+    <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-6 sm:py-10 space-y-8">
       {/* Breadcrumb Navigation */}
       <nav
         aria-label="Breadcrumb"
@@ -51,13 +59,24 @@ export function StoryDetailClient({
             </h1>
           </div>
 
-          <Link
-            href={categoryHref}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] hover:border-[var(--text-muted)] text-[var(--text-main)] transition-colors text-xs sm:text-sm font-semibold self-start"
-          >
-            <span>←</span>
-            <span>Back to {categoryLabel}</span>
-          </Link>
+          <div className="flex flex-wrap items-center gap-2 self-start">
+            {admin && (
+              <button
+                type="button"
+                onClick={() => openEditor({ type: "story", entry: story })}
+                className="px-3.5 py-2 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors text-xs sm:text-sm font-mono font-semibold cursor-pointer"
+              >
+                Edit Story
+              </button>
+            )}
+            <Link
+              href={categoryHref}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] hover:border-[var(--text-muted)] text-[var(--text-main)] transition-colors text-xs sm:text-sm font-semibold"
+            >
+              <span>←</span>
+              <span>Back to {categoryLabel}</span>
+            </Link>
+          </div>
         </div>
 
         {/* Metadata Grid */}

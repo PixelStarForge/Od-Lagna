@@ -4,6 +4,8 @@ import React from "react";
 import { PreferencesProvider } from "../lib/preferences";
 import { BookmarksProvider } from "../lib/bookmarks";
 import { ShareProvider } from "../lib/share";
+import { AdminProvider } from "../lib/admin-auth";
+import { AdminOverlayRoot } from "./admin/AdminOverlayRoot";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { SettingsModal } from "./SettingsModal";
@@ -19,17 +21,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <PreferencesProvider>
       <BookmarksProvider>
         <ShareProvider>
-          <div className="flex flex-col min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] transition-colors">
-            <Header />
-            <main className="flex-1">{children}</main>
-            <Footer />
-            <SettingsModal />
-            <OnboardingModal />
-            <SearchModal />
-            <ShareModal />
-            <AppUpdater />
-            <ExternalLinkHandler />
-          </div>
+          <AdminProvider>
+            <div className="flex flex-col min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] transition-colors">
+              <Header />
+              <main className="flex-1">{children}</main>
+              <Footer />
+              <SettingsModal />
+              <OnboardingModal />
+              <SearchModal />
+              <ShareModal />
+              <AdminOverlayRoot />
+              <AppUpdater />
+              <ExternalLinkHandler />
+            </div>
+          </AdminProvider>
         </ShareProvider>
       </BookmarksProvider>
     </PreferencesProvider>

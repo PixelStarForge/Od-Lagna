@@ -3,9 +3,11 @@
 import React from "react";
 import Link from "next/link";
 import { useIsApp } from "../lib/is-app";
+import { useAdmin } from "../lib/admin-auth";
 
 export function Footer() {
   const inApp = useIsApp();
+  const { admin } = useAdmin();
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -32,7 +34,7 @@ export function Footer() {
 
   return (
     <footer className="w-full border-t border-[var(--border-subtle)] bg-[var(--bg-main)] mt-auto pt-12 pb-8 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 space-y-10">
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-6 gap-8">
           {/* Brand & Mission (Spans 2 columns on lg) */}
           <div className="col-span-2 space-y-4">
@@ -252,6 +254,24 @@ export function Footer() {
             >
               Guide
             </Link>
+            <span className="text-[var(--border-strong)]">•</span>
+            {admin ? (
+              <Link
+                href="/admin"
+                className="text-[var(--accent)] hover:underline"
+                title="Open admin console"
+              >
+                Admin: {admin.username}
+              </Link>
+            ) : (
+              <Link
+                href="/admin"
+                className="text-[var(--text-muted)] hover:text-[var(--accent)] hover:underline transition-colors"
+                title="Team admin sign in"
+              >
+                Admin
+              </Link>
+            )}
             <span className="text-[var(--border-strong)]">•</span>
             <button
               type="button"

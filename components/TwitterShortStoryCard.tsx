@@ -7,6 +7,7 @@ import { TwitterShortStory } from "../lib/schema";
 import { formatQnaDate } from "../lib/date-utils";
 import { BookmarkButton } from "./BookmarkButton";
 import { useShareModal } from "../lib/share";
+import { useAdmin } from "../lib/admin-auth";
 import { Badge, Button, Card, DateBadge, VerificationBadge } from "./ui";
 
 interface TwitterShortStoryCardProps {
@@ -26,6 +27,7 @@ export function TwitterShortStoryCard({
 }: TwitterShortStoryCardProps) {
   const router = useRouter();
   const { openShareModal } = useShareModal();
+  const { admin, openEditor } = useAdmin();
   const [isCopied, setIsCopied] = useState(false);
 
   const dateFormatted = formatQnaDate(story.date);
@@ -247,6 +249,15 @@ export function TwitterShortStoryCard({
 
         {/* Right: Actions */}
         <div className="flex items-center gap-2 shrink-0 self-end sm:self-center ml-auto">
+          {admin && (
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={() => openEditor({ type: "twitter_story", entry: story })}
+            >
+              Edit
+            </Button>
+          )}
           {/* Share Button on bottom right */}
           <Button
             variant="subtle"

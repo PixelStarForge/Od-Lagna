@@ -24,7 +24,7 @@ export default function HomePage() {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-16">
+    <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-10 sm:py-16 space-y-16">
       {/* Hero Section */}
       <section className="text-center max-w-3xl mx-auto space-y-6">
         <Badge variant="accent" size="md" className="font-mono font-medium">

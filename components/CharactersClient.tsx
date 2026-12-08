@@ -10,6 +10,8 @@ import { CharacterDetailClient } from "./CharacterDetailClient";
 import { CustomSelect, SelectOption } from "./CustomSelect";
 import { usePreferences } from "../lib/preferences";
 import { getArcMetadata, isArcSpoiler } from "../lib/arc-utils";
+import { useAdmin } from "../lib/admin-auth";
+import { mergeOverlayEntries } from "../lib/shard-client";
 
 // Build the set of letters actually present in a catalog slice
 function getAvailableLetters(items: CharacterCatalogItem[]): Set<string> {
@@ -53,14 +55,44 @@ interface CharactersClientProps {
 }
 
 export function CharactersClient({
-  catalog,
+  catalog: baseCatalog,
   arcs,
   ifRoutes,
-  allQnas,
-  allTrivia,
+  allQnas: baseQnas,
+  allTrivia: baseTrivia,
 }: CharactersClientProps) {
   const searchParams = useSearchParams();
   const { spoilerArc, allowedIfRoutes, mounted } = usePreferences();
+  const { admin, openEditor, overlay } = useAdmin();
+
+  const allQnas = useMemo(
+    () => mergeOverlayEntries(baseQnas, overlay.qnas),
+    [baseQnas, overlay.qnas]
+  );
+  const allTrivia = useMemo(
+    () => mergeOverlayEntries(baseTrivia, overlay.trivia),
+    [baseTrivia, overlay.trivia]
+  );
+  const catalog = useMemo<CharacterCatalogItem[]>(() => {
+    const edits = (overlay.characters || []).map((edit) => ({
+      deleted: edit.deleted,
+      entry: {
+        ...edit.entry,
+        qnaCount: 0,
+        triviaCount: 0,
+        hasBio: Boolean(edit.entry.description?.trim()),
+        hasFullProfile: true,
+      },
+    }));
+    const merged = mergeOverlayEntries(baseCatalog, edits);
+    const byId = new Map(baseCatalog.map((c) => [c.id, c]));
+    return merged.map((c) => {
+      const orig = byId.get(c.id);
+      return orig
+        ? { ...c, qnaCount: orig.qnaCount, triviaCount: orig.triviaCount, hasFullProfile: orig.hasFullProfile }
+        : c;
+    });
+  }, [baseCatalog, overlay.characters]);
 
   // Check if a character detail view is requested via URL query params
   const characterParam =
@@ -410,7 +442,7 @@ export function CharactersClient({
   if (characterParam) {
     if (!activeCharacter) {
       return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center space-y-4">
+        <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-12 text-center space-y-4">
           <div className="w-16 h-16 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-muted)] mx-auto flex items-center justify-center">
             <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -445,7 +477,7 @@ export function CharactersClient({
 
   // Otherwise, render full characters catalog page
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
+    <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-6 sm:py-10 space-y-8">
       {/* Breadcrumb Navigation */}
       <nav
         aria-label="Breadcrumb"
@@ -473,7 +505,16 @@ export function CharactersClient({
         </div>
 
         {/* Current Spoiler State Badge */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {admin && (
+            <button
+              type="button"
+              onClick={() => openEditor({ type: "character" })}
+              className="text-xs font-mono font-semibold px-3 py-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+            >
+              + New Character
+            </button>
+          )}
           <div className="text-xs px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
             <span>

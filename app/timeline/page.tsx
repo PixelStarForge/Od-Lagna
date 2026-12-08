@@ -26,7 +26,7 @@ export default function TimelinePage() {
   const { eras, events, ifRoutes } = getTimelineData();
 
   return (
-    <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
+    <div className="w-full max-w-[1720px] mx-auto px-3 sm:px-5 lg:px-6 py-6 sm:py-10 space-y-6">
       {/* Breadcrumb Navigation */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
         <Link href="/" className="hover:text-[var(--text-main)] transition-colors">

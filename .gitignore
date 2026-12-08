@@ -41,6 +41,10 @@ next-env.d.ts
 
 # local admin tool (dev-only; never deployed to production)
 tools/admin/node_modules/
+worker/node_modules/
+worker/.wrangler/
+.wrangler/
+worker/.dev.vars
 
 tools/__pycache__
 tools/*.py
@@ -48,9 +52,12 @@ tools/*md
 
 
 reports/
+documentation
 
 # generated search index
 public/search-index.json
+public/data/
+.cache/
 
 
 .venv
@@ -64,3 +71,4 @@ docs/superpowers/
 .agents/
 skills-lock.json
 src-tauri/gen/
+graphify-out/

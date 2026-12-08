@@ -1,0 +1,54 @@
+name: Publish D1 Shards (Direct Upload)
+
+on:
+  repository_dispatch:
+    types: [publish-shards]
+  workflow_dispatch:
+    inputs:
+      force_all:
+        description: "Force full shard export even if no dirty flags"
+        required: false
+        default: "false"
+  schedule:
+    - cron: "0 */6 * * *"
+
+concurrency:
+  group: publish-shards
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync shards from D1 API
+        env:
+          WORKER_API_URL: ${{ vars.WORKER_API_URL || 'https://od-lagna.pages.dev' }}
+          EXPORT_SECRET: ${{ secrets.EXPORT_SECRET }}
+        run: |
+          if [ "${{ github.event.inputs.force_all }}" = "true" ]; then
+            npx tsx scripts/sync-remote-shards.ts --all
+          else
+            npx tsx scripts/sync-remote-shards.ts
+          fi
+
+      - name: Build static shell & deploy via Direct Upload
+        if: ${{ hashFiles('public/data/manifest.json') != '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAGmPfe3ppAQIQFjx' }}
+        run: |
+          npm run build
+          npx --yes wrangler@4 pages deploy out --project-name=od-lagna --branch=main
