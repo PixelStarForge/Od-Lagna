@@ -471,6 +471,36 @@ async function runTests() {
     );
     assert.equal(ownerRestoreStarRes.status, 200, "Owner can restore constellation_star snapshots");
 
+    // Export shard key parsing does not split numbered arcs like qna-arc-5
+    let queriedArc: string | null = null;
+    const exportDb = {
+      prepare: (_sql: string) => ({
+        bind: (...args: unknown[]) => ({
+          first: async () => null,
+          all: async () => {
+            queriedArc = String(args[0]);
+            return { results: [], success: true, meta: {} };
+          },
+          run: async () => ({ success: true, meta: {} }),
+        }),
+        first: async () => null,
+        all: async () => ({ results: [], success: true, meta: {} }),
+        run: async () => ({ success: true, meta: {} }),
+      }),
+      batch: async () => [],
+      exec: async () => ({ count: 0, duration: 0 }),
+      dump: async () => new ArrayBuffer(0),
+    } as unknown as D1Database;
+    const expArc5 = await worker.fetch(
+      new Request("https://od-lagna.pages.dev/api/export/shard/qna-arc-5", {
+        headers: { Authorization: "Bearer test-export-secret" },
+      }),
+      { ...prodEnv, DB: exportDb } as unknown as Env,
+      mockCtx
+    );
+    assert.equal(expArc5.status, 200);
+    assert.equal(queriedArc, "arc-5", "qna-arc-5 must query full arc slug 'arc-5'");
+
     // Cookie-only logout revokes session in D1
     const logoutRes = await worker.fetch(
       new Request("https://od-lagna.pages.dev/api/admin/logout", {

@@ -19,6 +19,8 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -32,15 +34,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Sync shards from D1 API
+      - name: Sync shards & content from D1 API
         env:
           WORKER_API_URL: ${{ vars.WORKER_API_URL || 'https://od-lagna.pages.dev' }}
           EXPORT_SECRET: ${{ secrets.EXPORT_SECRET }}
         run: |
           if [ "${{ github.event.inputs.force_all }}" = "true" ]; then
-            npx tsx scripts/sync-remote-shards.ts --all
+            npx tsx scripts/sync-remote-shards.ts --all --sync-content --defer-mark-clean
           else
-            npx tsx scripts/sync-remote-shards.ts
+            npx tsx scripts/sync-remote-shards.ts --sync-content --defer-mark-clean
           fi
 
       - name: Build static shell & deploy via Direct Upload
@@ -52,3 +54,19 @@ jobs:
         run: |
           npm run build
           npx --yes wrangler@4 pages deploy out --project-name=od-lagna --branch=main
+
+      - name: Commit synced content & mark D1 shards clean
+        if: ${{ hashFiles('public/data/manifest.json') != '' }}
+        env:
+          WORKER_API_URL: ${{ vars.WORKER_API_URL || 'https://od-lagna.pages.dev' }}
+          EXPORT_SECRET: ${{ secrets.EXPORT_SECRET }}
+        run: |
+          if [ -n "$(git status --porcelain content/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add content/
+            git commit -m "chore(content): sync D1 edits [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+          npx tsx scripts/sync-remote-shards.ts --mark-clean-only

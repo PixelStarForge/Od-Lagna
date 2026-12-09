@@ -197,17 +197,28 @@ export async function buildShardFromD1(
 
   if (key.startsWith("qna-")) {
     const suffix = key.slice("qna-".length);
-    const partMatch = suffix.match(/^(.*)-(\d+)$/);
+    const explicitPart = suffix.match(/^(.*)-part-(\d+)$/);
+    // Legacy `-<n>` split only for non-numbered arcs (e.g. `qna-general-1`), never `qna-arc-5`.
+    const legacyPart = !explicitPart && !suffix.startsWith("arc-") ? suffix.match(/^(.*)-(\d+)$/) : null;
+    const partMatch = explicitPart || legacyPart;
     const arcSlug = partMatch ? partMatch[1] : suffix;
+    const hasExplicitPart = Boolean(partMatch);
     const part = partMatch ? Math.max(1, parseInt(partMatch[2], 10)) : 1;
     const offset = (part - 1) * MAX_QNA_PER_SHARD;
 
-    const rows = await db
-      .prepare(
-        "SELECT * FROM qna_entries WHERE arc = ? AND deleted_at IS NULL ORDER BY id ASC LIMIT ? OFFSET ?"
-      )
-      .bind(arcSlug, MAX_QNA_PER_SHARD, offset)
-      .all<QnaRow>();
+    const rows = hasExplicitPart
+      ? await db
+          .prepare(
+            "SELECT * FROM qna_entries WHERE arc = ? AND deleted_at IS NULL ORDER BY id ASC LIMIT ? OFFSET ?"
+          )
+          .bind(arcSlug, MAX_QNA_PER_SHARD, offset)
+          .all<QnaRow>()
+      : await db
+          .prepare(
+            "SELECT * FROM qna_entries WHERE arc = ? AND deleted_at IS NULL ORDER BY id ASC"
+          )
+          .bind(arcSlug)
+          .all<QnaRow>();
 
     return rows.results.map((r) => ({
       id: r.id,
