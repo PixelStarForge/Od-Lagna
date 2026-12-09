@@ -2,6 +2,7 @@ import {
   qnaEntrySchema,
   getEntrySources,
   contributorSchema,
+  getContributorLinks,
   characterSchema,
   authorCommentSchema,
   twitterShortStorySchema,
@@ -215,6 +216,18 @@ const optionalContributionResult = contributorSchema.safeParse({
   description: "Desc",
 });
 assert(optionalContributionResult.success, "Should succeed when optional contribution is omitted");
+
+const multiLinkContributor = contributorSchema.parse({
+  username: "Yorna",
+  links: [
+    { platform: "Reddit", handle: "u/yorna", url: "https://www.reddit.com/user/yorna" },
+    { platform: "Twitter / X", handle: "@yorna", url: "https://x.com/yorna" },
+    { platform: "Discord", handle: "yorna#0001" },
+  ],
+  description: "Owner multi-platform contributor",
+});
+const multiLinks = getContributorLinks(multiLinkContributor);
+assert(multiLinks.length === 3 && multiLinks[1].platform === "Twitter / X" && multiLinks[2].handle === "yorna#0001", "Expected 3 contributor links");
 console.log("✓ Contributor validation tests passed");
 
 // 10. Testing getAllContributors from content-loader

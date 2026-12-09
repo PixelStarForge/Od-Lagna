@@ -96,16 +96,51 @@ export interface StoryDetail extends IfRouteConfig {
   supplements: SupplementEntry[];
 }
 
-export const contributorSchema = z.object({
-  username: z.string().min(1, "Username is required"),
+export const contributorLinkSchema = z.object({
   platform: z.string().min(1, "Platform is required"),
-  url: z.string().optional(),
-  description: z.string().min(1, "Description is required"),
-  contribution: z.string().optional(),
-  avatar: z.string().optional(),
+  handle: z.string().optional(),
+  url: z.string().url("Must be a valid URL").or(z.literal("")).optional(),
 });
 
+export type ContributorLink = z.infer<typeof contributorLinkSchema>;
+
+export const contributorSchema = z
+  .object({
+    username: z.string().min(1, "Username is required"),
+    platform: z.string().min(1, "Platform is required").optional(),
+    url: z.string().optional(),
+    links: z.array(contributorLinkSchema).optional(),
+    description: z.string().min(1, "Description is required"),
+    contribution: z.string().optional(),
+    avatar: z.string().optional(),
+  })
+  .refine(
+    (data) =>
+      (typeof data.platform === "string" && data.platform.trim().length > 0) ||
+      (Array.isArray(data.links) && data.links.length > 0),
+    {
+      message: "Either 'platform' or at least one social link is required",
+      path: ["platform"],
+    }
+  );
+
 export type Contributor = z.infer<typeof contributorSchema>;
+
+/** Returns normalized multi-platform links, falling back cleanly to legacy platform/url fields. */
+export function getContributorLinks(contributor: Contributor): ContributorLink[] {
+  if (Array.isArray(contributor.links) && contributor.links.length > 0) {
+    return contributor.links;
+  }
+  if (contributor.platform || contributor.url) {
+    return [
+      {
+        platform: contributor.platform || "Reddit",
+        ...(contributor.url ? { url: contributor.url } : {}),
+      },
+    ];
+  }
+  return [];
+}
 
 export const triviaEntrySchema = z
   .object({

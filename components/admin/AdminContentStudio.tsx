@@ -22,6 +22,7 @@ import type {
   StarRecord,
 } from "../../lib/constellation-schema";
 import { Badge, Button, Card, inputVariants } from "../ui";
+import { ContributorsManager } from "./ContributorsManager";
 
 type TabKey =
   | "timeline"
@@ -43,7 +44,7 @@ export function AdminContentStudio({
 }: {
   onStatus: (msg: string | null) => void;
 }) {
-  const { apiFetch, openEditor, applyLocalOverlay } = useAdmin();
+  const { admin, apiFetch, openEditor, applyLocalOverlay } = useAdmin();
   const [tab, setTab] = useState<TabKey>("timeline");
   const [filter, setFilter] = useState("");
   const [loading, setLoading] = useState(false);
@@ -1298,8 +1299,9 @@ export function AdminContentStudio({
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-1.5">
-              {(["reading_guide", "contributors", "arcs", "characters", "topics"] as const).map(
-                (k) => (
+              {(["reading_guide", "contributors", "arcs", "characters", "topics"] as const)
+                .filter((k) => k !== "contributors" || admin?.role === "owner")
+                .map((k) => (
                   <Badge
                     key={k}
                     variant={configKey === k ? "accent" : "neutral"}
@@ -1309,20 +1311,27 @@ export function AdminContentStudio({
                   >
                     {k}
                   </Badge>
-                )
-              )}
+                ))}
             </div>
-            <Button variant="primary" size="xs" onClick={saveConfigJson} disabled={savingConfig}>
-              {savingConfig ? "Saving..." : `Save ${configKey} to D1`}
-            </Button>
+            {configKey !== "contributors" && (
+              <Button variant="primary" size="xs" onClick={saveConfigJson} disabled={savingConfig}>
+                {savingConfig ? "Saving..." : `Save ${configKey} to D1`}
+              </Button>
+            )}
           </div>
-          <textarea
-            rows={14}
-            value={configJson}
-            onChange={(e) => setConfigJson(e.target.value)}
-            spellCheck={false}
-            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 text-xs font-mono leading-relaxed focus:border-[var(--accent)] focus:outline-none"
-          />
+          {configKey === "contributors" ? (
+            <ContributorsManager
+              onSaved={(list) => onStatus(`Saved ${list.length} contributors to D1.`)}
+            />
+          ) : (
+            <textarea
+              rows={14}
+              value={configJson}
+              onChange={(e) => setConfigJson(e.target.value)}
+              spellCheck={false}
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 text-xs font-mono leading-relaxed focus:border-[var(--accent)] focus:outline-none"
+            />
+          )}
         </div>
       )}
     </Card>

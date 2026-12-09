@@ -1,5 +1,6 @@
 import type {
   CharacterDetail,
+  Contributor,
   EpisodeCommentary,
   IfRouteConfig,
   QnaEntry,
@@ -50,6 +51,7 @@ export interface RecentEditsPayload {
   stories?: Array<OverlayEdit<IfRouteConfig> & { slug: string }>;
   timelineEras?: Array<OverlayEdit<TimelineEra> & { id: string }>;
   timelineIfRoutes?: Array<OverlayEdit<TimelineIfRoute> & { slug: string }>;
+  contributors?: Contributor[];
   constellationData?: {
     stars?: StarRecord[];
     constellations?: ConstellationRecord[];

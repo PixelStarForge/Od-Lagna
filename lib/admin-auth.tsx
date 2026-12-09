@@ -13,6 +13,7 @@ import type {
   ArcConfig,
   AuthorComment,
   CharacterDetail,
+  Contributor,
   EpisodeCommentary,
   IfRouteConfig,
   QnaEntry,
@@ -103,6 +104,7 @@ export type OverlayUpdate =
   | { type: "story"; edit: OverlayEdit<IfRouteConfig> }
   | { type: "timeline_era"; edit: OverlayEdit<TimelineEra> }
   | { type: "timeline_if"; edit: OverlayEdit<TimelineIfRoute> }
+  | { type: "contributors"; entries: Contributor[] }
   | {
       type: "constellation";
       stars?: StarRecord[];
@@ -386,6 +388,12 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             return {
               ...prev,
               timelineIfRoutes: [{ slug: update.edit.entry.slug, ...update.edit }, ...rest],
+            };
+          }
+          case "contributors": {
+            return {
+              ...prev,
+              contributors: update.entries,
             };
           }
           case "constellation": {

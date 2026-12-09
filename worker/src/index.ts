@@ -263,6 +263,7 @@ export default {
           timelineEras,
           timelineIfRoutes,
           constellationRows,
+          contributorsRow,
         ] = await Promise.all([
           env.DB.prepare("SELECT * FROM qna_entries WHERE updated_at >= ? ORDER BY updated_at DESC LIMIT 100")
             .bind(since)
@@ -297,6 +298,9 @@ export default {
           env.DB.prepare("SELECT key, data_json FROM constellation_data WHERE updated_at >= ?")
             .bind(since)
             .all<{ key: string; data_json: string }>(),
+          env.DB.prepare("SELECT value_json FROM config_kv WHERE key = 'contributors' AND updated_at >= ?")
+            .bind(since)
+            .first<{ value_json: string }>(),
         ]);
 
         const constellationData: Record<string, unknown> = {};
@@ -358,6 +362,7 @@ export default {
               deleted: Boolean(r.deleted_at),
               entry: JSON.parse(r.data_json),
             })),
+            ...(contributorsRow ? { contributors: JSON.parse(contributorsRow.value_json) } : {}),
             constellationData,
           },
           200,
@@ -1906,9 +1911,30 @@ export default {
             if (!res.success) return jsonWithHeaders({ error: res.error.issues[0]?.message || "Invalid reading guide" }, 400, cors);
             normalized = res.data;
           } else if (key === "contributors") {
+            if (admin.role !== "owner") {
+              return jsonWithHeaders({ error: "Only owner can update contributors" }, 403, cors);
+            }
             const res = contributorSchema.array().safeParse(parsed);
             if (!res.success) return jsonWithHeaders({ error: res.error.issues[0]?.message || "Invalid contributors" }, 400, cors);
-            normalized = res.data;
+            normalized = res.data.map((item) => {
+              const cleanedLinks = (item.links || [])
+                .map((l) => ({
+                  platform: l.platform.trim(),
+                  ...(l.handle?.trim() ? { handle: l.handle.trim() } : {}),
+                  ...(l.url?.trim() ? { url: l.url.trim() } : {}),
+                }))
+                .filter((l) => Boolean(l.platform));
+              const primary = cleanedLinks[0];
+              return {
+                username: item.username.trim(),
+                platform: primary?.platform || item.platform?.trim() || "Reddit",
+                ...(primary?.url || item.url?.trim() ? { url: primary?.url || item.url?.trim() } : {}),
+                ...(cleanedLinks.length > 0 ? { links: cleanedLinks } : {}),
+                description: item.description.trim(),
+                ...(item.contribution?.trim() ? { contribution: item.contribution.trim() } : {}),
+                ...(item.avatar?.trim() ? { avatar: item.avatar.trim() } : {}),
+              };
+            });
           } else if (key === "characters" || key === "topics") {
             const res = z.array(z.string().min(1)).safeParse(parsed);
             if (!res.success) return jsonWithHeaders({ error: "Expected string array" }, 400, cors);

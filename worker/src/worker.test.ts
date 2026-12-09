@@ -501,6 +501,54 @@ async function runTests() {
     assert.equal(expArc5.status, 200);
     assert.equal(queriedArc, "arc-5", "qna-arc-5 must query full arc slug 'arc-5'");
 
+    // Owner-only contributors update + multi-platform link normalization
+    const sampleContributors = [
+      {
+        username: "Yorna",
+        description: "Archive owner",
+        links: [
+          { platform: "Reddit", handle: "u/yorna", url: "https://www.reddit.com/user/yorna" },
+          { platform: "Twitter / X", handle: "@yorna", url: "https://x.com/yorna" },
+        ],
+      },
+    ];
+    activeRole = "editor";
+    const editorContribRes = await worker.fetch(
+      new Request("https://od-lagna.pages.dev/api/admin/config/contributors", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookiePair,
+          Origin: "https://od-lagna.pages.dev",
+        },
+        body: JSON.stringify(sampleContributors),
+      }),
+      roleEnv,
+      mockCtx
+    );
+    assert.equal(editorContribRes.status, 403, "Editors must not modify contributors");
+
+    activeRole = "owner";
+    const ownerContribRes = await worker.fetch(
+      new Request("https://od-lagna.pages.dev/api/admin/config/contributors", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookiePair,
+          Origin: "https://od-lagna.pages.dev",
+        },
+        body: JSON.stringify(sampleContributors),
+      }),
+      roleEnv,
+      mockCtx
+    );
+    assert.equal(ownerContribRes.status, 200);
+    const ownerContribJson = (await ownerContribRes.json()) as {
+      value?: Array<{ platform?: string; url?: string; links?: Array<{ platform: string }> }>;
+    };
+    assert.equal(ownerContribJson.value?.[0]?.platform, "Reddit");
+    assert.equal(ownerContribJson.value?.[0]?.links?.length, 2);
+
     // Cookie-only logout revokes session in D1
     const logoutRes = await worker.fetch(
       new Request("https://od-lagna.pages.dev/api/admin/logout", {
