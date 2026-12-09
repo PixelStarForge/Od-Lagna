@@ -389,6 +389,7 @@ export function ContributeClient({
         >
           <ContributorsManager
             initialList={contributors}
+            onSaved={() => setIsManagerOpen(false)}
             onClose={() => setIsManagerOpen(false)}
           />
         </Modal>
