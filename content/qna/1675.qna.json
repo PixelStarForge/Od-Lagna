@@ -2,6 +2,7 @@
   "id": "1675",
   "question": "Hm? Did this world have guns, then?",
   "answer": "There are no pistols, but magic ore cannons that fire magic ore have been adopted. They were even used in the White Whale battle.",
+  "arc": "arc-5",
   "characters": [
     "White Whale"
   ],
@@ -9,10 +10,10 @@
     "Great Mabeasts",
     "Mana & Magic"
   ],
-  "arc": "arc-5",
   "source": {
-    "type": "text",
-    "value": ""
+    "type": "url",
+    "value": "https://novelcom.syosetu.com/impression/view/ncode/302237/kanrino/2851478"
   },
-  "verified": false
+  "verified": true,
+  "dateTime": "2015-02-13"
 }
