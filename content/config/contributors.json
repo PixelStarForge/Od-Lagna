@@ -3,27 +3,57 @@
     "username": "Mildly_Confused_NPC",
     "platform": "Reddit",
     "url": "https://www.reddit.com/user/Mildly_Confused_NPC/",
+    "links": [
+      {
+        "platform": "Reddit",
+        "url": "https://www.reddit.com/user/Mildly_Confused_NPC/"
+      }
+    ],
     "description": "Creator, Contributor and Maintainer of Od-Lagna",
     "contribution": "Creator & Lead Maintainer"
+  },
+  {
+    "username": "Alastor ■□■ Weird",
+    "platform": "Reddit",
+    "url": "https://www.reddit.com/user/Historical_Alastor/",
+    "links": [
+      {
+        "platform": "Reddit",
+        "handle": "Alastor ■□■ Weird",
+        "url": "https://www.reddit.com/user/Historical_Alastor/"
+      },
+      {
+        "platform": "Twitter / X",
+        "handle": "Lester Alastor",
+        "url": "https://x.com/AlastorThane777"
+      }
+    ],
+    "description": "Provided many Q&A and sources to unverified Q&A as well as time and support to Od-Lagna",
+    "contribution": "Q&A Sourcing & Verification"
   },
   {
     "username": "Hercules",
     "platform": "Reddit",
     "url": "https://www.reddit.com/user/Affectionate_Run6250",
+    "links": [
+      {
+        "platform": "Reddit",
+        "url": "https://www.reddit.com/user/Affectionate_Run6250"
+      }
+    ],
     "description": "Provided a main compilation document containing over 3,800+ translated Q&As",
     "contribution": "Master Q&A Compilation Document"
-  },
-  {
-    "username": "Nika_■_Alastor",
-    "platform": "Reddit",
-    "url": "https://www.reddit.com/user/Historical-Weird7591/",
-    "description": "Provided many Q&A and sources to unverified Q&A as well as time and support to Od-Lagna",
-    "contribution": "Q&A Sourcing & Verification"
   },
   {
     "username": "Ehknee",
     "platform": "Reddit",
     "url": "https://www.reddit.com/user/ehknee/",
+    "links": [
+      {
+        "platform": "Reddit",
+        "url": "https://www.reddit.com/user/ehknee/"
+      }
+    ],
     "description": "Provided many Q&As, light novel content, IF supplementary material, and support to Od-Lagna",
     "contribution": "Q&A, Light Novel & IF Supplementary Material"
   },
@@ -31,6 +61,12 @@
     "username": "Kit ˖ ࣪⭑",
     "platform": "Reddit",
     "url": "https://www.reddit.com/user/kityena/",
+    "links": [
+      {
+        "platform": "Reddit",
+        "url": "https://www.reddit.com/user/kityena/"
+      }
+    ],
     "description": "Provided lot of Q&As sources about Otto and support to Od-Lagna",
     "contribution": "Q&A Sourcing & Verification"
   },
@@ -38,13 +74,25 @@
     "username": "DearGlazer",
     "platform": "Reddit",
     "url": "https://www.reddit.com/user/A-Good_devil/",
+    "links": [
+      {
+        "platform": "Reddit",
+        "url": "https://www.reddit.com/user/A-Good_devil/"
+      }
+    ],
     "description": "Provided and Asked Tappei live Question and their Answers",
     "contribution": "Q&A Provider"
   },
-    {
+  {
     "username": "I’m me",
     "platform": "Reddit",
     "url": "https://www.reddit.com/user/Progamer59695969696/",
+    "links": [
+      {
+        "platform": "Reddit",
+        "url": "https://www.reddit.com/user/Progamer59695969696/"
+      }
+    ],
     "description": "Provided Twitter Short Stories and their sources",
     "contribution": "Twitter Short Stories Provider"
   }
