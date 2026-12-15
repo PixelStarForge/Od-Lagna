@@ -21,6 +21,11 @@ import {
   getAllConstellations,
   getAllStars,
 } from "../lib/constellation-loader";
+import {
+  getAllPowerSystemCategories,
+  getAllPowerSystemEntries,
+} from "../lib/power-system-loader";
+import { POWER_SYSTEM_CATEGORY_MAP } from "../lib/power-system-schema";
 
 const ROOT_DIR = path.resolve(__dirname, "..");
 const SEED_DIR = path.join(ROOT_DIR, ".cache", "d1-seed");
@@ -152,6 +157,19 @@ export function generateD1SeedFiles(outDir = SEED_DIR): {
   for (const [key, data] of constellationEntries) {
     statements.push(
       `INSERT OR REPLACE INTO constellation_data (key, data_json, updated_by) VALUES (${sqlStr(key)}, ${sqlJson(data)}, 'seed');`
+    );
+  }
+
+  // 7. Power System Categories & Entries
+  for (const cat of getAllPowerSystemCategories()) {
+    const order = POWER_SYSTEM_CATEGORY_MAP[cat.slug]?.order ?? 99;
+    statements.push(
+      `INSERT OR REPLACE INTO power_system_categories (slug, sort_order, arc, data_json, updated_by) VALUES (${sqlStr(cat.slug)}, ${order}, ${sqlStr(cat.arc)}, ${sqlJson(cat)}, 'seed');`
+    );
+  }
+  for (const entry of getAllPowerSystemEntries()) {
+    statements.push(
+      `INSERT OR REPLACE INTO power_system_entries (id, category, name, arc, verified, data_json, deleted_at, updated_by) VALUES (${sqlStr(entry.id)}, ${sqlStr(entry.category)}, ${sqlStr(entry.name)}, ${sqlStr(entry.arc)}, ${entry.verified ? 1 : 0}, ${sqlJson(entry)}, NULL, 'seed');`
     );
   }
 

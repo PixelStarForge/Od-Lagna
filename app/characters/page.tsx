@@ -6,6 +6,7 @@ import {
   getAllQnas,
   getAllTrivia,
 } from "../../lib/content-loader";
+import { getAllPowerSystemEntries } from "../../lib/power-system-loader";
 import { CharactersClient } from "../../components/CharactersClient";
 
 export const metadata = {
@@ -20,6 +21,7 @@ export default function CharactersPage() {
   const ifRoutes = getAllIfRoutes();
   const allQnas = getAllQnas();
   const allTrivia = getAllTrivia();
+  const powerSystemEntries = getAllPowerSystemEntries();
 
   return (
     <Suspense
@@ -35,6 +37,7 @@ export default function CharactersPage() {
         ifRoutes={ifRoutes}
         allQnas={allQnas}
         allTrivia={allTrivia}
+        powerSystemEntries={powerSystemEntries}
       />
     </Suspense>
   );

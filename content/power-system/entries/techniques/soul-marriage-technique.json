@@ -1,0 +1,57 @@
+{
+  "id": "soul-marriage-technique",
+  "category": "techniques",
+  "name": "Soul Marriage Technique (Dummy)",
+  "japaneseName": "魂婚術",
+  "aliases": [],
+  "arc": "arc-7",
+  "summary": "Dummy placeholder entry for the Vollachian / Iris & Thorn King Soul Marriage technique.",
+  "loreSections": [
+    {
+      "id": "soul-marriage-rules",
+      "title": "Soul Resonance & Conditions (Dummy)",
+      "content": "Placeholder lore section covering how Soul Marriage links souls and amplifies physical/spiritual power.",
+      "arc": "arc-7"
+    }
+  ],
+  "holders": [
+    {
+      "characterId": "yorna-mishigure",
+      "characterName": "Yorna Mishigure",
+      "role": "Practitioner",
+      "status": "active",
+      "description": "Dummy placeholder: shares life/power with subjects bound by love/affection.",
+      "arc": "arc-7"
+    },
+    {
+      "characterId": "priscilla-barielle",
+      "characterName": "Priscilla Barielle",
+      "role": "Practitioner",
+      "status": "active",
+      "description": "Dummy placeholder: uses Soul Marriage principles.",
+      "arc": "arc-7"
+    }
+  ],
+  "details": {
+    "techniqueType": "soul-marriage",
+    "originOrFaction": "Dummy placeholder: Imperial / Vollachian lineage art",
+    "mechanics": "Dummy placeholder: links souls via mutual affection or affinity.",
+    "conditionsAndCosts": "Dummy placeholder: emotional bond and shared vulnerability."
+  },
+  "relatedEntryIds": [],
+  "topics": ["Vollachia"],
+  "images": [
+    {
+      "url": "https://static.wikia.nocookie.net/rezero/images/1/1d/Yorna_Mishigure_character_sketch_clean.png/revision/latest/scale-to-width-down/618?cb=20230609031234",
+      "caption": "Dummy preview: Yorna Mishigure character design",
+      "creditName": "Shinichirou Otsuka / Light Novel",
+      "sourceLabel": "Re:Zero Wiki — Yorna Mishigure",
+      "sourceUrl": "https://rezero.fandom.com/wiki/Yorna_Mishigure",
+      "arc": "arc-7"
+    }
+  ],
+  "sources": [
+    { "type": "text", "value": "Dummy placeholder — replace with verified source" }
+  ],
+  "verified": false
+}

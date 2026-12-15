@@ -1,0 +1,50 @@
+{
+  "id": "blessing-of-the-sword-saint",
+  "category": "divine-protections",
+  "name": "Divine Protection of the Sword Saint (Dummy)",
+  "japaneseName": "剣聖の加護",
+  "aliases": [],
+  "arc": "arc-1",
+  "summary": "Dummy placeholder entry for the Astrea family's Sword Saint blessing.",
+  "loreSections": [
+    {
+      "id": "sword-saint-rules",
+      "title": "Inheritance & Effects (Dummy)",
+      "content": "Placeholder lore section. Replace via Admin Content Studio with canonical Sword Saint mechanics.",
+      "arc": "arc-3"
+    }
+  ],
+  "holders": [
+    {
+      "characterId": "reinhard-van-astrea",
+      "characterName": "Reinhard van Astrea",
+      "role": "Current Sword Saint",
+      "status": "active",
+      "description": "Dummy placeholder: current inheritor of the blessing.",
+      "arc": "arc-1"
+    }
+  ],
+  "details": {
+    "rarity": "inherited",
+    "grantConditions": "Dummy placeholder: inherited within the Astrea bloodline.",
+    "mechanics": "Dummy placeholder: draws out maximum swordsmanship potential.",
+    "limitations": "Dummy placeholder: transfers automatically under specific conditions.",
+    "canCoexistWith": "Dummy placeholder: other Divine Protections"
+  },
+  "relatedEntryIds": ["dragon-sword-reid"],
+  "topics": ["Divine Protection"],
+  "images": [
+    {
+      "url": "https://static.wikia.nocookie.net/rezero/images/5/5a/Episode_52_Anime_Site_Preview_3.png/revision/latest/scale-to-width-down/800?cb=20241008151610",
+      "caption": "Dummy preview: Reinhard van Astrea (Current Sword Saint)",
+      "creditName": "Re:Zero Anime / White Fox",
+      "sourceLabel": "Re:Zero Wiki — Reinhard van Astrea",
+      "sourceUrl": "https://rezero.fandom.com/wiki/Reinhard_van_Astrea",
+      "arc": "arc-1"
+    }
+  ],
+  "sources": [
+    { "type": "text", "value": "Dummy placeholder — replace with verified source" }
+  ],
+  "verified": false
+}

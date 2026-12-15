@@ -1,0 +1,51 @@
+{
+  "id": "dragon-sword-reid",
+  "category": "enchanted-swords",
+  "name": "Dragon Sword Reid (Dummy)",
+  "japaneseName": "龍剣レイド",
+  "aliases": [],
+  "arc": "arc-1",
+  "summary": "Dummy placeholder entry for the foremost of the Ten Swords of Power.",
+  "loreSections": [
+    {
+      "id": "reid-drawing",
+      "title": "Wielder Recognition (Dummy)",
+      "content": "Placeholder lore section explaining why the Dragon Sword refuses to leave its scabbard against unworthy foes.",
+      "arc": "arc-3"
+    }
+  ],
+  "holders": [
+    {
+      "characterId": "reinhard-van-astrea",
+      "characterName": "Reinhard van Astrea",
+      "role": "Current Wielder",
+      "status": "active",
+      "description": "Dummy placeholder: can only unsheathe it against worthy opponents.",
+      "arc": "arc-1"
+    }
+  ],
+  "details": {
+    "isTenSwordsOfPower": true,
+    "rankOrTitle": "Ten Swords of Power",
+    "forgerOrOrigin": "Dummy placeholder: forged for the first Sword Saint.",
+    "bladeTraits": "Dummy placeholder: indestructible blade capable of cutting concepts/space.",
+    "wielderRequirements": "Dummy placeholder: Sword Saint / worthy opponent requirement.",
+    "drawbacks": "Dummy placeholder: cannot be drawn at will against weak opponents."
+  },
+  "relatedEntryIds": ["blessing-of-the-sword-saint"],
+  "topics": ["Sword"],
+  "images": [
+    {
+      "url": "https://static.wikia.nocookie.net/rezero/images/4/40/Dragon_Sword_Reid_blade_unsheathed.png/revision/latest?cb=20201015183016",
+      "caption": "Dummy preview: Dragon Sword Reid unsheathed",
+      "creditName": "Shinichirou Otsuka / Light Novel",
+      "sourceLabel": "Re:Zero Wiki — Enchanted Sword",
+      "sourceUrl": "https://rezero.fandom.com/wiki/Enchanted_Sword",
+      "arc": "arc-3"
+    }
+  ],
+  "sources": [
+    { "type": "text", "value": "Dummy placeholder — replace with verified source" }
+  ],
+  "verified": false
+}

@@ -195,6 +195,21 @@ export async function buildShardFromD1(
     return out;
   }
 
+  if (key === "power-system") {
+    const [categories, entries] = await Promise.all([
+      db
+        .prepare("SELECT data_json FROM power_system_categories ORDER BY sort_order ASC, slug ASC")
+        .all<{ data_json: string }>(),
+      db
+        .prepare("SELECT data_json FROM power_system_entries WHERE deleted_at IS NULL ORDER BY category ASC, name ASC")
+        .all<{ data_json: string }>(),
+    ]);
+    return {
+      categories: categories.results.map((r) => JSON.parse(r.data_json)),
+      entries: entries.results.map((r) => JSON.parse(r.data_json)),
+    };
+  }
+
   if (key.startsWith("qna-")) {
     const suffix = key.slice("qna-".length);
     const explicitPart = suffix.match(/^(.*)-part-(\d+)$/);

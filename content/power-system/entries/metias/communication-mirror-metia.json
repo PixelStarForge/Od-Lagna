@@ -1,0 +1,40 @@
+{
+  "id": "communication-mirror-metia",
+  "category": "metias",
+  "name": "Communication Mirror (Dummy)",
+  "aliases": [{ "name": "Conversing Mirror", "arc": "arc-3" }],
+  "arc": "arc-3",
+  "summary": "Dummy placeholder entry for paired long-distance communication Metias.",
+  "loreSections": [
+    {
+      "id": "mirror-usage",
+      "title": "Function & Limitations (Dummy)",
+      "content": "Placeholder lore section covering paired mirrors, mana stone requirements, and rarity.",
+      "arc": "arc-3"
+    }
+  ],
+  "holders": [],
+  "details": {
+    "metiaType": "Communication Artifact",
+    "powerSource": "Dummy placeholder: magic stones / stored mana",
+    "function": "Dummy placeholder: real-time audio/visual transmission between paired mirrors.",
+    "limitationsAndSideEffects": "Dummy placeholder: scarce pairs and mana consumption.",
+    "creatorOrOrigin": "Dummy placeholder: Ancient / unknown"
+  },
+  "relatedEntryIds": [],
+  "topics": ["Metia"],
+  "images": [
+    {
+      "url": "https://static.wikia.nocookie.net/rezero/images/5/5b/Meteor_-_Conversing_Mirror.gif/revision/latest/scale-to-width-down/800?cb=20210501084619",
+      "caption": "Dummy preview: Conversing Mirror Metia",
+      "creditName": "Re:Zero Anime / White Fox",
+      "sourceLabel": "Re:Zero Wiki — Meteor",
+      "sourceUrl": "https://rezero.fandom.com/wiki/Meteor",
+      "arc": "arc-3"
+    }
+  ],
+  "sources": [
+    { "type": "text", "value": "Dummy placeholder — replace with verified source" }
+  ],
+  "verified": false
+}

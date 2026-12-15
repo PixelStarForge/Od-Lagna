@@ -1,0 +1,59 @@
+{
+  "id": "subaru-beatrice-contract",
+  "category": "contracts",
+  "name": "Subaru & Beatrice Spirit Contract (Dummy)",
+  "aliases": [],
+  "arc": "arc-4",
+  "summary": "Dummy placeholder entry for the exclusive Spirit Contract between Natsuki Subaru and Beatrice.",
+  "loreSections": [
+    {
+      "id": "contract-terms",
+      "title": "Special Conditions (Dummy)",
+      "content": "Placeholder lore section explaining mana supply limits and exclusivity clauses.",
+      "arc": "arc-4"
+    }
+  ],
+  "holders": [
+    {
+      "characterId": "natsuki-subaru",
+      "characterName": "Natsuki Subaru",
+      "role": "Contractor",
+      "status": "active",
+      "description": "Dummy placeholder: supplies mana exclusively to Beatrice.",
+      "arc": "arc-4"
+    },
+    {
+      "characterId": "beatrice",
+      "characterName": "Beatrice",
+      "role": "Great Spirit",
+      "status": "active",
+      "description": "Dummy placeholder: draws mana solely from Subaru.",
+      "arc": "arc-4"
+    }
+  ],
+  "details": {
+    "contractKind": "spirit-contract",
+    "bindingMechanism": "Dummy placeholder: mutual Od-level Spirit Contract.",
+    "breakingConsequences": "Dummy placeholder: severe penalty if terms are violated.",
+    "terms": [
+      { "name": "Exclusive Mana Supply (Dummy)", "description": "Beatrice may only draw mana from Subaru.", "arc": "arc-4" },
+      { "name": "No Other Spirits (Dummy)", "description": "Subaru cannot contract other spirits.", "arc": "arc-4" }
+    ]
+  },
+  "relatedEntryIds": ["great-spirit-puck"],
+  "topics": ["Spirits", "Contract"],
+  "images": [
+    {
+      "url": "https://static.wikia.nocookie.net/rezero/images/0/02/Episode_70_Beatrice_No1.png/revision/latest/scale-to-width-down/800?cb=20260429232924",
+      "caption": "Dummy preview: Beatrice (Contracted Great Spirit)",
+      "creditName": "Re:Zero Anime / White Fox",
+      "sourceLabel": "Re:Zero Wiki — Beatrice",
+      "sourceUrl": "https://rezero.fandom.com/wiki/Beatrice",
+      "arc": "arc-4"
+    }
+  ],
+  "sources": [
+    { "type": "text", "value": "Dummy placeholder — replace with verified source" }
+  ],
+  "verified": false
+}

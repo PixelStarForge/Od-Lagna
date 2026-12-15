@@ -1,3 +1,5 @@
+import type { PowerSystemCategorySlug } from "./power-system-schema";
+
 export interface SearchIndexRecord {
   id: string;
   entryType?: "qna" | "trivia" | "twitter-story";
@@ -26,11 +28,37 @@ export interface SearchIndexCharacterProfile {
   aliases: (string | SearchIndexAliasItem)[];
 }
 
+export interface SearchIndexPowerSystemItem {
+  id: string;
+  category: PowerSystemCategorySlug;
+  categoryName: string;
+  name: string;
+  japaneseName?: string;
+  aliases: SearchIndexAliasItem[];
+  summary: string;
+  detailsText: string;
+  holders: Array<{
+    characterName: string;
+    abilityName?: string;
+    description?: string;
+    arc: string;
+  }>;
+  sections: Array<{
+    text: string;
+    arc: string;
+  }>;
+  topics: string[];
+  arc: string;
+  arcName: string;
+  verified: boolean;
+}
+
 export interface SearchIndexPayload {
   records: SearchIndexRecord[];
   characters: string[];
   topics: string[];
   characterProfiles?: SearchIndexCharacterProfile[];
+  powerSystem?: SearchIndexPowerSystemItem[];
 }
 
 let cachedSearchPayload: SearchIndexPayload | null = null;
@@ -67,6 +95,7 @@ export async function fetchSearchIndex(): Promise<SearchIndexPayload> {
           characters: Array.from(chars).sort(),
           topics: Array.from(topics).sort(),
           characterProfiles: [],
+          powerSystem: [],
         };
       } else {
         payload = {
@@ -74,6 +103,7 @@ export async function fetchSearchIndex(): Promise<SearchIndexPayload> {
           characters: data.characters || [],
           topics: data.topics || [],
           characterProfiles: data.characterProfiles || [],
+          powerSystem: data.powerSystem || [],
         };
       }
       cachedSearchPayload = payload;

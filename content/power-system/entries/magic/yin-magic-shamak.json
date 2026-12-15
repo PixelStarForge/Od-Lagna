@@ -1,0 +1,52 @@
+{
+  "id": "yin-magic-shamak",
+  "category": "magic",
+  "name": "Yin Magic: Shamak (Dummy)",
+  "japaneseName": "シャマク",
+  "aliases": [],
+  "arc": "arc-1",
+  "summary": "Dummy placeholder entry for Yin element spells and sensory deprivation.",
+  "loreSections": [
+    {
+      "id": "shamak-tiers",
+      "title": "Spell Progression (Dummy)",
+      "content": "Placeholder lore section covering Shamak, El Shamak, Ul Shamak, and Al Shamak.",
+      "arc": "arc-2"
+    }
+  ],
+  "holders": [
+    {
+      "characterId": "natsuki-subaru",
+      "characterName": "Natsuki Subaru",
+      "role": "Caster",
+      "abilityName": "Shamak",
+      "status": "former",
+      "description": "Dummy placeholder: cast before his Gate was damaged.",
+      "arc": "arc-1"
+    }
+  ],
+  "details": {
+    "entryKind": "spell",
+    "element": "yin",
+    "tier": "base",
+    "manaCostOrGateNotes": "Dummy placeholder: relies on Yin affinity.",
+    "effects": "Dummy placeholder: blocks senses and disconnects perception.",
+    "counters": "Dummy placeholder: mana dispersion or high-level resistance."
+  },
+  "relatedEntryIds": [],
+  "topics": ["Magic"],
+  "images": [
+    {
+      "url": "https://static.wikia.nocookie.net/rezero/images/c/c5/Roswaal_bombing_forest.gif/revision/latest?cb=20210325165238",
+      "caption": "Dummy preview: Magic casting in Re:Zero",
+      "creditName": "Re:Zero Anime / White Fox",
+      "sourceLabel": "Re:Zero Wiki — Magic",
+      "sourceUrl": "https://rezero.fandom.com/wiki/Magic",
+      "arc": "general"
+    }
+  ],
+  "sources": [
+    { "type": "text", "value": "Dummy placeholder — replace with verified source" }
+  ],
+  "verified": false
+}

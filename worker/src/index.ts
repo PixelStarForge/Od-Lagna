@@ -17,6 +17,12 @@ import {
   constellationSchema,
   starSchema,
 } from "../../lib/constellation-schema";
+import {
+  isPowerSystemCategorySlug,
+  POWER_SYSTEM_CATEGORY_MAP,
+  powerSystemCategorySchema,
+  powerSystemEntrySchema,
+} from "../../lib/power-system-schema";
 import { z } from "zod";
 import {
   findDuplicates,
@@ -264,6 +270,8 @@ export default {
           timelineIfRoutes,
           constellationRows,
           contributorsRow,
+          powerSystemCatRows,
+          powerSystemEntryRows,
         ] = await Promise.all([
           env.DB.prepare("SELECT * FROM qna_entries WHERE updated_at >= ? ORDER BY updated_at DESC LIMIT 100")
             .bind(since)
@@ -301,6 +309,14 @@ export default {
           env.DB.prepare("SELECT value_json FROM config_kv WHERE key = 'contributors' AND updated_at >= ?")
             .bind(since)
             .first<{ value_json: string }>(),
+          env.DB.prepare("SELECT data_json FROM power_system_categories WHERE updated_at >= ? ORDER BY sort_order ASC")
+            .bind(since)
+            .all<{ data_json: string }>()
+            .catch(() => ({ results: [] as Array<{ data_json: string }> })),
+          env.DB.prepare("SELECT id, deleted_at, data_json FROM power_system_entries WHERE updated_at >= ? ORDER BY updated_at DESC LIMIT 100")
+            .bind(since)
+            .all<{ id: string; deleted_at: string | null; data_json: string }>()
+            .catch(() => ({ results: [] as Array<{ id: string; deleted_at: string | null; data_json: string }> })),
         ]);
 
         const constellationData: Record<string, unknown> = {};
@@ -364,6 +380,12 @@ export default {
             })),
             ...(contributorsRow ? { contributors: JSON.parse(contributorsRow.value_json) } : {}),
             constellationData,
+            powerSystemCategories: powerSystemCatRows.results.map((r) => JSON.parse(r.data_json)),
+            powerSystemEntries: powerSystemEntryRows.results.map((r) => ({
+              id: r.id,
+              deleted: Boolean(r.deleted_at),
+              entry: JSON.parse(r.data_json),
+            })),
           },
           200,
           cors,
@@ -1889,6 +1911,216 @@ export default {
         }
       }
 
+      // --- Power System Categories & Entries ---
+      if (pathname === "/api/admin/power-system" && method === "GET") {
+        const [cats, entries] = await Promise.all([
+          env.DB.prepare("SELECT data_json FROM power_system_categories ORDER BY sort_order ASC, slug ASC")
+            .all<{ data_json: string }>(),
+          env.DB.prepare("SELECT data_json FROM power_system_entries WHERE deleted_at IS NULL ORDER BY category ASC, name ASC")
+            .all<{ data_json: string }>(),
+        ]);
+        return jsonWithHeaders(
+          {
+            categories: cats.results.map((r) => JSON.parse(r.data_json)),
+            entries: entries.results.map((r) => JSON.parse(r.data_json)),
+          },
+          200,
+          cors
+        );
+      }
+
+      if (pathname.startsWith("/api/admin/power-system/category/") && method === "PUT") {
+        const slug = decodeURIComponent(pathname.replace("/api/admin/power-system/category/", ""));
+        if (!isPowerSystemCategorySlug(slug)) {
+          return jsonWithHeaders({ error: `Invalid power system category "${slug}"` }, 400, cors);
+        }
+        const raw = await request.json().catch(() => null);
+        const parsed = powerSystemCategorySchema.safeParse(raw);
+        if (!parsed.success) {
+          return jsonWithHeaders(
+            { error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") },
+            400,
+            cors
+          );
+        }
+        if (parsed.data.slug !== slug) {
+          return jsonWithHeaders({ error: "Category slug in body does not match URL" }, 400, cors);
+        }
+        const validArcs = await getValidArcSet(env.DB);
+        const arcErr = [parsed.data.arc, ...parsed.data.overviewSections.map((s) => s.arc), ...parsed.data.images.map((img) => img.arc || "general")].find(
+          (a) => !validArcs.has(a)
+        );
+        if (arcErr) {
+          return jsonWithHeaders({ error: `Unknown arc slug "${arcErr}"` }, 400, cors);
+        }
+
+        const existing = await env.DB.prepare("SELECT data_json FROM power_system_categories WHERE slug = ?")
+          .bind(slug)
+          .first<{ data_json: string }>();
+        const sortOrder = POWER_SYSTEM_CATEGORY_MAP[slug].order;
+        await env.DB.prepare(
+          `INSERT INTO power_system_categories (slug, sort_order, arc, data_json, updated_at, updated_by)
+           VALUES (?, ?, ?, ?, datetime('now'), ?)
+           ON CONFLICT(slug) DO UPDATE SET sort_order = excluded.sort_order, arc = excluded.arc, data_json = excluded.data_json, updated_at = datetime('now'), updated_by = excluded.updated_by`
+        )
+          .bind(slug, sortOrder, parsed.data.arc, JSON.stringify(parsed.data), admin.id)
+          .run();
+
+        await Promise.all([
+          recordAuditLog(env.DB, {
+            adminId: admin.id,
+            targetType: "power_system_category",
+            targetId: slug,
+            action: existing ? "update" : "create",
+            beforeObj: existing ? JSON.parse(existing.data_json) : null,
+            afterObj: parsed.data,
+          }),
+          markShardDirty(env.DB, "power-system"),
+        ]);
+        return jsonWithHeaders({ success: true, category: parsed.data }, 200, cors);
+      }
+
+      if (pathname === "/api/admin/power-system/entry" && method === "POST") {
+        const raw = await request.json().catch(() => null);
+        const parsed = powerSystemEntrySchema.safeParse(raw);
+        if (!parsed.success) {
+          return jsonWithHeaders(
+            { error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") },
+            400,
+            cors
+          );
+        }
+        const entry = parsed.data;
+        const validArcs = await getValidArcSet(env.DB);
+        const entryArcs = [
+          entry.arc,
+          ...entry.aliases.map((a) => a.arc),
+          ...entry.loreSections.map((s) => s.arc),
+          ...entry.holders.map((h) => h.arc),
+          ...entry.images.map((i) => i.arc || "general"),
+          ...(entry.details.abilities || []).map((a) => a.arc),
+          ...(entry.details.terms || []).map((t) => t.arc),
+        ];
+        const badArc = entryArcs.find((a) => !validArcs.has(a));
+        if (badArc) {
+          return jsonWithHeaders({ error: `Unknown arc slug "${badArc}"` }, 400, cors);
+        }
+
+        const existing = await env.DB.prepare("SELECT id, deleted_at FROM power_system_entries WHERE id = ?")
+          .bind(entry.id)
+          .first<{ id: string; deleted_at: string | null }>();
+        if (existing && !existing.deleted_at) {
+          return jsonWithHeaders({ error: `Power system entry "${entry.id}" already exists` }, 409, cors);
+        }
+
+        await env.DB.prepare(
+          `INSERT INTO power_system_entries (id, category, name, arc, verified, data_json, deleted_at, updated_at, updated_by)
+           VALUES (?, ?, ?, ?, ?, ?, NULL, datetime('now'), ?)
+           ON CONFLICT(id) DO UPDATE SET category = excluded.category, name = excluded.name, arc = excluded.arc, verified = excluded.verified, data_json = excluded.data_json, deleted_at = NULL, updated_at = datetime('now'), updated_by = excluded.updated_by`
+        )
+          .bind(entry.id, entry.category, entry.name, entry.arc, entry.verified ? 1 : 0, JSON.stringify(entry), admin.id)
+          .run();
+
+        await Promise.all([
+          recordAuditLog(env.DB, {
+            adminId: admin.id,
+            targetType: "power_system_entry",
+            targetId: entry.id,
+            action: "create",
+            beforeObj: null,
+            afterObj: entry,
+          }),
+          mergeTagRegistries(env.DB, [], entry.topics, admin.id),
+          markShardDirty(env.DB, "power-system"),
+        ]);
+        return jsonWithHeaders({ success: true, entry }, 201, cors);
+      }
+
+      if (pathname.startsWith("/api/admin/power-system/entry/")) {
+        const entryId = decodeURIComponent(pathname.replace("/api/admin/power-system/entry/", ""));
+        const existing = await env.DB.prepare(
+          "SELECT data_json FROM power_system_entries WHERE id = ? AND deleted_at IS NULL"
+        )
+          .bind(entryId)
+          .first<{ data_json: string }>();
+        if (!existing) {
+          return jsonWithHeaders({ error: "Power system entry not found" }, 404, cors);
+        }
+
+        if (method === "PUT") {
+          const raw = await request.json().catch(() => null);
+          const parsed = powerSystemEntrySchema.safeParse(raw);
+          if (!parsed.success) {
+            return jsonWithHeaders(
+              { error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") },
+              400,
+              cors
+            );
+          }
+          const entry = parsed.data;
+          if (entry.id !== entryId) {
+            return jsonWithHeaders({ error: "Power system entry ID in body does not match URL" }, 400, cors);
+          }
+          const validArcs = await getValidArcSet(env.DB);
+          const entryArcs = [
+            entry.arc,
+            ...entry.aliases.map((a) => a.arc),
+            ...entry.loreSections.map((s) => s.arc),
+            ...entry.holders.map((h) => h.arc),
+            ...entry.images.map((i) => i.arc || "general"),
+            ...(entry.details.abilities || []).map((a) => a.arc),
+            ...(entry.details.terms || []).map((t) => t.arc),
+          ];
+          const badArc = entryArcs.find((a) => !validArcs.has(a));
+          if (badArc) {
+            return jsonWithHeaders({ error: `Unknown arc slug "${badArc}"` }, 400, cors);
+          }
+
+          await env.DB.prepare(
+            `UPDATE power_system_entries
+             SET category = ?, name = ?, arc = ?, verified = ?, data_json = ?, updated_at = datetime('now'), updated_by = ?
+             WHERE id = ?`
+          )
+            .bind(entry.category, entry.name, entry.arc, entry.verified ? 1 : 0, JSON.stringify(entry), admin.id, entryId)
+            .run();
+
+          await Promise.all([
+            recordAuditLog(env.DB, {
+              adminId: admin.id,
+              targetType: "power_system_entry",
+              targetId: entryId,
+              action: "update",
+              beforeObj: JSON.parse(existing.data_json),
+              afterObj: entry,
+            }),
+            mergeTagRegistries(env.DB, [], entry.topics, admin.id),
+            markShardDirty(env.DB, "power-system"),
+          ]);
+          return jsonWithHeaders({ success: true, entry }, 200, cors);
+        }
+
+        if (method === "DELETE") {
+          await env.DB.prepare(
+            "UPDATE power_system_entries SET deleted_at = datetime('now'), updated_at = datetime('now'), updated_by = ? WHERE id = ?"
+          )
+            .bind(admin.id, entryId)
+            .run();
+
+          await Promise.all([
+            recordAuditLog(env.DB, {
+              adminId: admin.id,
+              targetType: "power_system_entry",
+              targetId: entryId,
+              action: "delete",
+              beforeObj: JSON.parse(existing.data_json),
+              afterObj: null,
+            }),
+            markShardDirty(env.DB, "power-system"),
+          ]);
+          return jsonWithHeaders({ success: true, id: entryId }, 200, cors);
+        }
+      }
+
       // --- Config KV (Reading Guide, Contributors, Tag Lists, Arcs) ---
       if (pathname.startsWith("/api/admin/config/")) {
         const key = decodeURIComponent(pathname.replace("/api/admin/config/", ""));
@@ -2109,6 +2341,7 @@ export default {
               story: { table: "stories", pk: "slug", shard: "config" },
               anime_episode: { table: "anime_episodes", pk: "id", shard: `anime-${String(after?.seasonId || "")}` },
               anime_season: { table: "anime_seasons", pk: "id", shard: "anime-catalog" },
+              power_system_entry: { table: "power_system_entries", pk: "id", shard: "power-system" },
             };
             if (row.target_type === "supplement") {
               const [storySlug, supId] = row.target_id.split(":");
@@ -2333,6 +2566,30 @@ export default {
             .bind(row.before_json, admin.id, row.target_id)
             .run();
           await markShardDirty(env.DB, "constellations");
+        } else if (row.target_type === "power_system_entry") {
+          await env.DB.prepare(
+            "UPDATE power_system_entries SET category = ?, name = ?, arc = ?, verified = ?, data_json = ?, deleted_at = NULL, updated_at = datetime('now'), updated_by = ? WHERE id = ?"
+          )
+            .bind(
+              String(prev.category || "witch-factors"),
+              String(prev.name || ""),
+              String(prev.arc || "general"),
+              prev.verified ? 1 : 0,
+              row.before_json,
+              admin.id,
+              row.target_id
+            )
+            .run();
+          await markShardDirty(env.DB, "power-system");
+        } else if (row.target_type === "power_system_category") {
+          const slug = row.target_id;
+          const sortOrder = isPowerSystemCategorySlug(slug) ? POWER_SYSTEM_CATEGORY_MAP[slug].order : 99;
+          await env.DB.prepare(
+            "UPDATE power_system_categories SET sort_order = ?, arc = ?, data_json = ?, updated_at = datetime('now'), updated_by = ? WHERE slug = ?"
+          )
+            .bind(sortOrder, String(prev.arc || "general"), row.before_json, admin.id, slug)
+            .run();
+          await markShardDirty(env.DB, "power-system");
         } else if (row.target_type === "config") {
           await env.DB.prepare(
             "UPDATE config_kv SET value_json = ?, updated_at = datetime('now'), updated_by = ? WHERE key = ?"

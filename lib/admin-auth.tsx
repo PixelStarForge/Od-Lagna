@@ -29,6 +29,11 @@ import type {
   ConstellationRecord,
   StarRecord,
 } from "./constellation-schema";
+import type {
+  PowerSystemCategoryOverview,
+  PowerSystemCategorySlug,
+  PowerSystemEntry,
+} from "./power-system-schema";
 import { CANON_ARCS, IF_ROUTES } from "./arc-utils";
 import { isApp } from "./is-app";
 import {
@@ -91,6 +96,15 @@ export type EditorTarget =
       star?: StarRecord;
       characterStar?: CharacterStarRecord | null;
       defaultConstellationId?: string;
+    }
+  | {
+      type: "power_system_entry";
+      entry?: PowerSystemEntry;
+      defaultCategory?: PowerSystemCategorySlug;
+    }
+  | {
+      type: "power_system_category";
+      category: PowerSystemCategoryOverview;
     };
 
 export type OverlayUpdate =
@@ -110,7 +124,9 @@ export type OverlayUpdate =
       stars?: StarRecord[];
       constellations?: ConstellationRecord[];
       characterStars?: CharacterStarRecord[];
-    };
+    }
+  | { type: "power_system_entry"; edit: OverlayEdit<PowerSystemEntry> }
+  | { type: "power_system_category"; category: PowerSystemCategoryOverview };
 
 export function getEditorTargetKey(target: EditorTarget): string {
   switch (target.type) {
@@ -122,6 +138,10 @@ export function getEditorTargetKey(target: EditorTarget): string {
       return `story-${target.entry?.slug ?? "new"}`;
     case "constellation_star":
       return `star-${target.star?.id ?? "new"}`;
+    case "power_system_entry":
+      return `ps-entry-${target.entry?.id ?? target.defaultCategory ?? "new"}`;
+    case "power_system_category":
+      return `ps-cat-${target.category.slug}`;
     default:
       return `${target.type}-${target.entry?.id ?? "new"}`;
   }
@@ -173,6 +193,8 @@ const EMPTY_OVERLAY: RecentEditsPayload = {
   timelineEras: [],
   timelineIfRoutes: [],
   constellationData: {},
+  powerSystemCategories: [],
+  powerSystemEntries: [],
 };
 
 const emptySubscribe = () => () => {};
@@ -405,6 +427,20 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
                 ...(update.constellations ? { constellations: update.constellations } : {}),
                 ...(update.characterStars ? { characterStars: update.characterStars } : {}),
               },
+            };
+          }
+          case "power_system_entry": {
+            const rest = (prev.powerSystemEntries || []).filter((x) => x.id !== update.edit.entry.id);
+            return {
+              ...prev,
+              powerSystemEntries: [{ id: update.edit.entry.id, ...update.edit }, ...rest],
+            };
+          }
+          case "power_system_category": {
+            const rest = (prev.powerSystemCategories || []).filter((c) => c.slug !== update.category.slug);
+            return {
+              ...prev,
+              powerSystemCategories: [update.category, ...rest],
             };
           }
         }

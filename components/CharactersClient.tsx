@@ -6,6 +6,8 @@ import { useSearchParams } from "next/navigation";
 import type { CharacterCatalogItem } from "../lib/content-loader";
 import { matchesCharacterTag } from "../lib/character-utils";
 import { QnaEntry, TriviaEntry, ArcConfig, IfRouteConfig } from "../lib/schema";
+import type { PowerSystemEntry } from "../lib/power-system-schema";
+import { mergePowerSystemEntries } from "../lib/power-system-utils";
 import { CharacterDetailClient } from "./CharacterDetailClient";
 import { CustomSelect, SelectOption } from "./CustomSelect";
 import { usePreferences } from "../lib/preferences";
@@ -52,6 +54,7 @@ interface CharactersClientProps {
   ifRoutes: IfRouteConfig[];
   allQnas: QnaEntry[];
   allTrivia: TriviaEntry[];
+  powerSystemEntries?: PowerSystemEntry[];
 }
 
 export function CharactersClient({
@@ -60,6 +63,7 @@ export function CharactersClient({
   ifRoutes,
   allQnas: baseQnas,
   allTrivia: baseTrivia,
+  powerSystemEntries: basePowerSystemEntries = [],
 }: CharactersClientProps) {
   const searchParams = useSearchParams();
   const { spoilerArc, allowedIfRoutes, mounted } = usePreferences();
@@ -72,6 +76,10 @@ export function CharactersClient({
   const allTrivia = useMemo(
     () => mergeOverlayEntries(baseTrivia, overlay.trivia),
     [baseTrivia, overlay.trivia]
+  );
+  const powerSystemEntries = useMemo(
+    () => mergePowerSystemEntries(basePowerSystemEntries, overlay.powerSystemEntries),
+    [basePowerSystemEntries, overlay.powerSystemEntries]
   );
   const catalog = useMemo<CharacterCatalogItem[]>(() => {
     const edits = (overlay.characters || []).map((edit) => ({
@@ -471,6 +479,7 @@ export function CharactersClient({
         character={activeCharacter}
         qnas={characterContent.qnas}
         trivia={characterContent.trivia}
+        powerSystemEntries={powerSystemEntries}
       />
     );
   }

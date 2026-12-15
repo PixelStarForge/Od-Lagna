@@ -1,0 +1,309 @@
+[
+  {
+    "slug": "witch-factors",
+    "name": "Witch Factors & Authorities",
+    "shortDescription": "Primordial sins, Witch Factors, and the unique Authorities manifested by compatible or incompatible hosts.",
+    "arc": "arc-3",
+    "overviewSections": [
+      {
+        "id": "wf-intro",
+        "title": "What are Witch Factors & Authorities? (Dummy Placeholder)",
+        "content": "Placeholder overview: Replace this text via Admin Content Studio with canonical details on Witch Factors, incompatibility, and how each host manifests a unique Authority.",
+        "arc": "arc-3"
+      },
+      {
+        "id": "wf-deep-mechanics",
+        "title": "Compatibility & Inheritance (Dummy Placeholder)",
+        "content": "Placeholder Arc 4+ spoiler section: Replace with details on Witch Factor transfer, Satella/Sage Candidates, and Sin Archbishops.",
+        "arc": "arc-4"
+      }
+    ],
+    "images": [
+      {
+        "url": "https://static.wikia.nocookie.net/rezero/images/8/84/Black_Box_ep.43.png/revision/latest/scale-to-width-down/800?cb=20210209232420",
+        "caption": "Dummy preview: Witch Factor seal (Anime Ep. 43)",
+        "creditName": "Re:Zero Anime / White Fox",
+        "sourceLabel": "Re:Zero Wiki — Authority",
+        "sourceUrl": "https://rezero.fandom.com/wiki/Authority",
+        "arc": "arc-4"
+      }
+    ],
+    "sources": [
+      {
+        "type": "text",
+        "value": "Dummy placeholder — update with canonical volume/Q&A sources"
+      }
+    ],
+    "verified": false
+  },
+  {
+    "slug": "divine-protections",
+    "name": "Divine Protections",
+    "shortDescription": "Innate blessings bestowed by Od-Laguna at birth, along with lineage-bound blessings and their rules.",
+    "arc": "general",
+    "overviewSections": [
+      {
+        "id": "dp-intro",
+        "title": "What are Divine Protections? (Dummy Placeholder)",
+        "content": "Placeholder overview: Replace this text with canonical mechanics of Divine Protections, rarity, and how Od-Laguna grants them.",
+        "arc": "general"
+      }
+    ],
+    "images": [
+      {
+        "url": "https://static.wikia.nocookie.net/rezero/images/9/97/Divine_Protection_of_Soul_Language.gif/revision/latest?cb=20210511202632",
+        "caption": "Dummy preview: Divine Protection manifestation",
+        "creditName": "Re:Zero Anime / White Fox",
+        "sourceLabel": "Re:Zero Wiki — Divine Protection",
+        "sourceUrl": "https://rezero.fandom.com/wiki/Divine_Protection",
+        "arc": "general"
+      }
+    ],
+    "sources": [
+      {
+        "type": "text",
+        "value": "Dummy placeholder — update with canonical volume/Q&A sources"
+      }
+    ],
+    "verified": false
+  },
+  {
+    "slug": "magic",
+    "name": "Magic & Elements",
+    "shortDescription": "Mana, Gates, Od, the six elemental affinities (Fire, Water, Wind, Earth, Yin, Yang), and spell tiers.",
+    "arc": "general",
+    "overviewSections": [
+      {
+        "id": "magic-basics",
+        "title": "Mana, Gates & Spell Tiers (Dummy Placeholder)",
+        "content": "Placeholder overview: Replace with explanations of Gate, Od, ambient mana, and Base / El / Ul / Al spell progression.",
+        "arc": "general"
+      }
+    ],
+    "images": [
+      {
+        "url": "https://static.wikia.nocookie.net/rezero/images/c/c5/Roswaal_bombing_forest.gif/revision/latest?cb=20210325165238",
+        "caption": "Dummy preview: Multi-elemental magic casting",
+        "creditName": "Re:Zero Anime / White Fox",
+        "sourceLabel": "Re:Zero Wiki — Magic",
+        "sourceUrl": "https://rezero.fandom.com/wiki/Magic",
+        "arc": "general"
+      }
+    ],
+    "sources": [
+      {
+        "type": "text",
+        "value": "Dummy placeholder — update with canonical volume/Q&A sources"
+      }
+    ],
+    "verified": false
+  },
+  {
+    "slug": "spirits",
+    "name": "Spirits & Spirit Magic",
+    "shortDescription": "Spirit hierarchy (Micro, Lesser, Quasi, Great, Artificial), Spirit Arts, and major named Spirits.",
+    "arc": "general",
+    "overviewSections": [
+      {
+        "id": "spirits-lifecycle",
+        "title": "Spirit Classification & Spirit Arts (Dummy Placeholder)",
+        "content": "Placeholder overview: Replace with details on how Spirits absorb atmospheric mana and differ from Gate-based mages.",
+        "arc": "general"
+      }
+    ],
+    "images": [
+      {
+        "url": "https://static.wikia.nocookie.net/rezero/images/b/ba/Memory_Snow_-_Puck_3.png/revision/latest/scale-to-width-down/800?cb=20230628073647",
+        "caption": "Dummy preview: Great Spirit Puck (Memory Snow)",
+        "creditName": "Re:Zero OVA / White Fox",
+        "sourceLabel": "Re:Zero Wiki — Puck",
+        "sourceUrl": "https://rezero.fandom.com/wiki/Puck",
+        "arc": "general"
+      }
+    ],
+    "sources": [
+      {
+        "type": "text",
+        "value": "Dummy placeholder — update with canonical volume/Q&A sources"
+      }
+    ],
+    "verified": false
+  },
+  {
+    "slug": "flow-method",
+    "name": "Flow Method",
+    "shortDescription": "Internal circulation of mana through the body to reinforce strength, speed, senses, and durability.",
+    "arc": "general",
+    "overviewSections": [
+      {
+        "id": "flow-basics",
+        "title": "How the Flow Method Works (Dummy Placeholder)",
+        "content": "Placeholder overview: Replace with canonical mechanics of internal mana circulation and its difference from spellcasting.",
+        "arc": "general"
+      }
+    ],
+    "images": [
+      {
+        "url": "https://static.wikia.nocookie.net/rezero/images/1/1a/Episode_62_Wilhelm.png/revision/latest/scale-to-width-down/800?cb=20250323075026",
+        "caption": "Dummy preview: Wilhelm van Astrea in combat",
+        "creditName": "Re:Zero Anime / White Fox",
+        "sourceLabel": "Re:Zero Wiki — Wilhelm van Astrea",
+        "sourceUrl": "https://rezero.fandom.com/wiki/Wilhelm_van_Astrea",
+        "arc": "general"
+      }
+    ],
+    "sources": [
+      {
+        "type": "text",
+        "value": "Dummy placeholder — update with canonical volume/Q&A sources"
+      }
+    ],
+    "verified": false
+  },
+  {
+    "slug": "curses",
+    "name": "Curses",
+    "shortDescription": "Malicious hexes, lingering afflictions, Dragon Blood, and the conditions required to trigger or dispel them.",
+    "arc": "arc-2",
+    "overviewSections": [
+      {
+        "id": "curses-basics",
+        "title": "Curse Mechanics & Dispelling (Dummy Placeholder)",
+        "content": "Placeholder overview: Replace with canonical curse mechanics, activation triggers, and Shaman/Yin countermeasures.",
+        "arc": "arc-2"
+      }
+    ],
+    "images": [],
+    "sources": [
+      {
+        "type": "text",
+        "value": "Dummy placeholder — update with canonical volume/Q&A sources"
+      }
+    ],
+    "verified": false
+  },
+  {
+    "slug": "contracts",
+    "name": "Oaths, Covenants & Contracts",
+    "shortDescription": "Binding spiritual and magical agreements—from Spirit Contracts to Oaths, Vows, and Covenants.",
+    "arc": "general",
+    "overviewSections": [
+      {
+        "id": "contracts-basics",
+        "title": "Oaths vs Covenants vs Spirit Contracts (Dummy Placeholder)",
+        "content": "Placeholder overview: Replace with canonical distinctions and consequences of breaking Oaths, Covenants, and Spirit Contracts.",
+        "arc": "general"
+      }
+    ],
+    "images": [
+      {
+        "url": "https://static.wikia.nocookie.net/rezero/images/0/02/Episode_70_Beatrice_No1.png/revision/latest/scale-to-width-down/800?cb=20260429232924",
+        "caption": "Dummy preview: Beatrice (Spirit Contractor)",
+        "creditName": "Re:Zero Anime / White Fox",
+        "sourceLabel": "Re:Zero Wiki — Beatrice",
+        "sourceUrl": "https://rezero.fandom.com/wiki/Beatrice",
+        "arc": "arc-4"
+      }
+    ],
+    "sources": [
+      {
+        "type": "text",
+        "value": "Dummy placeholder — update with canonical volume/Q&A sources"
+      }
+    ],
+    "verified": false
+  },
+  {
+    "slug": "metias",
+    "name": "Metias",
+    "shortDescription": "Magical devices and ancient artifacts capable of reproducing magical phenomena without a Gate.",
+    "arc": "arc-1",
+    "overviewSections": [
+      {
+        "id": "metias-basics",
+        "title": "What are Metias? (Dummy Placeholder)",
+        "content": "Placeholder overview: Replace with canonical lore on Metia origins, mana consumption, and everyday vs combat artifacts.",
+        "arc": "arc-1"
+      }
+    ],
+    "images": [
+      {
+        "url": "https://static.wikia.nocookie.net/rezero/images/5/5b/Meteor_-_Conversing_Mirror.gif/revision/latest/scale-to-width-down/800?cb=20210501084619",
+        "caption": "Dummy preview: Conversing Mirror Metia",
+        "creditName": "Re:Zero Anime / White Fox",
+        "sourceLabel": "Re:Zero Wiki — Meteor",
+        "sourceUrl": "https://rezero.fandom.com/wiki/Meteor",
+        "arc": "arc-3"
+      }
+    ],
+    "sources": [
+      {
+        "type": "text",
+        "value": "Dummy placeholder — update with canonical volume/Q&A sources"
+      }
+    ],
+    "verified": false
+  },
+  {
+    "slug": "enchanted-swords",
+    "name": "Enchanted Swords",
+    "shortDescription": "The Ten Swords of Power and other extraordinary blades endowed with unique curses, blessings, or properties.",
+    "arc": "arc-1",
+    "overviewSections": [
+      {
+        "id": "swords-basics",
+        "title": "The Ten Swords of Power & Enchanted Blades (Dummy Placeholder)",
+        "content": "Placeholder overview: Replace with canonical lore on the Ten Swords of Power, forging origins, and wielder selection.",
+        "arc": "arc-3"
+      }
+    ],
+    "images": [
+      {
+        "url": "https://static.wikia.nocookie.net/rezero/images/4/40/Dragon_Sword_Reid_blade_unsheathed.png/revision/latest?cb=20201015183016",
+        "caption": "Dummy preview: Dragon Sword Reid unsheathed",
+        "creditName": "Shinichirou Otsuka / Light Novel",
+        "sourceLabel": "Re:Zero Wiki — Enchanted Sword",
+        "sourceUrl": "https://rezero.fandom.com/wiki/Enchanted_Sword",
+        "arc": "arc-3"
+      }
+    ],
+    "sources": [
+      {
+        "type": "text",
+        "value": "Dummy placeholder — update with canonical volume/Q&A sources"
+      }
+    ],
+    "verified": false
+  },
+  {
+    "slug": "techniques",
+    "name": "Techniques & Extra Abilities",
+    "shortDescription": "Soul Marriage, Shinobi arts, bloodline/racial traits, and specialized combat or esoteric techniques.",
+    "arc": "arc-4",
+    "overviewSections": [
+      {
+        "id": "techniques-basics",
+        "title": "Special Techniques & Racial Arts (Dummy Placeholder)",
+        "content": "Placeholder overview: Replace with notes on non-standard power systems such as Soul Marriage, Shinobi arts, and lineage abilities.",
+        "arc": "arc-7"
+      }
+    ],
+    "images": [
+      {
+        "url": "https://static.wikia.nocookie.net/rezero/images/1/1d/Yorna_Mishigure_character_sketch_clean.png/revision/latest/scale-to-width-down/618?cb=20230609031234",
+        "caption": "Dummy preview: Yorna Mishigure (Soul Marriage user)",
+        "creditName": "Shinichirou Otsuka / Light Novel",
+        "sourceLabel": "Re:Zero Wiki — Yorna Mishigure",
+        "sourceUrl": "https://rezero.fandom.com/wiki/Yorna_Mishigure",
+        "arc": "arc-7"
+      }
+    ],
+    "sources": [
+      {
+        "type": "text",
+        "value": "Dummy placeholder — update with canonical volume/Q&A sources"
+      }
+    ],
+    "verified": false
+  }
+]

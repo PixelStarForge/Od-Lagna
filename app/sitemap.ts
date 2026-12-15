@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { getAllIfRoutes, getAllCharacterProfiles, getAllTwitterShortStories } from "../lib/content-loader";
 import { getAnimeCatalog, getAllEpisodeParams } from "../lib/anime-loader";
+import { POWER_SYSTEM_CATEGORY_SLUGS } from "../lib/power-system-schema";
 
 export const dynamic = "force-static";
 
@@ -41,6 +42,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    {
+      url: `${SITE_URL}/power-system`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    ...POWER_SYSTEM_CATEGORY_SLUGS.map((slug) => ({
+      url: `${SITE_URL}/power-system/${slug}`,
+      lastModified,
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    })),
     {
       url: `${SITE_URL}/guide`,
       lastModified,

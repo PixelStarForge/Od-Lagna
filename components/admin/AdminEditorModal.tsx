@@ -21,6 +21,10 @@ import {
   SupplementEditor,
   TwitterStoryEditor,
 } from "./ExtraEditors";
+import {
+  PowerSystemCategoryEditor,
+  PowerSystemEntryEditor,
+} from "./PowerSystemEditor";
 
 const ERA_OPTIONS: SelectOption[] = [
   { value: "ancient-era", label: "Ancient Era" },
@@ -295,6 +299,23 @@ export function AdminEditorModal() {
             star={editingTarget.star}
             characterStar={editingTarget.characterStar}
             defaultConstellationId={editingTarget.defaultConstellationId}
+            arcOptions={arcOptions}
+            Frame={EditorModalFrame}
+          />
+        );
+      case "power_system_entry":
+        return (
+          <PowerSystemEntryEditor
+            entry={editingTarget.entry}
+            defaultCategory={editingTarget.defaultCategory}
+            arcOptions={arcOptions}
+            Frame={EditorModalFrame}
+          />
+        );
+      case "power_system_category":
+        return (
+          <PowerSystemCategoryEditor
+            category={editingTarget.category}
             arcOptions={arcOptions}
             Frame={EditorModalFrame}
           />

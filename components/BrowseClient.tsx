@@ -5,7 +5,6 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { QnaEntry, TriviaEntry, ArchiveEntry, ArcConfig, IfRouteConfig } from "../lib/schema";
 import { QnaCard } from "./QnaCard";
 import { TriviaCard } from "./TriviaCard";
-import { SpoilerControls } from "./SpoilerControls";
 import { usePreferences } from "../lib/preferences";
 import { CustomSelect, SelectOption } from "./CustomSelect";
 import { CustomMultiSelect, MultiSelectOption } from "./CustomMultiSelect";
@@ -13,6 +12,11 @@ import { getEntryDate, getYearFromDate } from "../lib/date-utils";
 import { dispatchUrlChange } from "../lib/navigation-events";
 import { useAdmin } from "../lib/admin-auth";
 import { mergeOverlayEntries } from "../lib/shard-client";
+import {
+  hasAnyAdvancedCriteria,
+  matchesAdvancedQuery,
+  parseAdvancedQuery,
+} from "../lib/advanced-search";
 
 interface BrowseClientProps {
   allQnas: QnaEntry[];
@@ -187,7 +191,16 @@ export function BrowseClient({
   const [searchFilter, setSearchFilter] = useState<string>(() => {
     return searchParams.get("search") || searchParams.get("q") || "";
   });
+  const [includeWords, setIncludeWords] = useState<string>(() => searchParams.get("include") || "");
+  const [excludeWords, setExcludeWords] = useState<string>(() => searchParams.get("exclude") || "");
+  const [exactPhrase, setExactPhrase] = useState<string>(() => searchParams.get("phrase") || "");
+  const [isAdvancedSearchOpen, setIsAdvancedSearchOpen] = useState<boolean>(() =>
+    Boolean(searchParams.get("include") || searchParams.get("exclude") || searchParams.get("phrase"))
+  );
   const deferredSearchFilter = useDeferredValue(searchFilter);
+  const deferredIncludeWords = useDeferredValue(includeWords);
+  const deferredExcludeWords = useDeferredValue(excludeWords);
+  const deferredExactPhrase = useDeferredValue(exactPhrase);
 
   const [sortBy, setSortBy] = useState<"canon" | "recent" | "oldest" | "date-desc" | "date-asc">("canon");
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -269,6 +282,13 @@ export function BrowseClient({
         const typeParam = sp.get("type");
         setEntryTypeFilter(typeParam === "qna" || typeParam === "trivia" ? typeParam : "all");
         setSearchFilter(sp.get("search") || sp.get("q") || "");
+        const inc = sp.get("include") || "";
+        const exc = sp.get("exclude") || "";
+        const phr = sp.get("phrase") || "";
+        setIncludeWords(inc);
+        setExcludeWords(exc);
+        setExactPhrase(phr);
+        if (inc || exc || phr) setIsAdvancedSearchOpen(true);
         setCurrentPage(1);
       });
     },
@@ -424,11 +444,16 @@ export function BrowseClient({
   // Filter items — reads from indexedEntries (pre-lowercased fields) instead of
   // computing .toLowerCase() on every field per entry per keystroke.
   const filteredEntries = useMemo(() => {
-    const trimmedQuery = deferredSearchFilter.trim().toLowerCase();
-    const queryTokens = trimmedQuery ? trimmedQuery.split(/\s+/).filter(Boolean) : [];
+    const parsedQuery = parseAdvancedQuery(
+      deferredSearchFilter,
+      deferredIncludeWords,
+      deferredExcludeWords,
+      deferredExactPhrase
+    );
+    const hasQuery = hasAnyAdvancedCriteria(parsedQuery);
 
     // Pre-parse ID query shape once, outside the per-entry loop
-    const rawTrimmed = trimmedQuery.replace(/^#/, "");
+    const rawTrimmed = parsedQuery.rawClean.replace(/^#/, "");
     const isTriviaSearch = /^tr[-_\s]?\d+/i.test(rawTrimmed);
     const numericIdQuery = rawTrimmed.replace(/^(qna|tr)[\s#-]+/i, "").trim();
     const isNumeric = /^\d+$/.test(numericIdQuery);
@@ -488,28 +513,23 @@ export function BrowseClient({
           return false;
         }
 
-        // Text search filter (token-based AND matching across question, answer/text, title, tags, ID)
-        if (queryTokens.length > 0) {
+        // Text search filter (include/exclude words, exact phrases, tags, ID)
+        if (hasQuery) {
           const exactIdMatch =
-            idLower === rawTrimmed ||
-            (isTriviaSearch && idLower === rawTrimmed.replace(/\s+/g, "-")) ||
-            (isNumeric &&
-              (idLower === numericIdQuery.padStart(4, "0") ||
-                parseInt(idLower.replace(/^tr-/, ""), 10).toString() === numericIdQuery));
+            parsedQuery.excludeTokens.length === 0 &&
+            parsedQuery.phrases.length === 0 &&
+            Boolean(rawTrimmed) &&
+            (idLower === rawTrimmed ||
+              (isTriviaSearch && idLower === rawTrimmed.replace(/\s+/g, "-")) ||
+              (isNumeric &&
+                (idLower === numericIdQuery.padStart(4, "0") ||
+                  parseInt(idLower.replace(/^tr-/, ""), 10).toString() === numericIdQuery)));
 
           if (exactIdMatch) return true;
 
-          // Each token must match at least one field
-          for (const token of queryTokens) {
-            const matches =
-              idLower.includes(token) ||
-              qText.includes(token) ||
-              aText.includes(token) ||
-              tTitle.includes(token) ||
-              charsLower.some((c) => c.includes(token)) ||
-              topicsLower.some((t) => t.includes(token));
-
-            if (!matches) return false;
+          const haystack = `${idLower} ${qText} ${aText} ${tTitle} ${charsLower.join(" ")} ${topicsLower.join(" ")}`;
+          if (!matchesAdvancedQuery(haystack, parsedQuery)) {
+            return false;
           }
         }
 
@@ -527,6 +547,9 @@ export function BrowseClient({
     selectedYears,
     verifiedFilter,
     deferredSearchFilter,
+    deferredIncludeWords,
+    deferredExcludeWords,
+    deferredExactPhrase,
   ]);
 
   // Sorting
@@ -615,6 +638,9 @@ export function BrowseClient({
     if (verifiedFilter === "verified") params.set("verified", "verified");
     if (verifiedFilter === "unverified") params.set("verified", "unverified");
     if (searchFilter.trim()) params.set("search", searchFilter.trim());
+    if (includeWords.trim()) params.set("include", includeWords.trim());
+    if (excludeWords.trim()) params.set("exclude", excludeWords.trim());
+    if (exactPhrase.trim()) params.set("phrase", exactPhrase.trim());
 
     const newQuery = params.toString();
     const currentQuery = window.location.search.replace(/^\?/, "");
@@ -632,6 +658,9 @@ export function BrowseClient({
     selectedYears,
     verifiedFilter,
     searchFilter,
+    includeWords,
+    excludeWords,
+    exactPhrase,
   ]);
 
   // Handle deep-link scrolling to ?id=0001 or ?id=TR-0001 (auto switches to correct page)
@@ -684,7 +713,10 @@ export function BrowseClient({
     selectedTopics.length > 0 ||
     selectedYears.length > 0 ||
     verifiedFilter !== "all" ||
-    searchFilter.trim() !== "";
+    searchFilter.trim() !== "" ||
+    includeWords.trim() !== "" ||
+    excludeWords.trim() !== "" ||
+    exactPhrase.trim() !== "";
 
   const clearAllFilters = () => {
     setEntryTypeFilter("all");
@@ -696,6 +728,9 @@ export function BrowseClient({
     setSelectedYears([]);
     setVerifiedFilter("all");
     setSearchFilter("");
+    setIncludeWords("");
+    setExcludeWords("");
+    setExactPhrase("");
     setCurrentPage(1);
     if (typeof window !== "undefined" && window.location.search) {
       router.push("/browse");
@@ -814,11 +849,21 @@ export function BrowseClient({
             </div>
           </div>
 
-          {/* Quick Search */}
-          <div className="space-y-1.5">
-            <label htmlFor="filter-search" className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              Filter By Keyword
-            </label>
+          {/* Quick Search + Advanced Search */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="filter-search" className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                Filter By Keyword
+              </label>
+              <button
+                type="button"
+                onClick={() => setIsAdvancedSearchOpen((v) => !v)}
+                className="text-[11px] font-mono font-semibold text-[var(--accent)] hover:underline cursor-pointer"
+              >
+                {isAdvancedSearchOpen ? "Hide Advanced" : "Advanced"}
+                {(includeWords.trim() || excludeWords.trim() || exactPhrase.trim()) && " •"}
+              </button>
+            </div>
             <input
               id="filter-search"
               type="text"
@@ -827,9 +872,58 @@ export function BrowseClient({
                 setSearchFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              placeholder="Filter by keyword ..."
+              placeholder='Keyword, -exclude, "exact phrase"...'
               className="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)]"
             />
+            {isAdvancedSearchOpen && (
+              <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-2.5">
+                <div className="space-y-1">
+                  <label className="text-[11px] font-mono uppercase text-[var(--text-faint)]">
+                    Must include words
+                  </label>
+                  <input
+                    type="text"
+                    value={includeWords}
+                    onChange={(e) => {
+                      setIncludeWords(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    placeholder="e.g. magic, gate"
+                    className="w-full px-2.5 py-1.5 text-xs rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-mono uppercase text-[var(--text-faint)]">
+                    Exclude words
+                  </label>
+                  <input
+                    type="text"
+                    value={excludeWords}
+                    onChange={(e) => {
+                      setExcludeWords(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    placeholder="e.g. reinhard, anime"
+                    className="w-full px-2.5 py-1.5 text-xs rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-mono uppercase text-[var(--text-faint)]">
+                    Exact phrase
+                  </label>
+                  <input
+                    type="text"
+                    value={exactPhrase}
+                    onChange={(e) => {
+                      setExactPhrase(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    placeholder='e.g. "sword saint"'
+                    className="w-full px-2.5 py-1.5 text-xs rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)]"
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Arc / Storyline Multi-Selector */}
@@ -983,14 +1077,6 @@ export function BrowseClient({
               </button>
             </div>
           )}
-
-          {/* Embedded Spoiler Controls in Sidebar */}
-          <div className="pt-6 border-t border-[var(--border-subtle)] space-y-2">
-            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              Spoiler Cutoff
-            </h3>
-            <SpoilerControls compact={true} showPresets={false} />
-          </div>
         </aside>
 
         {/* Content Column: Active Filters, Sort Bar, and Card List */}

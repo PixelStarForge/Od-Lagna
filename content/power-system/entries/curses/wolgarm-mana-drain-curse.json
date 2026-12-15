@@ -1,0 +1,40 @@
+{
+  "id": "wolgarm-mana-drain-curse",
+  "category": "curses",
+  "name": "Wolgarm Mana-Drain Curse (Dummy)",
+  "aliases": [],
+  "arc": "arc-2",
+  "summary": "Dummy placeholder entry for Witchbeast-inflicted contact curses.",
+  "loreSections": [
+    {
+      "id": "wolgarm-trigger",
+      "title": "Activation & Dispelling (Dummy)",
+      "content": "Placeholder lore section describing bite-activated curses and how Shamans/mana specialists break them.",
+      "arc": "arc-2"
+    }
+  ],
+  "holders": [
+    {
+      "characterId": "natsuki-subaru",
+      "characterName": "Natsuki Subaru",
+      "role": "Victim",
+      "status": "broken",
+      "description": "Dummy placeholder: cursed during Arc 2 forest incident.",
+      "arc": "arc-2"
+    }
+  ],
+  "details": {
+    "curseType": "Contact / Witchbeast Curse",
+    "activationCondition": "Dummy placeholder: physical bite or scratch.",
+    "effectsAndProgression": "Dummy placeholder: drains mana/vitality until fatal.",
+    "originOrCaster": "Dummy placeholder: Wolgarm pack",
+    "dispellingAndCounters": "Dummy placeholder: severing curse link before activation or eliminating caster."
+  },
+  "relatedEntryIds": [],
+  "topics": ["Curses"],
+  "images": [],
+  "sources": [
+    { "type": "text", "value": "Dummy placeholder — replace with verified source" }
+  ],
+  "verified": false
+}

@@ -68,6 +68,9 @@ export function AdminBar() {
       <Button variant="outline" size="xs" onClick={() => openEditor({ type: "trivia" })}>
         + Trivia
       </Button>
+      <Button variant="outline" size="xs" onClick={() => openEditor({ type: "power_system_entry" })}>
+        + Power
+      </Button>
       <Link
         href="/admin"
         className="px-2 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--accent-border)] font-mono text-[11px] font-semibold text-[var(--text-main)]"

@@ -16,6 +16,10 @@ import type {
   ConstellationRecord,
   StarRecord,
 } from "./constellation-schema";
+import type {
+  PowerSystemCategoryOverview,
+  PowerSystemEntry,
+} from "./power-system-schema";
 
 const SHARD_CACHE_NAME = "od-lagna-shards-v1";
 
@@ -57,6 +61,8 @@ export interface RecentEditsPayload {
     constellations?: ConstellationRecord[];
     characterStars?: CharacterStarRecord[];
   };
+  powerSystemCategories?: PowerSystemCategoryOverview[];
+  powerSystemEntries?: Array<OverlayEdit<PowerSystemEntry> & { id: string }>;
 }
 
 export function mergeOverlayEntries<T extends { id: string }>(

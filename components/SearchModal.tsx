@@ -7,17 +7,39 @@ import { usePreferences } from "../lib/preferences";
 import {
   SearchIndexRecord,
   SearchIndexCharacterProfile,
+  SearchIndexPowerSystemItem,
   fetchSearchIndex,
   getCachedSearchPayload,
 } from "../lib/search-index";
-import { CANON_ARCS, IF_ROUTES, isArcSpoiler } from "../lib/arc-utils";
+import { CANON_ARCS, IF_ROUTES, getArcMetadata, isArcSpoiler } from "../lib/arc-utils";
 import { formatQnaDate } from "../lib/date-utils";
 import { dispatchUrlChange } from "../lib/navigation-events";
+import { useAdmin } from "../lib/admin-auth";
+import {
+  POWER_SYSTEM_CATEGORIES,
+  POWER_SYSTEM_CATEGORY_MAP,
+  type PowerSystemCategorySlug,
+} from "../lib/power-system-schema";
+import { getEntryDetailHighlights } from "../lib/power-system-utils";
+import {
+  hasAnyAdvancedCriteria,
+  matchesAdvancedQuery,
+  parseAdvancedQuery,
+} from "../lib/advanced-search";
 import { BookmarkButton } from "./BookmarkButton";
 import { Badge, Modal } from "./ui";
 
+type SearchCategoryFilter =
+  | "all"
+  | "qna"
+  | "trivia"
+  | "twitter-story"
+  | "characters"
+  | "power-system";
+
 type SearchResultItem =
   | { type: "character-profile"; id: string; name: string; arc: string; japaneseName?: string; aliases?: string[] }
+  | { type: "power-system"; data: SearchIndexPowerSystemItem }
   | { type: "character"; name: string }
   | { type: "topic"; name: string }
   | { type: "arc"; slug: string; name: string }
@@ -26,14 +48,29 @@ type SearchResultItem =
 const EMPTY_RECORDS: SearchIndexRecord[] = [];
 const EMPTY_STRINGS: string[] = [];
 const EMPTY_PROFILES: SearchIndexCharacterProfile[] = [];
+const EMPTY_POWER_SYSTEM: SearchIndexPowerSystemItem[] = [];
 
 export function SearchModal() {
   const { isSearchOpen, setIsSearchOpen, spoilerArc, allowedIfRoutes } = usePreferences();
+  const { overlay } = useAdmin();
   const router = useRouter();
 
   const [inputValue, setInputValue] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const deferredQuery = useDeferredValue(debouncedQuery);
+
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState<SearchCategoryFilter>("all");
+  const [powerPillarFilter, setPowerPillarFilter] = useState<PowerSystemCategorySlug | "all">("all");
+  const [includeWords, setIncludeWords] = useState("");
+  const [excludeWords, setExcludeWords] = useState("");
+  const [exactPhrase, setExactPhrase] = useState("");
+  const [arcFilter, setArcFilter] = useState("all");
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
+
+  const deferredIncludeWords = useDeferredValue(includeWords);
+  const deferredExcludeWords = useDeferredValue(excludeWords);
+  const deferredExactPhrase = useDeferredValue(exactPhrase);
 
   const [, setFetchVersion] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -47,6 +84,7 @@ export function SearchModal() {
   const indexCharacters = cachedPayload?.characters || EMPTY_STRINGS;
   const indexTopics = cachedPayload?.topics || EMPTY_STRINGS;
   const indexCharacterProfiles = cachedPayload?.characterProfiles || EMPTY_PROFILES;
+  const indexPowerSystem = cachedPayload?.powerSystem || EMPTY_POWER_SYSTEM;
   const isLoaded = Boolean(cachedPayload);
 
   const isLoading = isSearchOpen && !isLoaded;
@@ -99,6 +137,84 @@ export function SearchModal() {
       return () => clearTimeout(timer);
     }
   }, [isSearchOpen]);
+
+  // Merge static Power System search index with live 7-day D1 overlay & enforce per-subitem spoilers
+  const indexedPowerSystem = useMemo(() => {
+    const byId = new Map<string, SearchIndexPowerSystemItem>();
+    for (const item of indexPowerSystem) byId.set(item.id, item);
+
+    for (const edit of overlay.powerSystemEntries || []) {
+      const e = edit.entry;
+      if (!e?.id) continue;
+      if (edit.deleted) {
+        byId.delete(e.id);
+        continue;
+      }
+      byId.set(e.id, {
+        id: e.id,
+        category: e.category,
+        categoryName: POWER_SYSTEM_CATEGORY_MAP[e.category]?.name || e.category,
+        name: e.name,
+        japaneseName: e.japaneseName,
+        aliases: e.aliases.map((a) => ({ name: a.name, arc: a.arc })),
+        summary: e.summary,
+        detailsText: getEntryDetailHighlights(e)
+          .map((h) => `${h.label} ${h.value}`)
+          .join(" "),
+        holders: e.holders.map((h) => ({
+          characterName: h.characterName,
+          abilityName: h.abilityName,
+          description: h.description,
+          arc: h.arc,
+        })),
+        sections: [
+          ...e.loreSections.map((s) => ({ text: `${s.title} ${s.content}`, arc: s.arc })),
+          ...(e.details.abilities || []).map((a) => ({
+            text: `${a.name} ${a.description || ""}`,
+            arc: a.arc,
+          })),
+          ...(e.details.terms || []).map((t) => ({
+            text: `${t.name} ${t.description || ""}`,
+            arc: t.arc,
+          })),
+        ],
+        topics: e.topics,
+        arc: e.arc,
+        arcName: getArcMetadata(e.arc).name,
+        verified: e.verified,
+      });
+    }
+
+    return Array.from(byId.values())
+      .filter((item) => !isArcSpoiler(item.arc, spoilerArc, allowedIfRoutes))
+      .map((item) => {
+        const safeAliases = (item.aliases || [])
+          .filter((a) => !isArcSpoiler(a.arc || item.arc, spoilerArc, allowedIfRoutes))
+          .map((a) => a.name);
+        const safeHolders = (item.holders || [])
+          .filter((h) => !isArcSpoiler(h.arc, spoilerArc, allowedIfRoutes))
+          .map((h) => `${h.characterName} ${h.abilityName || ""} ${h.description || ""}`);
+        const safeSections = (item.sections || [])
+          .filter((s) => !isArcSpoiler(s.arc, spoilerArc, allowedIfRoutes))
+          .map((s) => s.text);
+        const haystack = [
+          item.id,
+          item.name,
+          item.japaneseName || "",
+          item.categoryName,
+          item.summary,
+          item.detailsText,
+          ...safeAliases,
+          ...safeHolders,
+          ...safeSections,
+          ...(item.topics || []),
+          item.arcName,
+        ]
+          .join(" ")
+          .toLowerCase();
+        return { item, haystack };
+      });
+  }, [indexPowerSystem, overlay.powerSystemEntries, spoilerArc, allowedIfRoutes]);
 
   // Filter search records strictly according to reader's spoiler cutoff
   const allowedRecords = useMemo(() => {
@@ -167,234 +283,259 @@ export function SearchModal() {
     });
   }, [allowedRecords]);
 
-  // Compute grouped search results with tokenized multi-word matching
+  // Compute grouped search results with tokenized + advanced matching
   const groupedResults = useMemo(() => {
-    const q = deferredQuery.trim().toLowerCase();
-    if (!q) {
-      return { profiles: [], qnas: [], characters: [], topics: [], arcs: [], flatList: [] };
+    const parsedQuery = parseAdvancedQuery(
+      deferredQuery,
+      deferredIncludeWords,
+      deferredExcludeWords,
+      deferredExactPhrase
+    );
+    const hasQuery = hasAnyAdvancedCriteria(parsedQuery);
+    const hasFilterOnly =
+      categoryFilter !== "all" ||
+      powerPillarFilter !== "all" ||
+      arcFilter !== "all" ||
+      verifiedOnly;
+
+    if (!hasQuery && !hasFilterOnly) {
+      return {
+        profiles: [],
+        powerSystem: [],
+        qnas: [],
+        characters: [],
+        topics: [],
+        arcs: [],
+        flatList: [],
+      };
     }
 
+    const q = parsedQuery.rawClean;
     const cleanQ = q.replace(/^#/, "").replace(/^qna[\s#-]+/i, "").trim();
-    const tokens = q.split(/\s+/).filter(Boolean);
+    const tokens = parsedQuery.includeTokens;
     const isNumericQuery = /^\d+$/.test(cleanQ);
     const isTriviaQuery = /^tr[-_\s]?\d+/i.test(cleanQ);
 
-    // 0. Character Profile Matches (e.g. Subaru, Natsuki Subaru, ナツキ・スバル, Barusu, Natsumi Schwartz, etc.)
-    const matchedProfiles = allowedCharacterProfiles
-      .map((prof) => {
-        const nameLower = prof.name.toLowerCase();
-        const idLower = prof.id.toLowerCase();
-        const jpLower = (prof.japaneseName || "").toLowerCase();
-        const aliasesLower = (prof.aliases || []).map((a) => a.toLowerCase());
-        const hay = `${nameLower} ${jpLower} ${aliasesLower.join(" ")}`;
+    const allowProfiles = categoryFilter === "all" || categoryFilter === "characters";
+    const allowPowerSystem = categoryFilter === "all" || categoryFilter === "power-system";
+    const allowRecords =
+      categoryFilter === "all" ||
+      categoryFilter === "qna" ||
+      categoryFilter === "trivia" ||
+      categoryFilter === "twitter-story";
+    const allowMetaTags =
+      categoryFilter === "all" && !verifiedOnly && arcFilter === "all" && parsedQuery.excludeTokens.length === 0 && parsedQuery.phrases.length === 0 && Boolean(q);
 
-        const matches =
-          tokens.length <= 1
-            ? hay.includes(q) || (cleanQ && hay.includes(cleanQ))
-            : tokens.every((tok) => hay.includes(tok));
+    // 0. Character Profile Matches
+    const matchedProfiles = !allowProfiles || verifiedOnly
+      ? []
+      : allowedCharacterProfiles
+          .filter((prof) => (arcFilter === "all" ? true : prof.arc === arcFilter))
+          .map((prof) => {
+            const nameLower = prof.name.toLowerCase();
+            const idLower = prof.id.toLowerCase();
+            const jpLower = (prof.japaneseName || "").toLowerCase();
+            const aliasesLower = (prof.aliases || []).map((a) => a.toLowerCase());
+            const hay = `${nameLower} ${jpLower} ${aliasesLower.join(" ")} ${prof.arc.toLowerCase()}`;
 
-        if (!matches) return null;
+            if (!matchesAdvancedQuery(hay, parsedQuery)) return null;
 
-        let score = 0;
-        // Exact name or exact id match gets highest score
-        if (nameLower === q || idLower === q || (cleanQ && (nameLower === cleanQ || idLower === cleanQ))) {
-          score += 1000;
-        } else if (nameLower.startsWith(q) || idLower.startsWith(q)) {
-          score += 500;
-        } else if (jpLower === q || jpLower === cleanQ) {
-          score += 400;
-        } else if (aliasesLower.includes(q) || (cleanQ && aliasesLower.includes(cleanQ))) {
-          score += 300;
-        } else if (nameLower.includes(q)) {
-          score += 200;
-        } else if (aliasesLower.some((a) => a.includes(q))) {
-          score += 100;
-        }
+            let score = 0;
+            if (!q) score += 10;
+            else if (nameLower === q || idLower === q || (cleanQ && (nameLower === cleanQ || idLower === cleanQ))) {
+              score += 1000;
+            } else if (nameLower.startsWith(q) || idLower.startsWith(q)) {
+              score += 500;
+            } else if (jpLower === q || jpLower === cleanQ) {
+              score += 400;
+            } else if (aliasesLower.includes(q) || (cleanQ && aliasesLower.includes(cleanQ))) {
+              score += 300;
+            } else if (nameLower.includes(q)) {
+              score += 200;
+            } else if (aliasesLower.some((a) => a.includes(q))) {
+              score += 100;
+            } else {
+              score += 50;
+            }
 
-        return { prof, score };
-      })
-      .filter((item): item is { prof: (typeof allowedCharacterProfiles)[number]; score: number } => item !== null)
-      .sort((a, b) => b.score - a.score || a.prof.name.localeCompare(b.prof.name))
-      .map((item) => item.prof)
-      .slice(0, 4);
+            return { prof, score };
+          })
+          .filter((item): item is { prof: (typeof allowedCharacterProfiles)[number]; score: number } => item !== null)
+          .sort((a, b) => b.score - a.score || a.prof.name.localeCompare(b.prof.name))
+          .map((item) => item.prof)
+          .slice(0, categoryFilter === "characters" ? 12 : 4);
+
+    // 0.5 Power System Matches
+    const matchedPowerSystem = !allowPowerSystem
+      ? []
+      : indexedPowerSystem
+          .filter(({ item, haystack }) => {
+            if (powerPillarFilter !== "all" && item.category !== powerPillarFilter) return false;
+            if (arcFilter !== "all" && item.arc !== arcFilter) return false;
+            if (verifiedOnly && !item.verified) return false;
+            return matchesAdvancedQuery(haystack, parsedQuery);
+          })
+          .map(({ item }) => {
+            const nameLower = item.name.toLowerCase();
+            let score = 0;
+            if (q && nameLower === q) score += 200;
+            else if (q && nameLower.startsWith(q)) score += 120;
+            else if (q && nameLower.includes(q)) score += 80;
+            if (item.verified) score += 5;
+            return { item, score };
+          })
+          .sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name))
+          .map((x) => x.item)
+          .slice(0, categoryFilter === "power-system" ? 12 : 6);
 
     const seenQnaIds = new Set<string>();
     const qnas: SearchIndexRecord[] = [];
+    const maxQnaResults =
+      categoryFilter === "qna" || categoryFilter === "trivia" || categoryFilter === "twitter-story"
+        ? 14
+        : 8;
 
-    // 1. Direct ID matching (exact and partial)
-    if (isTriviaQuery) {
-      const numPart = cleanQ.replace(/^tr[-_\s]?/i, "");
-      const formatted = `TR-${numPart.padStart(4, "0")}`.toLowerCase();
-      for (const item of indexedRecords) {
-        if (item.idLower === cleanQ || item.idLower === formatted) {
-          seenQnaIds.add(item.record.id);
-          qnas.push(item.record);
-          break;
-        }
-      }
-    } else if (isNumericQuery) {
-      const targetPadded = cleanQ.padStart(4, "0");
-      for (const item of indexedRecords) {
-        if (item.record.id === cleanQ || item.record.id === targetPadded) {
-          seenQnaIds.add(item.record.id);
-          qnas.push(item.record);
-        } else if (cleanQ.length >= 2 && item.record.id.includes(cleanQ)) {
-          if (!seenQnaIds.has(item.record.id) && qnas.length < 8) {
-            seenQnaIds.add(item.record.id);
-            qnas.push(item.record);
+    if (allowRecords) {
+      const filteredRecordPool = indexedRecords.filter((item) => {
+        const type = item.record.entryType || "qna";
+        if (categoryFilter === "qna" && type !== "qna") return false;
+        if (categoryFilter === "trivia" && type !== "trivia") return false;
+        if (categoryFilter === "twitter-story" && type !== "twitter-story") return false;
+        if (arcFilter !== "all" && item.record.arc !== arcFilter) return false;
+        if (verifiedOnly && !item.record.verified) return false;
+        return true;
+      });
+
+      // 1. Direct ID matching
+      if (q && parsedQuery.excludeTokens.length === 0 && parsedQuery.phrases.length === 0) {
+        if (isTriviaQuery) {
+          const numPart = cleanQ.replace(/^tr[-_\s]?/i, "");
+          const formatted = `TR-${numPart.padStart(4, "0")}`.toLowerCase();
+          for (const item of filteredRecordPool) {
+            if (item.idLower === cleanQ || item.idLower === formatted) {
+              seenQnaIds.add(item.record.id);
+              qnas.push(item.record);
+              break;
+            }
+          }
+        } else if (isNumericQuery) {
+          const targetPadded = cleanQ.padStart(4, "0");
+          for (const item of filteredRecordPool) {
+            if (item.record.id === cleanQ || item.record.id === targetPadded) {
+              seenQnaIds.add(item.record.id);
+              qnas.push(item.record);
+            } else if (cleanQ.length >= 2 && item.record.id.includes(cleanQ)) {
+              if (!seenQnaIds.has(item.record.id) && qnas.length < maxQnaResults) {
+                seenQnaIds.add(item.record.id);
+                qnas.push(item.record);
+              }
+            }
           }
         }
       }
-    }
 
-    // 2. Multi-word / Keyword matching
-    if (tokens.length >= 2) {
-      // Score-based token intersection
+      // 2. Advanced token + exclude + exact phrase matching
       const candidates: { record: SearchIndexRecord; score: number }[] = [];
-
-      for (const item of indexedRecords) {
+      for (const item of filteredRecordPool) {
         if (seenQnaIds.has(item.record.id)) continue;
-
-        // All tokens must be present in the pre-computed haystack
-        const allTokensMatch = tokens.every((tok) => item.haystack.includes(tok));
-        if (!allTokensMatch) continue;
+        if (!matchesAdvancedQuery(item.haystack, parsedQuery)) continue;
 
         let score = 0;
-
-        // Exact full phrase bonus
-        if (item.questionLower.includes(q)) score += 120;
-        if (item.titleLower.includes(q)) score += 100;
-        if (item.answerLower.includes(q)) score += 60;
-
-        // Token presence in question/tags
-        const allInQuestion = tokens.every((tok) => item.questionLower.includes(tok));
-        if (allInQuestion) score += 50;
-
-        const allInTags = tokens.every(
-          (tok) =>
-            item.charactersLower.some((c) => c.includes(tok)) ||
-            item.topicsLower.some((t) => t.includes(tok))
-        );
-        if (allInTags) score += 40;
-
-        // Individual token hits
+        if (q) {
+          if (item.questionLower.includes(q)) score += 120;
+          if (item.titleLower.includes(q)) score += 100;
+          if (item.answerLower.includes(q)) score += 60;
+        }
         for (const tok of tokens) {
           if (item.questionLower.includes(tok)) score += 10;
           if (item.titleLower.includes(tok)) score += 10;
           if (item.charactersLower.some((c) => c.includes(tok))) score += 8;
           if (item.topicsLower.some((t) => t.includes(tok))) score += 5;
         }
-
         if (item.record.verified) score += 2;
-
         candidates.push({ record: item.record, score });
       }
-
       candidates.sort((a, b) => b.score - a.score);
-
       for (const cand of candidates) {
-        if (qnas.length >= 8) break;
+        if (qnas.length >= maxQnaResults) break;
         if (!seenQnaIds.has(cand.record.id)) {
           seenQnaIds.add(cand.record.id);
           qnas.push(cand.record);
         }
       }
-    } else {
-      // Single token search:
-      // Fast exact substring match across question, title, tags, answer
-      const exactMatches: { record: SearchIndexRecord; score: number }[] = [];
 
-      for (const item of indexedRecords) {
-        if (seenQnaIds.has(item.record.id)) continue;
-
-        let score = 0;
-        if (item.questionLower.includes(q)) score += 50;
-        if (item.titleLower.includes(q)) score += 40;
-        if (item.charactersLower.some((c) => c.includes(q))) score += 30;
-        if (item.topicsLower.some((t) => t.includes(q))) score += 20;
-        if (item.answerLower.includes(q)) score += 10;
-
-        if (score > 0) {
-          if (item.record.verified) score += 2;
-          exactMatches.push({ record: item.record, score });
-        }
-      }
-
-      exactMatches.sort((a, b) => b.score - a.score);
-
-      for (const m of exactMatches) {
-        if (qnas.length >= 8) break;
-        if (!seenQnaIds.has(m.record.id)) {
-          seenQnaIds.add(m.record.id);
-          qnas.push(m.record);
-        }
-      }
-
-      // If exact substring gave < 5 results and query has >= 3 chars, use Fuse for fuzzy typo tolerance
-      if (qnas.length < 5 && cleanQ.length >= 3 && fuse) {
-        const fuzzyResults = fuse.search(q, { limit: 8 });
+      // Fuse fuzzy fallback only when query is simple single token without advanced exclusions
+      if (
+        qnas.length < 5 &&
+        tokens.length === 1 &&
+        parsedQuery.excludeTokens.length === 0 &&
+        parsedQuery.phrases.length === 0 &&
+        cleanQ.length >= 3 &&
+        fuse
+      ) {
+        const fuzzyResults = fuse.search(q, { limit: maxQnaResults });
         for (const res of fuzzyResults) {
-          if (qnas.length >= 8) break;
-          if (!seenQnaIds.has(res.item.id)) {
-            seenQnaIds.add(res.item.id);
-            qnas.push(res.item);
+          if (qnas.length >= maxQnaResults) break;
+          const r = res.item;
+          const type = r.entryType || "qna";
+          if (categoryFilter === "qna" && type !== "qna") continue;
+          if (categoryFilter === "trivia" && type !== "trivia") continue;
+          if (categoryFilter === "twitter-story" && type !== "twitter-story") continue;
+          if (arcFilter !== "all" && r.arc !== arcFilter) continue;
+          if (verifiedOnly && !r.verified) continue;
+          if (!seenQnaIds.has(r.id)) {
+            seenQnaIds.add(r.id);
+            qnas.push(r);
           }
         }
       }
     }
 
-    // 3. Character Matches
-    const matchedChars = indexCharacters
-      .filter((c) => {
-        const cLower = c.toLowerCase();
-        if (tokens.length <= 1) {
-          return cLower.includes(q) || (cleanQ && cLower.includes(cleanQ));
-        }
-        return tokens.every((tok) => cLower.includes(tok));
-      })
-      .slice(0, 5);
+    // 3. Character Tags, Topics & Arcs (only in unrestricted search)
+    const matchedChars = !allowMetaTags
+      ? []
+      : indexCharacters
+          .filter((c) => {
+            const cLower = c.toLowerCase();
+            return tokens.length <= 1
+              ? cLower.includes(q) || (cleanQ && cLower.includes(cleanQ))
+              : tokens.every((tok) => cLower.includes(tok));
+          })
+          .slice(0, 5);
 
-    // 4. Topic Matches
-    const matchedTopics = indexTopics
-      .filter((t) => {
-        const tLower = t.toLowerCase();
-        if (tokens.length <= 1) {
-          return tLower.includes(q) || (cleanQ && tLower.includes(cleanQ));
-        }
-        return tokens.every((tok) => tLower.includes(tok));
-      })
-      .slice(0, 5);
+    const matchedTopics = !allowMetaTags
+      ? []
+      : indexTopics
+          .filter((t) => {
+            const tLower = t.toLowerCase();
+            return tokens.length <= 1
+              ? tLower.includes(q) || (cleanQ && tLower.includes(cleanQ))
+              : tokens.every((tok) => tLower.includes(tok));
+          })
+          .slice(0, 5);
 
-    // 5. Arc / IF Route Matches
     const matchedArcs: { slug: string; name: string }[] = [];
-    for (const a of CANON_ARCS) {
-      if (a.order > spoilerArc) continue;
-      const arcOrderStr = `arc ${a.order}`.toLowerCase();
-      const aName = a.name.toLowerCase();
-      const aSlug = a.slug.toLowerCase();
-
-      const matches =
-        tokens.length <= 1
-          ? aName.includes(q) || arcOrderStr.includes(q) || aSlug.includes(q)
-          : tokens.every((tok) => aName.includes(tok) || arcOrderStr.includes(tok) || aSlug.includes(tok));
-
-      if (matches) {
-        matchedArcs.push({ slug: a.slug, name: `Arc ${a.order}: ${a.name}` });
+    if (allowMetaTags) {
+      for (const a of CANON_ARCS) {
+        if (a.order > spoilerArc) continue;
+        const arcOrderStr = `arc ${a.order}`.toLowerCase();
+        const aName = a.name.toLowerCase();
+        const aSlug = a.slug.toLowerCase();
+        const matches =
+          tokens.length <= 1
+            ? aName.includes(q) || arcOrderStr.includes(q) || aSlug.includes(q)
+            : tokens.every((tok) => aName.includes(tok) || arcOrderStr.includes(tok) || aSlug.includes(tok));
+        if (matches) matchedArcs.push({ slug: a.slug, name: `Arc ${a.order}: ${a.name}` });
       }
-    }
-
-    for (const r of IF_ROUTES) {
-      if (!allowedIfRoutes.includes(r.slug)) continue;
-      const rName = r.name.toLowerCase();
-      const rSlug = r.slug.toLowerCase();
-
-      const matches =
-        tokens.length <= 1
-          ? rName.includes(q) || rSlug.includes(q)
-          : tokens.every((tok) => rName.includes(tok) || rSlug.includes(tok));
-
-      if (matches) {
-        matchedArcs.push({ slug: r.slug, name: r.name });
+      for (const r of IF_ROUTES) {
+        if (!allowedIfRoutes.includes(r.slug)) continue;
+        const rName = r.name.toLowerCase();
+        const rSlug = r.slug.toLowerCase();
+        const matches =
+          tokens.length <= 1
+            ? rName.includes(q) || rSlug.includes(q)
+            : tokens.every((tok) => rName.includes(tok) || rSlug.includes(tok));
+        if (matches) matchedArcs.push({ slug: r.slug, name: r.name });
       }
     }
 
@@ -408,6 +549,7 @@ export function SearchModal() {
         japaneseName: p.japaneseName,
         aliases: p.aliases,
       })),
+      ...matchedPowerSystem.map((data) => ({ type: "power-system" as const, data })),
       ...matchedChars.map((name) => ({ type: "character" as const, name })),
       ...matchedTopics.map((name) => ({ type: "topic" as const, name })),
       ...matchedArcs.map((arc) => ({ type: "arc" as const, slug: arc.slug, name: arc.name })),
@@ -416,6 +558,7 @@ export function SearchModal() {
 
     return {
       profiles: matchedProfiles,
+      powerSystem: matchedPowerSystem,
       qnas,
       characters: matchedChars,
       topics: matchedTopics,
@@ -424,8 +567,16 @@ export function SearchModal() {
     };
   }, [
     deferredQuery,
+    deferredIncludeWords,
+    deferredExcludeWords,
+    deferredExactPhrase,
+    categoryFilter,
+    powerPillarFilter,
+    arcFilter,
+    verifiedOnly,
     fuse,
     indexedRecords,
+    indexedPowerSystem,
     indexCharacters,
     indexTopics,
     allowedCharacterProfiles,
@@ -437,6 +588,19 @@ export function SearchModal() {
     setIsSearchOpen(false);
     router.push(url);
     dispatchUrlChange(url);
+  };
+
+  const buildBrowseUrl = () => {
+    const p = new URLSearchParams();
+    if (inputValue.trim()) p.set("search", inputValue.trim());
+    if (includeWords.trim()) p.set("include", includeWords.trim());
+    if (excludeWords.trim()) p.set("exclude", excludeWords.trim());
+    if (exactPhrase.trim()) p.set("phrase", exactPhrase.trim());
+    if (categoryFilter === "qna" || categoryFilter === "trivia") p.set("type", categoryFilter);
+    if (arcFilter !== "all") p.set("arcs", arcFilter);
+    if (verifiedOnly) p.set("verified", "verified");
+    const qs = p.toString();
+    return qs ? `/browse?${qs}` : "/browse";
   };
 
   // Keyboard navigation
@@ -454,8 +618,8 @@ export function SearchModal() {
       const selected = groupedResults.flatList[selectedIndex];
       if (selected) {
         handleSelectItem(selected);
-      } else if (inputValue.trim()) {
-        navigateTo(`/browse?search=${encodeURIComponent(inputValue.trim())}`);
+      } else if (inputValue.trim() || includeWords.trim() || excludeWords.trim() || exactPhrase.trim()) {
+        navigateTo(buildBrowseUrl());
       }
       return;
     }
@@ -475,6 +639,8 @@ export function SearchModal() {
   const handleSelectItem = (item: SearchResultItem) => {
     if (item.type === "character-profile") {
       navigateTo(`/characters?id=${encodeURIComponent(item.id)}`);
+    } else if (item.type === "power-system") {
+      navigateTo(`/power-system/${item.data.category}?id=${encodeURIComponent(item.data.id)}`);
     } else if (item.type === "qna") {
       if (item.data.entryType === "twitter-story") {
         navigateTo(`/twitter-short-stories?id=${item.data.id}`);
@@ -545,10 +711,166 @@ export function SearchModal() {
               Clear
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => setShowAdvanced((v) => !v)}
+            className={`text-xs px-2 py-1 rounded-md border transition-colors cursor-pointer font-medium shrink-0 ${
+              showAdvanced ||
+              categoryFilter !== "all" ||
+              includeWords.trim() ||
+              excludeWords.trim() ||
+              exactPhrase.trim() ||
+              arcFilter !== "all" ||
+              verifiedOnly
+                ? "bg-[var(--accent-bg)] border-[var(--accent-border)] text-[var(--accent)]"
+                : "bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
+            }`}
+          >
+            Advanced
+          </button>
           <Badge variant="kbd" size="xs" className="hidden sm:inline-flex">
             ESC
           </Badge>
         </div>
+
+        {/* Collapsible Advanced Search Panel */}
+        {showAdvanced && (
+          <div className="px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-3 shrink-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    ["all", "All"],
+                    ["qna", "Q&As"],
+                    ["trivia", "Trivia"],
+                    ["characters", "Characters"],
+                    ["power-system", "Power System"],
+                    ["twitter-story", "Twitter Stories"],
+                  ] as const
+                ).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => {
+                      setCategoryFilter(val);
+                      if (val !== "power-system") setPowerPillarFilter("all");
+                      setSelectedIndex(0);
+                    }}
+                    className={`px-2 py-1 rounded-md text-[11px] font-medium border cursor-pointer transition-colors ${
+                      categoryFilter === val
+                        ? "bg-[var(--accent)] text-white border-[var(--accent)]"
+                        : "bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setCategoryFilter("all");
+                  setPowerPillarFilter("all");
+                  setIncludeWords("");
+                  setExcludeWords("");
+                  setExactPhrase("");
+                  setArcFilter("all");
+                  setVerifiedOnly(false);
+                }}
+                className="text-[11px] font-mono text-[var(--text-muted)] hover:text-[var(--accent)] cursor-pointer"
+              >
+                Reset
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input
+                type="text"
+                value={includeWords}
+                onChange={(e) => {
+                  setIncludeWords(e.target.value);
+                  setSelectedIndex(0);
+                }}
+                placeholder="Include words (e.g. magic, spirit)"
+                className="px-2.5 py-1.5 text-xs rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)]"
+              />
+              <input
+                type="text"
+                value={excludeWords}
+                onChange={(e) => {
+                  setExcludeWords(e.target.value);
+                  setSelectedIndex(0);
+                }}
+                placeholder="Exclude words (e.g. subaru)"
+                className="px-2.5 py-1.5 text-xs rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)]"
+              />
+              <input
+                type="text"
+                value={exactPhrase}
+                onChange={(e) => {
+                  setExactPhrase(e.target.value);
+                  setSelectedIndex(0);
+                }}
+                placeholder='Exact phrase (e.g. "unseen hand")'
+                className="px-2.5 py-1.5 text-xs rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)]"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              {categoryFilter === "power-system" && (
+                <select
+                  value={powerPillarFilter}
+                  onChange={(e) => {
+                    setPowerPillarFilter(e.target.value as PowerSystemCategorySlug | "all");
+                    setSelectedIndex(0);
+                  }}
+                  className="px-2.5 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] text-xs"
+                >
+                  <option value="all">All 10 Power Pillars</option>
+                  {POWER_SYSTEM_CATEGORIES.map((c) => (
+                    <option key={c.slug} value={c.slug}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              <select
+                value={arcFilter}
+                onChange={(e) => {
+                  setArcFilter(e.target.value);
+                  setSelectedIndex(0);
+                }}
+                className="px-2.5 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] text-xs"
+              >
+                <option value="all">All Allowed Arcs</option>
+                <option value="general">General / No Spoilers</option>
+                {CANON_ARCS.filter((a) => a.order <= spoilerArc).map((a) => (
+                  <option key={a.slug} value={a.slug}>
+                    Arc {a.order}: {a.name}
+                  </option>
+                ))}
+                {IF_ROUTES.filter((r) => allowedIfRoutes.includes(r.slug)).map((r) => (
+                  <option key={r.slug} value={r.slug}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+
+              <label className="inline-flex items-center gap-1.5 cursor-pointer text-[var(--text-muted)] ml-auto">
+                <input
+                  type="checkbox"
+                  checked={verifiedOnly}
+                  onChange={(e) => {
+                    setVerifiedOnly(e.target.checked);
+                    setSelectedIndex(0);
+                  }}
+                />
+                <span>Verified only</span>
+              </label>
+            </div>
+          </div>
+        )}
 
         {/* Results Body */}
         <div ref={listRef} className="overflow-y-auto ui-scrollbar p-2 space-y-4 flex-1 min-h-0 max-h-[55vh]">
@@ -558,10 +880,20 @@ export function SearchModal() {
             </div>
           )}
 
-          {!isLoading && inputValue.trim() === "" && (
+          {!isLoading &&
+            inputValue.trim() === "" &&
+            !includeWords.trim() &&
+            !excludeWords.trim() &&
+            !exactPhrase.trim() &&
+            categoryFilter === "all" &&
+            arcFilter === "all" &&
+            !verifiedOnly && (
             <div className="p-6 text-center space-y-3">
               <p className="text-sm text-[var(--text-muted)]">
-                Type any character name, topic, arc, or keyword to search the archive.
+                Type any character, power system entry, topic, arc, or keyword. Use{" "}
+                <code className="font-mono text-xs">-exclude</code> or{" "}
+                <code className="font-mono text-xs">&quot;exact phrase&quot;</code> or open{" "}
+                <strong>Advanced</strong>.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                 <span className="text-xs text-[var(--text-muted)] font-mono font-medium">Quick searches:</span>
@@ -584,21 +916,29 @@ export function SearchModal() {
             </div>
           )}
 
-          {!isLoading && inputValue.trim() !== "" && groupedResults.flatList.length === 0 && (
+          {!isLoading &&
+            (inputValue.trim() !== "" ||
+              includeWords.trim() !== "" ||
+              excludeWords.trim() !== "" ||
+              exactPhrase.trim() !== "" ||
+              categoryFilter !== "all" ||
+              arcFilter !== "all" ||
+              verifiedOnly) &&
+            groupedResults.flatList.length === 0 && (
             <div className="p-8 text-center text-sm text-[var(--text-muted)] space-y-3">
               <div>
-                <p className="font-semibold text-[var(--text-main)]">No direct matches found for &ldquo;{inputValue}&rdquo;</p>
-                <p className="text-xs text-[var(--text-muted)] mt-1">Press Enter or click below to search across all indexed statements.</p>
+                <p className="font-semibold text-[var(--text-main)]">No direct matches found</p>
+                <p className="text-xs text-[var(--text-muted)] mt-1">Press Enter or click below to search in Browse.</p>
               </div>
               <div>
                 <button
                   type="button"
                   onClick={() => {
-                    navigateTo(`/browse?search=${encodeURIComponent(inputValue.trim())}`);
+                    navigateTo(buildBrowseUrl());
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--accent)] text-xs font-medium text-[var(--accent)] cursor-pointer transition-colors"
                 >
-                  <span>Search archive for &ldquo;{inputValue}&rdquo; in Browse</span>
+                  <span>Search archive in Browse</span>
                   <span>↗</span>
                 </button>
               </div>
@@ -665,6 +1005,49 @@ export function SearchModal() {
                       <span>Character Page</span>
                       <span>↗</span>
                     </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Group 0.5: Power System Codex */}
+          {groupedResults.powerSystem && groupedResults.powerSystem.length > 0 && (
+            <div className="space-y-1">
+              <div className="px-3 py-1 text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center justify-between">
+                <span>Power System Codex ({groupedResults.powerSystem.length})</span>
+                <span className="text-[10px] font-normal normal-case text-[var(--text-muted)]">Direct Codex Entry</span>
+              </div>
+              {groupedResults.powerSystem.map((ps) => {
+                const itemIndex = currentItemOffset++;
+                const isSelected = selectedIndex === itemIndex;
+                return (
+                  <div
+                    key={ps.id}
+                    onClick={() => handleSelectItem({ type: "power-system", data: ps })}
+                    className={`px-3 py-2.5 rounded-lg cursor-pointer text-xs sm:text-sm transition-colors space-y-1 ${
+                      isSelected
+                        ? "bg-[var(--accent-bg)] border border-[var(--accent-border)]"
+                        : "hover:bg-[var(--bg-elevated)] border border-transparent"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)] truncate font-medium">
+                        <span className="text-[var(--accent)] font-semibold">{ps.categoryName}</span>
+                        <span>•</span>
+                        <span>{ps.arcName}</span>
+                      </div>
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-subtle)] shrink-0">
+                        <span>Codex</span>
+                        <span>↗</span>
+                      </span>
+                    </div>
+                    <p className={`font-semibold line-clamp-1 text-sm ${isSelected ? "text-[var(--accent-text)]" : "text-[var(--text-main)]"}`}>
+                      {ps.name}
+                    </p>
+                    <p className="text-xs text-[var(--text-muted)] line-clamp-1">
+                      {ps.summary}
+                    </p>
                   </div>
                 );
               })}

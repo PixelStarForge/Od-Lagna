@@ -7,6 +7,13 @@ import {
   ArcConfig,
   IfRouteConfig,
 } from "../lib/schema";
+import {
+  POWER_SYSTEM_CATEGORY_MAP,
+  POWER_SYSTEM_CATEGORY_SLUGS,
+  powerSystemEntrySchema,
+  type PowerSystemCategorySlug,
+} from "../lib/power-system-schema";
+import { getEntryDetailHighlights } from "../lib/power-system-utils";
 
 const ROOT_DIR = path.resolve(__dirname, "..");
 const CONTENT_CONFIG_DIR = path.join(ROOT_DIR, "content", "config");
@@ -14,6 +21,7 @@ const CONTENT_QNA_DIR = path.join(ROOT_DIR, "content", "qna");
 const CONTENT_TRIVIA_DIR = path.join(ROOT_DIR, "content", "trivia");
 const CONTENT_TWITTER_STORIES_DIR = path.join(ROOT_DIR, "content", "twitter-short-stories");
 const CONTENT_CHARACTERS_DIR = path.join(ROOT_DIR, "content", "characters");
+const CONTENT_POWER_SYSTEM_ENTRIES_DIR = path.join(ROOT_DIR, "content", "power-system", "entries");
 const PUBLIC_DIR = path.join(ROOT_DIR, "public");
 
 export interface SearchIndexRecord {
@@ -36,7 +44,32 @@ export interface SearchIndexCharacterProfile {
   name: string;
   arc: string;
   japaneseName?: string;
-  aliases: string[];
+  aliases: Array<string | { name: string; arc?: string }>;
+}
+
+export interface SearchIndexPowerSystemItem {
+  id: string;
+  category: PowerSystemCategorySlug;
+  categoryName: string;
+  name: string;
+  japaneseName?: string;
+  aliases: Array<{ name: string; arc?: string }>;
+  summary: string;
+  detailsText: string;
+  holders: Array<{
+    characterName: string;
+    abilityName?: string;
+    description?: string;
+    arc: string;
+  }>;
+  sections: Array<{
+    text: string;
+    arc: string;
+  }>;
+  topics: string[];
+  arc: string;
+  arcName: string;
+  verified: boolean;
 }
 
 export interface SearchIndexPayload {
@@ -44,6 +77,7 @@ export interface SearchIndexPayload {
   characters: string[];
   topics: string[];
   characterProfiles?: SearchIndexCharacterProfile[];
+  powerSystem?: SearchIndexPowerSystemItem[];
 }
 
 function getArcNameMap(): Map<string, string> {
@@ -243,11 +277,73 @@ export function buildSearchIndex(): SearchIndexPayload {
     }
   }
 
+  // Index Power System Entries
+  const powerSystem: SearchIndexPowerSystemItem[] = [];
+  if (fs.existsSync(CONTENT_POWER_SYSTEM_ENTRIES_DIR)) {
+    for (const category of POWER_SYSTEM_CATEGORY_SLUGS) {
+      const catDir = path.join(CONTENT_POWER_SYSTEM_ENTRIES_DIR, category);
+      if (!fs.existsSync(catDir)) continue;
+      const files = fs
+        .readdirSync(catDir)
+        .filter((f) => f.endsWith(".json") && !f.startsWith("_"))
+        .sort();
+      for (const file of files) {
+        const fullPath = path.join(catDir, file);
+        try {
+          const raw = JSON.parse(fs.readFileSync(fullPath, "utf-8"));
+          const entry = powerSystemEntrySchema.parse(raw);
+          entry.topics.forEach((t) => topicSet.add(t));
+          const detailsText = getEntryDetailHighlights(entry)
+            .map((h) => `${h.label} ${h.value}`)
+            .join(" ");
+
+          powerSystem.push({
+            id: entry.id,
+            category: entry.category,
+            categoryName: POWER_SYSTEM_CATEGORY_MAP[entry.category]?.name || entry.category,
+            name: entry.name,
+            japaneseName: entry.japaneseName,
+            aliases: entry.aliases.map((a) => ({ name: a.name, arc: a.arc })),
+            summary: entry.summary,
+            detailsText,
+            holders: entry.holders.map((h) => ({
+              characterName: h.characterName,
+              abilityName: h.abilityName,
+              description: h.description,
+              arc: h.arc,
+            })),
+            sections: [
+              ...entry.loreSections.map((s) => ({
+                text: `${s.title} ${s.content}`,
+                arc: s.arc,
+              })),
+              ...(entry.details.abilities || []).map((a) => ({
+                text: `${a.name} ${a.description || ""}`,
+                arc: a.arc,
+              })),
+              ...(entry.details.terms || []).map((t) => ({
+                text: `${t.name} ${t.description || ""}`,
+                arc: t.arc,
+              })),
+            ],
+            topics: entry.topics,
+            arc: entry.arc,
+            arcName: arcMap.get(entry.arc) || entry.arc,
+            verified: entry.verified,
+          });
+        } catch (err) {
+          console.error(`Error indexing power system entry ${category}/${file}:`, err);
+        }
+      }
+    }
+  }
+
   return {
     records,
     characters: Array.from(characterSet).sort(),
     topics: Array.from(topicSet).sort(),
     characterProfiles,
+    powerSystem,
   };
 }
 

@@ -1,0 +1,54 @@
+{
+  "id": "great-spirit-puck",
+  "category": "spirits",
+  "name": "Puck — Great Spirit of Fire (Dummy)",
+  "japaneseName": "パック",
+  "aliases": [{ "name": "Beast of the End", "arc": "arc-3" }],
+  "arc": "arc-1",
+  "summary": "Dummy placeholder entry for Puck as a Great Spirit and Spirit Magic practitioner.",
+  "loreSections": [
+    {
+      "id": "puck-abilities",
+      "title": "Thermal Manipulation & True Form (Dummy)",
+      "content": "Placeholder lore section for Puck's Fire Spirit Arts and true form.",
+      "arc": "arc-3"
+    }
+  ],
+  "holders": [
+    {
+      "characterId": "emilia",
+      "characterName": "Emilia",
+      "role": "Contractor",
+      "status": "broken",
+      "description": "Dummy placeholder: former Spirit Contract.",
+      "arc": "arc-4"
+    }
+  ],
+  "details": {
+    "entryKind": "major-spirit",
+    "spiritRank": "great",
+    "element": "fire",
+    "trueFormOrOrigin": "Dummy placeholder: Artificial Spirit created by Echidna.",
+    "contractTermsSummary": "Dummy placeholder: manifest hours and Emilia protection clause.",
+    "abilities": [
+      { "name": "Thermal Control (Dummy)", "description": "Freezes surroundings via heat absorption.", "arc": "arc-1" },
+      { "name": "Beast of the End Form (Dummy)", "description": "Massive true form.", "arc": "arc-3" }
+    ]
+  },
+  "relatedEntryIds": ["subaru-beatrice-contract"],
+  "topics": ["Spirits"],
+  "images": [
+    {
+      "url": "https://static.wikia.nocookie.net/rezero/images/b/ba/Memory_Snow_-_Puck_3.png/revision/latest/scale-to-width-down/800?cb=20230628073647",
+      "caption": "Dummy preview: Great Spirit Puck (Memory Snow)",
+      "creditName": "Re:Zero OVA / White Fox",
+      "sourceLabel": "Re:Zero Wiki — Puck",
+      "sourceUrl": "https://rezero.fandom.com/wiki/Puck",
+      "arc": "arc-1"
+    }
+  ],
+  "sources": [
+    { "type": "text", "value": "Dummy placeholder — replace with verified source" }
+  ],
+  "verified": false
+}

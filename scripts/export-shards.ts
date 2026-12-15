@@ -21,6 +21,10 @@ import {
   getAllConstellations,
   getAllStars,
 } from "../lib/constellation-loader";
+import {
+  getAllPowerSystemCategories,
+  getAllPowerSystemEntries,
+} from "../lib/power-system-loader";
 
 const ROOT_DIR = path.resolve(__dirname, "..");
 const OUTPUT_DIR = path.join(ROOT_DIR, "public", "data");
@@ -180,6 +184,17 @@ export function exportShards(outDir = OUTPUT_DIR): DataManifest {
     "constellations",
     constellationsPayload,
     constellationsPayload.stars.length
+  );
+
+  const powerSystemPayload = {
+    categories: getAllPowerSystemCategories(),
+    entries: getAllPowerSystemEntries(),
+  };
+  shards["power-system"] = writeHashedShard(
+    outDir,
+    "power-system",
+    powerSystemPayload,
+    powerSystemPayload.entries.length
   );
 
   const totalBytes = Object.values(shards).reduce((sum, s) => sum + s.bytes, 0);

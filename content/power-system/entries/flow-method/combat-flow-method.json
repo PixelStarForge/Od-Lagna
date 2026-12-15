@@ -1,0 +1,48 @@
+{
+  "id": "combat-flow-method",
+  "category": "flow-method",
+  "name": "Combat Mana Circulation (Dummy)",
+  "aliases": [],
+  "arc": "general",
+  "summary": "Dummy placeholder entry for internal mana circulation enhancing physical capability.",
+  "loreSections": [
+    {
+      "id": "flow-mechanics",
+      "title": "Internal Reinforcement (Dummy)",
+      "content": "Placeholder lore section explaining how warriors circulate mana within their Od and body.",
+      "arc": "general"
+    }
+  ],
+  "holders": [
+    {
+      "characterId": "wilhelm-van-astrea",
+      "characterName": "Wilhelm van Astrea",
+      "role": "Practitioner",
+      "status": "active",
+      "description": "Dummy placeholder: master swordsman utilizing Flow Method.",
+      "arc": "arc-3"
+    }
+  ],
+  "details": {
+    "entryKind": "core-mechanic",
+    "mechanism": "Dummy placeholder: internal mana reinforcement.",
+    "requirements": "Dummy placeholder: physical training and unconscious/conscious mana control.",
+    "physicalLimitsAndRisks": "Dummy placeholder: stamina drain and Od strain."
+  },
+  "relatedEntryIds": [],
+  "topics": ["Combat"],
+  "images": [
+    {
+      "url": "https://static.wikia.nocookie.net/rezero/images/1/1a/Episode_62_Wilhelm.png/revision/latest/scale-to-width-down/800?cb=20250323075026",
+      "caption": "Dummy preview: Wilhelm van Astrea",
+      "creditName": "Re:Zero Anime / White Fox",
+      "sourceLabel": "Re:Zero Wiki — Wilhelm van Astrea",
+      "sourceUrl": "https://rezero.fandom.com/wiki/Wilhelm_van_Astrea",
+      "arc": "arc-3"
+    }
+  ],
+  "sources": [
+    { "type": "text", "value": "Dummy placeholder — replace with verified source" }
+  ],
+  "verified": false
+}

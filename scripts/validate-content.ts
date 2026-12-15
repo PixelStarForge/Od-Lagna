@@ -20,6 +20,11 @@ import {
   constellationSchema,
   characterStarSchema,
 } from "../lib/constellation-schema";
+import {
+  POWER_SYSTEM_CATEGORY_SLUGS,
+  powerSystemCategorySchema,
+  powerSystemEntrySchema,
+} from "../lib/power-system-schema";
 
 const ROOT_DIR = path.resolve(__dirname, "..");
 const CONTENT_CONFIG_DIR = path.join(ROOT_DIR, "content", "config");
@@ -29,6 +34,7 @@ const CONTENT_CHARACTERS_DIR = path.join(ROOT_DIR, "content", "characters");
 const CONTENT_TWITTER_STORIES_DIR = path.join(ROOT_DIR, "content", "twitter-short-stories");
 const CONTENT_TIMELINE_DIR = path.join(ROOT_DIR, "content", "timeline");
 const CONTENT_CONSTELLATIONS_DIR = path.join(ROOT_DIR, "content", "constellations");
+const CONTENT_POWER_SYSTEM_DIR = path.join(ROOT_DIR, "content", "power-system");
 
 function getValidArcSlugs(): Set<string> {
   const arcsFile = path.join(CONTENT_CONFIG_DIR, "arcs.json");
@@ -712,6 +718,131 @@ export function validateConstellationsDirectory(dirPath = CONTENT_CONSTELLATIONS
   return { valid: errors.length === 0, errors };
 }
 
+export function validatePowerSystemContent(dirPath = CONTENT_POWER_SYSTEM_DIR): {
+  valid: boolean;
+  errors: string[];
+} {
+  const errors: string[] = [];
+  if (!fs.existsSync(dirPath)) {
+    return { valid: true, errors: [] };
+  }
+
+  const validArcSlugs = getValidArcSlugs();
+  const validCharacterIds = new Set<string>();
+  if (fs.existsSync(CONTENT_CHARACTERS_DIR)) {
+    for (const file of fs.readdirSync(CONTENT_CHARACTERS_DIR)) {
+      if (file.endsWith(".json") && !file.startsWith("_")) {
+        validCharacterIds.add(file.replace(/\.json$/, ""));
+      }
+    }
+  }
+
+  const categoriesFile = path.join(dirPath, "categories.json");
+  if (fs.existsSync(categoriesFile)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(categoriesFile, "utf-8"));
+      if (!Array.isArray(parsed)) {
+        errors.push("[power-system/categories.json] Must be a JSON array");
+      } else {
+        const seenSlugs = new Set<string>();
+        parsed.forEach((raw, idx) => {
+          const res = powerSystemCategorySchema.safeParse(raw);
+          if (!res.success) {
+            const issues = res.error.issues.map((i) => `${i.path.join(".") || "root"}: ${i.message}`).join("; ");
+            errors.push(`[power-system/categories.json #${idx}] ${issues}`);
+            return;
+          }
+          const cat = res.data;
+          if (seenSlugs.has(cat.slug)) {
+            errors.push(`[power-system/categories.json] Duplicate slug "${cat.slug}"`);
+          }
+          seenSlugs.add(cat.slug);
+          if (!validArcSlugs.has(cat.arc)) {
+            errors.push(`[power-system/categories.json:${cat.slug}] Invalid arc "${cat.arc}"`);
+          }
+          for (const sec of cat.overviewSections) {
+            if (!validArcSlugs.has(sec.arc)) {
+              errors.push(`[power-system/categories.json:${cat.slug}] Invalid section arc "${sec.arc}" in "${sec.id}"`);
+            }
+          }
+          for (const img of cat.images) {
+            if (img.arc && !validArcSlugs.has(img.arc)) {
+              errors.push(`[power-system/categories.json:${cat.slug}] Invalid image arc "${img.arc}"`);
+            }
+          }
+        });
+      }
+    } catch (err: unknown) {
+      errors.push(`[power-system/categories.json] Failed to parse: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  const entriesDir = path.join(dirPath, "entries");
+  if (fs.existsSync(entriesDir)) {
+    const seenIds = new Map<string, string>();
+    for (const category of POWER_SYSTEM_CATEGORY_SLUGS) {
+      const catDir = path.join(entriesDir, category);
+      if (!fs.existsSync(catDir)) continue;
+      const files = fs.readdirSync(catDir).filter((f) => f.endsWith(".json") && !f.startsWith("_"));
+      for (const filename of files) {
+        const fullPath = path.join(catDir, filename);
+        const rel = `power-system/entries/${category}/${filename}`;
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(fs.readFileSync(fullPath, "utf-8"));
+        } catch (err: unknown) {
+          errors.push(`[${rel}] Invalid JSON: ${err instanceof Error ? err.message : String(err)}`);
+          continue;
+        }
+        const res = powerSystemEntrySchema.safeParse(parsed);
+        if (!res.success) {
+          const issues = res.error.issues.map((i) => `${i.path.join(".") || "root"}: ${i.message}`).join("; ");
+          errors.push(`[${rel}] Schema validation failed: ${issues}`);
+          continue;
+        }
+        const entry = res.data;
+        if (entry.category !== category) {
+          errors.push(`[${rel}] Category mismatch: entry.category is "${entry.category}" inside folder "${category}"`);
+        }
+        if (filename !== `${entry.id}.json`) {
+          errors.push(`[${rel}] Filename mismatch: entry ID is "${entry.id}", expected "${entry.id}.json"`);
+        }
+        if (seenIds.has(entry.id)) {
+          errors.push(`[${rel}] Duplicate power-system entry ID "${entry.id}" (already in "${seenIds.get(entry.id)}")`);
+        } else {
+          seenIds.set(entry.id, rel);
+        }
+        if (!validArcSlugs.has(entry.arc)) {
+          errors.push(`[${rel}] Invalid arc "${entry.arc}"`);
+        }
+        for (const alias of entry.aliases) {
+          if (!validArcSlugs.has(alias.arc)) errors.push(`[${rel}] Invalid alias arc "${alias.arc}"`);
+        }
+        for (const sec of entry.loreSections) {
+          if (!validArcSlugs.has(sec.arc)) errors.push(`[${rel}] Invalid section arc "${sec.arc}" in "${sec.id}"`);
+        }
+        for (const holder of entry.holders) {
+          if (!validArcSlugs.has(holder.arc)) errors.push(`[${rel}] Invalid holder arc "${holder.arc}" for "${holder.characterName}"`);
+          if (holder.characterId && validCharacterIds.size > 0 && !validCharacterIds.has(holder.characterId)) {
+            errors.push(`[${rel}] Unknown holder characterId "${holder.characterId}"`);
+          }
+        }
+        for (const img of entry.images) {
+          if (img.arc && !validArcSlugs.has(img.arc)) errors.push(`[${rel}] Invalid image arc "${img.arc}"`);
+        }
+        for (const item of entry.details.abilities || []) {
+          if (!validArcSlugs.has(item.arc)) errors.push(`[${rel}] Invalid ability arc "${item.arc}" in "${item.name}"`);
+        }
+        for (const item of entry.details.terms || []) {
+          if (!validArcSlugs.has(item.arc)) errors.push(`[${rel}] Invalid term arc "${item.arc}" in "${item.name}"`);
+        }
+      }
+    }
+  }
+
+  return { valid: errors.length === 0, errors };
+}
+
 function run() {
   console.log("Validating Q&A content in content/qna/...");
   const qnaResult = validateQnaDirectory();
@@ -740,6 +871,9 @@ function run() {
   console.log("Validating constellations in content/constellations/...");
   const constellationsResult = validateConstellationsDirectory();
 
+  console.log("Validating power system content in content/power-system/...");
+  const powerSystemResult = validatePowerSystemContent();
+
   const allErrors = [
     ...qnaResult.errors,
     ...triviaResult.errors,
@@ -750,6 +884,7 @@ function run() {
     ...twitterStoriesResult.errors,
     ...timelineResult.errors,
     ...constellationsResult.errors,
+    ...powerSystemResult.errors,
   ];
 
   if (allErrors.length > 0) {

@@ -4,6 +4,16 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { CharacterCatalogItem } from "../lib/content-loader";
 import { QnaEntry, TriviaEntry } from "../lib/schema";
+import {
+  POWER_SYSTEM_CATEGORY_MAP,
+  type PowerSystemEntry,
+} from "../lib/power-system-schema";
+import {
+  findPowerEntryByAbilityName,
+  formatPowerHolderStatus,
+  getCharacterPowerLinks,
+  mergePowerSystemEntries,
+} from "../lib/power-system-utils";
 import { QnaCard } from "./QnaCard";
 import { TriviaCard } from "./TriviaCard";
 import { usePreferences } from "../lib/preferences";
@@ -15,6 +25,7 @@ interface CharacterDetailClientProps {
   character: CharacterCatalogItem;
   qnas: QnaEntry[];
   trivia: TriviaEntry[];
+  powerSystemEntries?: PowerSystemEntry[];
 }
 
 const PREVIEW_LIMIT = 4;
@@ -23,6 +34,7 @@ export function CharacterDetailClient({
   character: baseCharacter,
   qnas: baseQnas,
   trivia: baseTrivia,
+  powerSystemEntries: basePowerSystemEntries = [],
 }: CharacterDetailClientProps) {
   const { spoilerArc, allowedIfRoutes, mounted } = usePreferences();
   const { admin, openEditor, overlay } = useAdmin();
@@ -49,6 +61,16 @@ export function CharacterDetailClient({
     );
     return mergeOverlayEntries(baseTrivia, patched);
   }, [baseTrivia, overlay.trivia]);
+
+  const powerSystemEntries = useMemo(
+    () => mergePowerSystemEntries(basePowerSystemEntries, overlay.powerSystemEntries),
+    [basePowerSystemEntries, overlay.powerSystemEntries]
+  );
+
+  const powerLinks = useMemo(
+    () => getCharacterPowerLinks(character.id, character.name, powerSystemEntries),
+    [character.id, character.name, powerSystemEntries]
+  );
 
   const arcMeta = getArcMetadata(character.arc);
   const isSpoiled = mounted && isArcSpoiler(character.arc, spoilerArc, allowedIfRoutes);
@@ -318,6 +340,21 @@ export function CharacterDetailClient({
                     );
                   }
 
+                  const linkedAuth = findPowerEntryByAbilityName(auth.name, powerSystemEntries, [
+                    "witch-factors",
+                  ]);
+                  if (linkedAuth) {
+                    return (
+                      <Link
+                        key={auth.name}
+                        href={`/power-system/${linkedAuth.category}?id=${encodeURIComponent(linkedAuth.id)}`}
+                        className="inline-flex items-center gap-1 text-[11px] sm:text-xs px-2.5 py-1 rounded-md bg-purple-500/10 border border-purple-500/25 text-purple-700 dark:text-purple-300 hover:border-purple-500/50 font-medium transition-colors"
+                      >
+                        <span>{auth.name}</span>
+                        <span>→</span>
+                      </Link>
+                    );
+                  }
                   return (
                     <span
                       key={auth.name}
@@ -360,6 +397,21 @@ export function CharacterDetailClient({
                     );
                   }
 
+                  const linkedDp = findPowerEntryByAbilityName(dp.name, powerSystemEntries, [
+                    "divine-protections",
+                  ]);
+                  if (linkedDp) {
+                    return (
+                      <Link
+                        key={dp.name}
+                        href={`/power-system/${linkedDp.category}?id=${encodeURIComponent(linkedDp.id)}`}
+                        className="inline-flex items-center gap-1 text-[11px] sm:text-xs px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 hover:border-amber-500/50 font-medium transition-colors"
+                      >
+                        <span>{dp.name}</span>
+                        <span>→</span>
+                      </Link>
+                    );
+                  }
                   return (
                     <span
                       key={dp.name}
@@ -367,6 +419,63 @@ export function CharacterDetailClient({
                     >
                       {dp.name}
                     </span>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Cross-linked Power System Codex Entries */}
+          {powerLinks.length > 0 && (
+            <div className="p-3.5 sm:p-4 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-2 col-span-2 sm:col-span-4">
+              <p className="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                Power System Codex Links
+              </p>
+              <div className="flex flex-wrap gap-2 pt-0.5">
+                {powerLinks.map(({ entry, holder }, idx) => {
+                  const linkArc = isArcSpoiler(holder.arc, spoilerArc, allowedIfRoutes)
+                    ? holder.arc
+                    : entry.arc;
+                  const linkArcMeta = getArcMetadata(linkArc);
+                  const isLinkSpoiled =
+                    mounted &&
+                    (isArcSpoiler(holder.arc, spoilerArc, allowedIfRoutes) ||
+                      isArcSpoiler(entry.arc, spoilerArc, allowedIfRoutes));
+                  const itemKey = `ps-${entry.id}-${idx}`;
+                  const isRevealed = revealedItems[itemKey];
+
+                  if (isLinkSpoiled && !isRevealed) {
+                    return (
+                      <button
+                        key={itemKey}
+                        type="button"
+                        onClick={() => toggleItemReveal(itemKey)}
+                        title={`Contains spoiler from ${linkArcMeta.name}. Click to reveal.`}
+                        className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-500 hover:bg-amber-500/20 transition-colors cursor-pointer"
+                      >
+                        <span>⚠️ Spoiler ({linkArcMeta.name.split(":")[0]})</span>
+                        <span className="text-[10px] font-semibold underline">Reveal</span>
+                      </button>
+                    );
+                  }
+
+                  const catMeta = POWER_SYSTEM_CATEGORY_MAP[entry.category];
+                  return (
+                    <Link
+                      key={itemKey}
+                      href={`/power-system/${entry.category}?id=${encodeURIComponent(entry.id)}`}
+                      className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs px-2.5 py-1 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--accent-border)] text-[var(--text-main)] font-medium transition-colors"
+                    >
+                      <span className="text-[10px] font-mono text-[var(--accent)]">
+                        {catMeta.shortLabel}
+                      </span>
+                      <span>
+                        {holder.abilityName ? `${entry.name} (${holder.abilityName})` : entry.name}
+                      </span>
+                      <span className="text-[10px] font-mono text-[var(--text-faint)]">
+                        · {formatPowerHolderStatus(holder.status)}
+                      </span>
+                    </Link>
                   );
                 })}
               </div>

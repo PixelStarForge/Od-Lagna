@@ -1,0 +1,67 @@
+{
+  "id": "authority-of-sloth",
+  "category": "witch-factors",
+  "name": "Authority of Sloth (Dummy)",
+  "japaneseName": "怠惰の権能",
+  "aliases": [
+    { "name": "Unseen Hand", "arc": "arc-3" },
+    { "name": "Invisible Providence", "arc": "arc-4" }
+  ],
+  "arc": "arc-3",
+  "summary": "Dummy placeholder entry for the Sloth Witch Factor and its host manifestations.",
+  "loreSections": [
+    {
+      "id": "sloth-overview",
+      "title": "Manifestation & Drawbacks (Dummy)",
+      "content": "Placeholder lore section. Replace via Admin Content Studio with canonical Authority of Sloth mechanics.",
+      "arc": "arc-3"
+    },
+    {
+      "id": "sloth-inheritance",
+      "title": "Host Compatibility (Dummy)",
+      "content": "Placeholder Arc 4 spoiler section detailing Subaru's Invisible Providence recoil.",
+      "arc": "arc-4"
+    }
+  ],
+  "holders": [
+    {
+      "characterId": "petelgeuse-romanee-conti",
+      "characterName": "Petelgeuse Romanée-Conti",
+      "role": "Host",
+      "abilityName": "Unseen Hand",
+      "status": "former",
+      "description": "Dummy placeholder: manifested multiple invisible hands.",
+      "arc": "arc-3"
+    },
+    {
+      "characterId": "natsuki-subaru",
+      "characterName": "Natsuki Subaru",
+      "role": "Host",
+      "abilityName": "Invisible Providence",
+      "status": "active",
+      "description": "Dummy placeholder: single short-range invisible hand with severe recoil.",
+      "arc": "arc-4"
+    }
+  ],
+  "details": {
+    "sin": "Sloth",
+    "factorOrigin": "Dummy placeholder origin",
+    "compatibilityNotes": "Dummy placeholder compatibility notes"
+  },
+  "relatedEntryIds": [],
+  "topics": ["Authority"],
+  "images": [
+    {
+      "url": "https://static.wikia.nocookie.net/rezero/images/1/1f/Betelgeuse_Opening.png/revision/latest/scale-to-width-down/800?cb=20160703180106",
+      "caption": "Dummy preview: Petelgeuse Romanée-Conti (Sin Archbishop of Sloth)",
+      "creditName": "Re:Zero Anime / White Fox",
+      "sourceLabel": "Re:Zero Wiki — Petelgeuse Romanée-Conti",
+      "sourceUrl": "https://rezero.fandom.com/wiki/Petelgeuse_Roman%C3%A9e-Conti",
+      "arc": "arc-3"
+    }
+  ],
+  "sources": [
+    { "type": "text", "value": "Dummy placeholder — replace with verified source" }
+  ],
+  "verified": false
+}

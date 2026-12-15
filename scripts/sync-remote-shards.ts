@@ -145,6 +145,10 @@ function syncCollectionToContent(params: {
     constellations?: unknown[];
     characterStars?: unknown[];
   } | null;
+  powerSystem: {
+    categories?: Array<Record<string, unknown>>;
+    entries?: Array<Record<string, unknown>>;
+  } | null;
 }): { written: number; deleted: number } {
   const { all, dirtyKeys } = params;
   let written = 0;
@@ -329,6 +333,37 @@ function syncCollectionToContent(params: {
     }
     if (params.constellations.characterStars && writeJsonIfChanged(path.join(cDir, "character-stars.json"), params.constellations.characterStars)) {
       written++;
+    }
+  }
+
+  // 10. Power System
+  if (isDirty("power-system") && params.powerSystem) {
+    const psDir = path.join(CONTENT_DIR, "power-system");
+    if (Array.isArray(params.powerSystem.categories)) {
+      if (writeJsonIfChanged(path.join(psDir, "categories.json"), params.powerSystem.categories)) {
+        written++;
+      }
+    }
+    if (Array.isArray(params.powerSystem.entries)) {
+      const entriesDir = path.join(psDir, "entries");
+      const activeByCat = new Map<string, Set<string>>();
+      for (const entry of params.powerSystem.entries) {
+        const id = String(entry.id || "");
+        const cat = String(entry.category || "");
+        if (!id || !cat) continue;
+        if (!activeByCat.has(cat)) activeByCat.set(cat, new Set());
+        activeByCat.get(cat)!.add(id);
+        if (writeJsonIfChanged(path.join(entriesDir, cat, `${id}.json`), entry)) {
+          written++;
+        }
+      }
+      if (fs.existsSync(entriesDir)) {
+        for (const catDirName of fs.readdirSync(entriesDir)) {
+          const catPath = path.join(entriesDir, catDirName);
+          if (!fs.statSync(catPath).isDirectory()) continue;
+          deleted += pruneDeletedFiles(catPath, activeByCat.get(catDirName) || new Set(), ".json");
+        }
+      }
     }
   }
 
@@ -531,6 +566,15 @@ async function main() {
     cleaned.push({ key: "constellations", hash: shards["constellations"].hash });
   }
 
+  const powerSystem = await fetchJson<{
+    categories?: Array<Record<string, unknown>>;
+    entries?: Array<Record<string, unknown>>;
+  }>("power-system");
+  if (powerSystem) {
+    shards["power-system"] = writeHashedShard("power-system", powerSystem, (powerSystem.entries || []).length);
+    cleaned.push({ key: "power-system", hash: shards["power-system"].hash });
+  }
+
   const totalBytes = Object.values(shards).reduce((sum, s) => sum + s.bytes, 0);
   const manifest = {
     version: 1,
@@ -554,6 +598,7 @@ async function main() {
       animeEpisodes,
       timeline,
       constellations,
+      powerSystem,
     });
     console.log(`✓ Synced content/ JSONs (${stats.written} written/updated, ${stats.deleted} deleted)`);
   }

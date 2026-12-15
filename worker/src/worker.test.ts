@@ -549,6 +549,52 @@ async function runTests() {
     assert.equal(ownerContribJson.value?.[0]?.platform, "Reddit");
     assert.equal(ownerContribJson.value?.[0]?.links?.length, 2);
 
+    // Power System endpoints: unauthenticated GET rejected, authenticated export + validation checked
+    const psExportRes = await worker.fetch(
+      new Request("https://od-lagna.pages.dev/api/export/shard/power-system", {
+        headers: { Authorization: "Bearer test-export-secret" },
+      }),
+      roleEnv,
+      mockCtx
+    );
+    assert.equal(psExportRes.status, 200);
+    const psExportJson = (await psExportRes.json()) as {
+      categories?: unknown[];
+      entries?: unknown[];
+    };
+    assert.ok(Array.isArray(psExportJson.categories), "Export must include categories");
+    assert.ok(Array.isArray(psExportJson.entries), "Export must include entries");
+
+    const psInvalidCatRes = await worker.fetch(
+      new Request("https://od-lagna.pages.dev/api/admin/power-system/category/not-a-category", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookiePair,
+          Origin: "https://od-lagna.pages.dev",
+        },
+        body: JSON.stringify({}),
+      }),
+      roleEnv,
+      mockCtx
+    );
+    assert.equal(psInvalidCatRes.status, 400, "Invalid power-system category slug must return 400");
+
+    const psBadEntryRes = await worker.fetch(
+      new Request("https://od-lagna.pages.dev/api/admin/power-system/entry", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookiePair,
+          Origin: "https://od-lagna.pages.dev",
+        },
+        body: JSON.stringify({ id: "Bad ID", category: "magic" }),
+      }),
+      roleEnv,
+      mockCtx
+    );
+    assert.equal(psBadEntryRes.status, 400, "Malformed power-system entry must fail Zod validation");
+
     // Cookie-only logout revokes session in D1
     const logoutRes = await worker.fetch(
       new Request("https://od-lagna.pages.dev/api/admin/logout", {

@@ -75,6 +75,7 @@ export function Header() {
   const isAnimeActive = pathname?.startsWith("/anime");
   const isTimelineActive = pathname === "/timeline" || pathname?.startsWith("/timeline");
   const isConstellationActive = pathname === "/constellation" || pathname?.startsWith("/constellation");
+  const isPowerSystemActive = pathname === "/power-system" || pathname?.startsWith("/power-system/");
   const isGuideActive =
     pathname === "/guide" ||
     pathname?.startsWith("/guide") ||
@@ -157,6 +158,16 @@ export function Header() {
               }`}
             >
               Constellations
+            </Link>
+            <Link
+              href="/power-system"
+              className={`px-2.5 xl:px-3 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
+                isPowerSystemActive
+                  ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
+              }`}
+            >
+              Power System
             </Link>
 
             {/* Stories Dropdown */}
@@ -613,6 +624,20 @@ export function Header() {
               <span>Constellations</span>
               <span className={`text-xs font-mono ${isConstellationActive ? "text-[var(--accent)] font-medium" : "text-[var(--text-muted)]"}`}>
                 3D Sky
+              </span>
+            </Link>
+            <Link
+              href="/power-system"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                isPowerSystemActive
+                  ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
+              }`}
+            >
+              <span>Power System</span>
+              <span className={`text-xs font-mono ${isPowerSystemActive ? "text-[var(--accent)] font-medium" : "text-[var(--text-muted)]"}`}>
+                Codex
               </span>
             </Link>
           </div>

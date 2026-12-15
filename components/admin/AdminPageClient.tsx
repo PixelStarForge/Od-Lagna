@@ -291,7 +291,7 @@ export function AdminPageClient() {
             </h1>
           </div>
           <p className="text-xs sm:text-sm text-[var(--text-muted)]">
-            Inline <strong className="text-[var(--text-main)]">Edit</strong> buttons are active across Q&amp;As, Trivia, Characters, Anime Episodes, Timeline, Stories, Supplements, and Constellations. Tag autocomplete loaded with {configs.characters.length} characters and {configs.topics.length} topics.
+            Inline <strong className="text-[var(--text-main)]">Edit</strong> buttons are active across Q&amp;As, Trivia, Characters, Power System, Anime Episodes, Timeline, Stories, Supplements, and Constellations. Tag autocomplete loaded with {configs.characters.length} characters and {configs.topics.length} topics.
           </p>
         </div>
 
@@ -307,6 +307,9 @@ export function AdminPageClient() {
           </Button>
           <Button variant="outline" size="sm" onClick={() => openEditor({ type: "timeline" })}>
             + Timeline
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => openEditor({ type: "power_system_entry" })}>
+            + Power System
           </Button>
           {admin.role === "owner" && (
             <Button variant="primary" size="sm" onClick={handlePublish}>

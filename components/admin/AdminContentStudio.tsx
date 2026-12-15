@@ -21,12 +21,24 @@ import type {
   ConstellationRecord,
   StarRecord,
 } from "../../lib/constellation-schema";
+import {
+  POWER_SYSTEM_CATEGORIES,
+  POWER_SYSTEM_CATEGORY_MAP,
+  type PowerSystemCategoryOverview,
+  type PowerSystemCategorySlug,
+  type PowerSystemEntry,
+} from "../../lib/power-system-schema";
+import {
+  mergePowerSystemCategories,
+  mergePowerSystemEntries,
+} from "../../lib/power-system-utils";
 import { Badge, Button, Card, inputVariants } from "../ui";
 import { ContributorsManager } from "./ContributorsManager";
 
 type TabKey =
   | "timeline"
   | "characters"
+  | "power-system"
   | "anime"
   | "stories"
   | "constellations"
@@ -44,7 +56,7 @@ export function AdminContentStudio({
 }: {
   onStatus: (msg: string | null) => void;
 }) {
-  const { admin, apiFetch, openEditor, applyLocalOverlay } = useAdmin();
+  const { admin, apiFetch, openEditor, applyLocalOverlay, overlay } = useAdmin();
   const [tab, setTab] = useState<TabKey>("timeline");
   const [filter, setFilter] = useState("");
   const [loading, setLoading] = useState(false);
@@ -82,6 +94,10 @@ export function AdminContentStudio({
   >("reading_guide");
   const [configJson, setConfigJson] = useState("");
   const [savingConfig, setSavingConfig] = useState(false);
+
+  const [psCategories, setPsCategories] = useState<PowerSystemCategoryOverview[]>([]);
+  const [psEntries, setPsEntries] = useState<PowerSystemEntry[]>([]);
+  const [psFilterCat, setPsFilterCat] = useState<PowerSystemCategorySlug | "all">("all");
 
   useEffect(() => {
     let active = true;
@@ -159,6 +175,18 @@ export function AdminContentStudio({
             setStars(d.stars || []);
             setConstellations(d.constellations || []);
             setCharStars(d.characterStars || []);
+          }
+        } else if (tab === "power-system") {
+          const res = await apiFetch("/api/admin/power-system");
+          const d = res.ok
+            ? ((await res.json()) as {
+                categories?: PowerSystemCategoryOverview[];
+                entries?: PowerSystemEntry[];
+              })
+            : null;
+          if (active && d) {
+            setPsCategories(mergePowerSystemCategories(d.categories || []));
+            setPsEntries(d.entries || []);
           }
         } else if (tab === "config") {
           const res = await apiFetch(`/api/admin/config/${configKey}`);
@@ -354,6 +382,7 @@ export function AdminContentStudio({
   const TABS: Array<{ key: TabKey; label: string }> = [
     { key: "timeline", label: "Timeline" },
     { key: "characters", label: "Characters" },
+    { key: "power-system", label: "Power System" },
     { key: "anime", label: "Anime & Comments" },
     { key: "stories", label: "Stories & Supplements" },
     { key: "constellations", label: "Constellations" },
@@ -1293,6 +1322,126 @@ export function AdminContentStudio({
           </div>
         </div>
       )}
+
+      {/* Power System Tab */}
+      {!loading && tab === "power-system" && (() => {
+        const mergedCats = mergePowerSystemCategories(psCategories, overlay.powerSystemCategories);
+        const mergedEntries = mergePowerSystemEntries(psEntries, overlay.powerSystemEntries);
+        const filteredEntries = mergedEntries.filter((e) => {
+          if (psFilterCat !== "all" && e.category !== psFilterCat) return false;
+          if (!q) return true;
+          return (
+            e.name.toLowerCase().includes(q) ||
+            e.id.toLowerCase().includes(q) ||
+            e.summary.toLowerCase().includes(q)
+          );
+        });
+
+        return (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-1.5">
+                <Badge
+                  variant={psFilterCat === "all" ? "accent" : "neutral"}
+                  size="sm"
+                  className="cursor-pointer"
+                  onClick={() => setPsFilterCat("all")}
+                >
+                  All ({mergedEntries.length})
+                </Badge>
+                {POWER_SYSTEM_CATEGORIES.map((c) => (
+                  <Badge
+                    key={c.slug}
+                    variant={psFilterCat === c.slug ? "accent" : "neutral"}
+                    size="sm"
+                    className="cursor-pointer"
+                    onClick={() => setPsFilterCat(c.slug)}
+                  >
+                    {c.shortLabel}
+                  </Badge>
+                ))}
+              </div>
+              <Button
+                variant="primary"
+                size="xs"
+                onClick={() =>
+                  openEditor({
+                    type: "power_system_entry",
+                    defaultCategory: psFilterCat === "all" ? undefined : psFilterCat,
+                  })
+                }
+              >
+                + New Entry
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  Category Overviews ({mergedCats.length})
+                </span>
+                <div className="space-y-1.5 max-h-96 overflow-y-auto ui-scrollbar pr-1">
+                  {mergedCats.map((cat) => (
+                    <div
+                      key={cat.slug}
+                      className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold truncate">{cat.name}</p>
+                        <p className="text-[11px] font-mono text-[var(--text-faint)]">
+                          {cat.slug} · {cat.arc} · {cat.overviewSections.length} sections
+                        </p>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="xs"
+                        onClick={() => openEditor({ type: "power_system_category", category: cat })}
+                      >
+                        Edit Overview
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  Entries ({filteredEntries.length})
+                </span>
+                <div className="space-y-1.5 max-h-96 overflow-y-auto ui-scrollbar pr-1">
+                  {filteredEntries.length === 0 ? (
+                    <p className="text-xs text-[var(--text-muted)] p-4 border border-dashed border-[var(--border-subtle)] rounded-lg text-center">
+                      No entries match the current filter.
+                    </p>
+                  ) : (
+                    filteredEntries.map((entry) => (
+                      <div
+                        key={entry.id}
+                        className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold truncate">{entry.name}</p>
+                          <p className="text-[11px] font-mono text-[var(--text-faint)]">
+                            {POWER_SYSTEM_CATEGORY_MAP[entry.category]?.shortLabel} · {entry.arc} ·{" "}
+                            {entry.holders.length} holder{entry.holders.length === 1 ? "" : "s"}
+                          </p>
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="xs"
+                          onClick={() => openEditor({ type: "power_system_entry", entry })}
+                        >
+                          Edit
+                        </Button>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Reading Guide & Config KV Tab */}
       {!loading && tab === "config" && (
