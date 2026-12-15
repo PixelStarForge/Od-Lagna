@@ -104,7 +104,7 @@ export function PowerSystemHubClient({
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Quick search across all 10 power system pillars..."
+          placeholder="Quick search across all 10 power system categories..."
           className={inputVariants({ size: "md" })}
         />
       </div>
@@ -166,15 +166,14 @@ export function PowerSystemHubClient({
           )}
         </section>
       ) : (
-        /* 10 Pillar Grid */
+        /* 10 Category Grid */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {categories.map((cat) => {
             const meta = POWER_SYSTEM_CATEGORY_MAP[cat.slug];
             const stats = countsByCategory.get(cat.slug) || { visible: 0, hidden: 0 };
-            const arcMeta = getArcMetadata(cat.arc);
 
             const firstSafeCatImg = cat.images.find(
-              (im) => !mounted || !isArcSpoiler(im.arc || cat.arc, spoilerArc, allowedIfRoutes)
+              (im) => !mounted || !isArcSpoiler(im.arc || "general", spoilerArc, allowedIfRoutes)
             );
 
             return (
@@ -200,14 +199,8 @@ export function PowerSystemHubClient({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-mono font-bold text-[var(--accent)]">
-                      PILLAR {String(meta.order).padStart(2, "0")}
+                      CATEGORY {String(meta.order).padStart(2, "0")}
                     </span>
-                    <div className="flex items-center gap-1.5">
-                      <Badge variant="mono" size="xs">
-                        {arcMeta.name.split(":")[0]}
-                      </Badge>
-                      <VerificationBadge verified={cat.verified} />
-                    </div>
                   </div>
 
                   <div className="space-y-1.5">

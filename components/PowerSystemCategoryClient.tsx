@@ -223,12 +223,8 @@ export function PowerSystemCategoryClient({
         <div className="space-y-2 max-w-3xl">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="accent" size="xs" className="font-mono">
-              Pillar {String(categoryMeta.order).padStart(2, "0")}
+              Category {String(categoryMeta.order).padStart(2, "0")}
             </Badge>
-            <Badge variant="mono" size="xs">
-              {getArcMetadata(categoryOverview.arc).name}
-            </Badge>
-            <VerificationBadge verified={categoryOverview.verified} />
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-main)]">
             {categoryOverview.name}
@@ -434,7 +430,7 @@ export function PowerSystemCategoryClient({
               <div className="pt-2">
                 <PowerSystemImageGallery
                   images={categoryOverview.images}
-                  fallbackArc={categoryOverview.arc}
+                  fallbackArc="general"
                   fallbackAlt={categoryOverview.name}
                   compact
                 />

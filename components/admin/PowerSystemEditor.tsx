@@ -357,8 +357,6 @@ export function PowerSystemCategoryEditor({
   const { apiFetch, applyLocalOverlay, closeEditor } = useAdmin();
   const [name, setName] = useState(category.name);
   const [shortDescription, setShortDescription] = useState(category.shortDescription);
-  const [arc, setArc] = useState(category.arc);
-  const [verified, setVerified] = useState(category.verified);
   const [overviewSections, setOverviewSections] = useState<PowerSystemSection[]>(
     category.overviewSections || []
   );
@@ -377,8 +375,8 @@ export function PowerSystemCategoryEditor({
         slug: category.slug,
         name: name.trim(),
         shortDescription: shortDescription.trim(),
-        arc,
-        verified,
+        arc: category.arc || "general",
+        verified: Boolean(category.verified),
         overviewSections: overviewSections
           .map((s) => ({
             ...s,
@@ -424,21 +422,13 @@ export function PowerSystemCategoryEditor({
       onSave={handleSave}
       statusMsg={statusMsg}
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="space-y-1.5">
-          <label className="text-xs font-mono uppercase text-[var(--text-muted)]">Title</label>
-          <input
-            className={inputVariants({ size: "md" })}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <label className="text-xs font-mono uppercase text-[var(--text-muted)]">
-            Base Arc / Spoiler Level
-          </label>
-          <CustomSelect value={arc} onChange={setArc} options={arcOptions} showSearch />
-        </div>
+      <div className="space-y-1.5">
+        <label className="text-xs font-mono uppercase text-[var(--text-muted)]">Title</label>
+        <input
+          className={inputVariants({ size: "md" })}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
       </div>
 
       <div className="space-y-1.5">
@@ -452,15 +442,6 @@ export function PowerSystemCategoryEditor({
           onChange={(e) => setShortDescription(e.target.value)}
         />
       </div>
-
-      <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
-        <input
-          type="checkbox"
-          checked={verified}
-          onChange={(e) => setVerified(e.target.checked)}
-        />
-        <span>Verified Overview</span>
-      </label>
 
       <SectionsListEditor
         label="Overview & Mechanics Sections"

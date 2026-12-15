@@ -1389,7 +1389,7 @@ export function AdminContentStudio({
                       <div className="min-w-0">
                         <p className="text-xs font-semibold truncate">{cat.name}</p>
                         <p className="text-[11px] font-mono text-[var(--text-faint)]">
-                          {cat.slug} · {cat.arc} · {cat.overviewSections.length} sections
+                          {cat.slug} · {cat.overviewSections.length} sections
                         </p>
                       </div>
                       <Button

@@ -61,7 +61,7 @@ export function SearchModal() {
 
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<SearchCategoryFilter>("all");
-  const [powerPillarFilter, setPowerPillarFilter] = useState<PowerSystemCategorySlug | "all">("all");
+  const [powerCategoryFilter, setPowerCategoryFilter] = useState<PowerSystemCategorySlug | "all">("all");
   const [includeWords, setIncludeWords] = useState("");
   const [excludeWords, setExcludeWords] = useState("");
   const [exactPhrase, setExactPhrase] = useState("");
@@ -294,7 +294,7 @@ export function SearchModal() {
     const hasQuery = hasAnyAdvancedCriteria(parsedQuery);
     const hasFilterOnly =
       categoryFilter !== "all" ||
-      powerPillarFilter !== "all" ||
+      powerCategoryFilter !== "all" ||
       arcFilter !== "all" ||
       verifiedOnly;
 
@@ -370,7 +370,7 @@ export function SearchModal() {
       ? []
       : indexedPowerSystem
           .filter(({ item, haystack }) => {
-            if (powerPillarFilter !== "all" && item.category !== powerPillarFilter) return false;
+            if (powerCategoryFilter !== "all" && item.category !== powerCategoryFilter) return false;
             if (arcFilter !== "all" && item.arc !== arcFilter) return false;
             if (verifiedOnly && !item.verified) return false;
             return matchesAdvancedQuery(haystack, parsedQuery);
@@ -571,7 +571,7 @@ export function SearchModal() {
     deferredExcludeWords,
     deferredExactPhrase,
     categoryFilter,
-    powerPillarFilter,
+    powerCategoryFilter,
     arcFilter,
     verifiedOnly,
     fuse,
@@ -753,7 +753,7 @@ export function SearchModal() {
                     type="button"
                     onClick={() => {
                       setCategoryFilter(val);
-                      if (val !== "power-system") setPowerPillarFilter("all");
+                      if (val !== "power-system") setPowerCategoryFilter("all");
                       setSelectedIndex(0);
                     }}
                     className={`px-2 py-1 rounded-md text-[11px] font-medium border cursor-pointer transition-colors ${
@@ -770,7 +770,7 @@ export function SearchModal() {
                 type="button"
                 onClick={() => {
                   setCategoryFilter("all");
-                  setPowerPillarFilter("all");
+                  setPowerCategoryFilter("all");
                   setIncludeWords("");
                   setExcludeWords("");
                   setExactPhrase("");
@@ -819,14 +819,14 @@ export function SearchModal() {
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {categoryFilter === "power-system" && (
                 <select
-                  value={powerPillarFilter}
+                  value={powerCategoryFilter}
                   onChange={(e) => {
-                    setPowerPillarFilter(e.target.value as PowerSystemCategorySlug | "all");
+                    setPowerCategoryFilter(e.target.value as PowerSystemCategorySlug | "all");
                     setSelectedIndex(0);
                   }}
                   className="px-2.5 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] text-xs"
                 >
-                  <option value="all">All 10 Power Pillars</option>
+                  <option value="all">All Power System Categories</option>
                   {POWER_SYSTEM_CATEGORIES.map((c) => (
                     <option key={c.slug} value={c.slug}>
                       {c.name}

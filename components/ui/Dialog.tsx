@@ -65,11 +65,11 @@ export function DialogContent({
           "fixed inset-x-0 z-50 flex flex-col overflow-hidden p-0 gap-0",
           "w-[calc(100%-1.5rem)] sm:w-full mx-auto",
           align === "top"
-            ? "top-0 bottom-auto mt-10 sm:mt-20 max-h-[82dvh]"
-            : "inset-y-0 my-auto max-h-[90dvh]",
+            ? "top-0 bottom-auto mt-10 sm:mt-20 max-h-[82vh] max-h-[82dvh]"
+            : "top-1/2 -translate-y-1/2 bottom-auto max-h-[90vh] max-h-[90dvh]",
           MAX_WIDTH_CLASSES[maxWidth],
           "rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] shadow-2xl",
-          "transition-[opacity,transform] duration-150 origin-center",
+          "transition-[opacity,scale] duration-150 origin-center",
           "data-starting-style:opacity-0 data-starting-style:scale-96",
           "data-ending-style:opacity-0 data-ending-style:scale-96",
           "motion-reduce:transition-none focus:outline-none overscroll-contain"
@@ -126,7 +126,7 @@ export function DialogBody({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("flex-1 min-h-0 overflow-y-auto ui-scrollbar overscroll-contain", className)}
+      className={cn("flex-auto min-h-0 overflow-y-auto ui-scrollbar overscroll-contain", className)}
       {...props}
     />
   );
