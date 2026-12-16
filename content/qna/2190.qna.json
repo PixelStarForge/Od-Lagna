@@ -2,6 +2,7 @@
   "id": "2190",
   "question": "What does Anastasia think of Subaru??",
   "answer": "An idiot -> a sucker -> a charlatan -> an interesting kid",
+  "arc": "general",
   "characters": [
     "Anastasia Hoshin",
     "Natsuki Subaru"
@@ -9,10 +10,10 @@
   "topics": [
     "General"
   ],
-  "arc": "general",
   "source": {
-    "type": "text",
-    "value": ""
+    "type": "url",
+    "value": "https://x.com/nezumiironyanko/status/972454315250995205?a=SWQir7tqJlq8NoTsBpk&s=19"
   },
-  "verified": false
+  "verified": true,
+  "dateTime": "2018-03-10"
 }
