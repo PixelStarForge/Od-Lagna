@@ -86,7 +86,7 @@ export default function AnimeCatalogPage() {
 
           <Link
             href="/anime/browse"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] hover:border-[var(--text-muted)] text-[var(--text-main)] text-xs sm:text-sm font-semibold transition-all shadow-2xs shrink-0 self-start md:self-auto cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] hover:border-[var(--text-muted)] text-[var(--text-main)] text-xs sm:text-sm font-semibold transition-[color,background-color,border-color,box-shadow,filter] duration-200 shadow-2xs shrink-0 self-start md:self-auto cursor-pointer"
           >
             <span>Open Filter Archive</span>
             <span>→</span>
@@ -165,7 +165,7 @@ export default function AnimeCatalogPage() {
               <Link
                 key={season.id}
                 href={`/anime/${season.id}`}
-                className="group p-5 sm:p-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)] transition-all flex flex-col justify-between space-y-4 shadow-xs"
+                className="group p-5 sm:p-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)] transition-[color,background-color,border-color,box-shadow,filter] duration-200 flex flex-col justify-between space-y-4 shadow-xs"
               >
                 <div className="space-y-3">
                   {/* Top Badges */}

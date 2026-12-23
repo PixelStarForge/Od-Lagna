@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { PreferencesProvider } from "../lib/preferences";
 import { BookmarksProvider } from "../lib/bookmarks";
 import { ShareProvider } from "../lib/share";
@@ -17,6 +17,13 @@ import { ExternalLinkHandler } from "./ExternalLinkHandler";
 import "../lib/navigation-events";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  // Enable CSS :active press feedback on iOS Safari / WKWebView
+  useEffect(() => {
+    const noop = () => {};
+    document.addEventListener("touchstart", noop, { passive: true });
+    return () => document.removeEventListener("touchstart", noop);
+  }, []);
+
   return (
     <PreferencesProvider>
       <BookmarksProvider>

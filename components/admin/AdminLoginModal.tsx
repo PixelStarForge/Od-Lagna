@@ -14,6 +14,7 @@ export function AdminLoginModal() {
   const [turnstileToken, setTurnstileToken] = useState("");
   const [turnstileReset, setTurnstileReset] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [errorSeq, setErrorSeq] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -27,6 +28,7 @@ export function AdminLoginModal() {
       setTurnstileToken("");
     } else {
       setError(res.error || "Sign in failed");
+      setErrorSeq((n) => n + 1);
       setTurnstileReset((n) => n + 1);
     }
   };
@@ -67,7 +69,11 @@ export function AdminLoginModal() {
         <TurnstileWidget onToken={setTurnstileToken} resetCounter={turnstileReset} />
 
         {error && (
-          <p className="text-xs text-[var(--accent)] bg-[var(--accent-bg)] border border-[var(--accent-border)] rounded-lg px-3 py-2">
+          <p
+            key={errorSeq}
+            className="t-input-shake is-shaking text-xs text-[var(--accent)] bg-[var(--accent-bg)] border border-[var(--accent-border)] rounded-lg px-3 py-2"
+            role="alert"
+          >
             {error}
           </p>
         )}
@@ -82,7 +88,13 @@ export function AdminLoginModal() {
             size="sm"
             disabled={submitting || (Boolean(turnstileSiteKey) && !turnstileToken)}
           >
-            {submitting ? "Signing in..." : "Sign In"}
+            {submitting && (
+              <svg className="t-spinner w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+                <path className="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z" />
+              </svg>
+            )}
+            <span>{submitting ? "Signing in..." : "Sign In"}</span>
           </Button>
         </div>
       </form>

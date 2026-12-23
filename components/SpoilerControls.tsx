@@ -211,21 +211,20 @@ export function SpoilerControls({
               {isIndividualExpanded ? "Hide" : "Customize"} Individual Routes ({allowedIfRoutes.length}/{IF_ROUTES.length})
             </span>
             <svg
-              className={`w-3.5 h-3.5 text-[var(--text-muted)] transition-transform duration-200 shrink-0 ${
-                isIndividualExpanded ? "rotate-180" : ""
-              }`}
+              className="t-acc-chevron w-3.5 h-3.5 text-[var(--text-muted)] shrink-0"
+              data-open={isIndividualExpanded ? "true" : "false"}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" vectorEffect="non-scaling-stroke" />
             </svg>
           </button>
         )}
 
         {/* List of Individual IF Routes */}
         {(!compact || isIndividualExpanded) && (
-          <div className={compact ? "space-y-1.5 pt-1 min-w-0" : "grid grid-cols-1 md:grid-cols-2 gap-2 pt-1 min-w-0"}>
+          <div className={compact ? "t-panel-in-top space-y-1.5 pt-1 min-w-0" : "grid grid-cols-1 md:grid-cols-2 gap-2 pt-1 min-w-0"}>
             {IF_ROUTES.map((route) => {
               const isAllowed = isIfRouteAllowed(route.slug);
               const checkboxId = `${idPrefix}-if-${route.slug}`;
@@ -240,7 +239,7 @@ export function SpoilerControls({
                 <label
                   key={route.slug}
                   htmlFor={checkboxId}
-                  className={`flex items-center justify-between gap-2 p-2.5 rounded-lg border transition-all cursor-pointer select-none text-xs sm:text-sm min-w-0 ${
+                  className={`flex items-center justify-between gap-2 p-2.5 rounded-lg border transition-[border-color,background-color] duration-200 cursor-pointer select-none text-xs sm:text-sm min-w-0 ${
                     isAllowed
                       ? "border-[var(--accent-border)] bg-[var(--accent-bg)]/35 text-[var(--text-main)] shadow-2xs"
                       : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"

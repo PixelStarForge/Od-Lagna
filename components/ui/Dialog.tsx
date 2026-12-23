@@ -9,6 +9,7 @@ import {
   DialogDescription as UiDialogDescription,
   DialogTitle as UiDialogTitle,
   DialogTrigger as UiDialogTrigger,
+  DialogViewport as UiDialogViewport,
   type DialogProps,
 } from "@ui-sdk/react/dialog";
 import { buttonVariants } from "./Button";
@@ -39,7 +40,7 @@ export function DialogBackdrop({
   return (
     <UiDialogBackdrop
       className={mergeClassName(
-        "fixed inset-0 z-50 bg-black/65 backdrop-blur-xs transition-opacity duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none",
+        "t-modal-backdrop fixed inset-0 z-50 bg-black/65 backdrop-blur-xs",
         className
       )}
       {...props}
@@ -52,6 +53,22 @@ export interface DialogContentProps extends React.ComponentProps<typeof UiDialog
   align?: "center" | "top";
 }
 
+export function DialogViewport({
+  align = "center",
+  className,
+  ...props
+}: React.ComponentProps<typeof UiDialogViewport> & { align?: "center" | "top" }) {
+  return (
+    <UiDialogViewport
+      className={mergeClassName(
+        cn("ui-modal-viewport", align === "top" && "ui-modal-viewport--top"),
+        className
+      )}
+      {...props}
+    />
+  );
+}
+
 export function DialogContent({
   maxWidth = "lg",
   align = "center",
@@ -62,17 +79,14 @@ export function DialogContent({
     <UiDialogContent
       className={mergeClassName(
         cn(
-          "fixed inset-x-0 z-50 flex flex-col overflow-hidden p-0 gap-0",
-          "w-[calc(100%-1.5rem)] sm:w-full mx-auto",
+          "relative flex flex-col overflow-hidden p-0 gap-0",
+          "w-full mx-auto",
           align === "top"
-            ? "top-0 bottom-auto mt-10 sm:mt-20 max-h-[82vh] max-h-[82dvh]"
-            : "top-1/2 -translate-y-1/2 bottom-auto max-h-[90vh] max-h-[90dvh]",
+            ? "mt-0 mb-auto sm:mt-10 ui-modal-dialog--top"
+            : "my-auto ui-modal-dialog",
           MAX_WIDTH_CLASSES[maxWidth],
-          "rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] shadow-2xl",
-          "transition-[opacity,scale] duration-150 origin-center",
-          "data-starting-style:opacity-0 data-starting-style:scale-96",
-          "data-ending-style:opacity-0 data-ending-style:scale-96",
-          "motion-reduce:transition-none focus:outline-none overscroll-contain"
+          "t-modal-surface rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] shadow-2xl",
+          "focus:outline-none overscroll-contain"
         ),
         className
       )}
@@ -112,7 +126,7 @@ export function DialogHeader({
   return (
     <div
       className={cn(
-        "shrink-0 flex items-start justify-between gap-3 px-5 py-4 sm:px-6 sm:py-5 border-b border-[var(--border-subtle)]",
+        "shrink-0 flex items-start justify-between gap-3 px-4 py-3 sm:px-6 sm:py-5 border-b border-[var(--border-subtle)]",
         className
       )}
       {...props}
@@ -126,7 +140,7 @@ export function DialogBody({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("flex-auto min-h-0 overflow-y-auto ui-scrollbar overscroll-contain", className)}
+      className={cn("ui-modal-body flex-auto min-h-0 overflow-y-auto ui-scrollbar overscroll-contain", className)}
       {...props}
     />
   );
@@ -139,7 +153,7 @@ export function DialogFooter({
   return (
     <div
       className={cn(
-        "shrink-0 px-5 py-3.5 sm:px-6 sm:py-4 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-wrap items-center justify-between gap-3",
+        "shrink-0 px-4 py-3 sm:px-6 sm:py-4 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-wrap items-center justify-between gap-2 sm:gap-3",
         className
       )}
       {...props}
@@ -187,35 +201,37 @@ export function Modal({
   return (
     <Dialog open={open} onOpenChange={(next) => onOpenChange(next)} dismissible={dismissible}>
       <DialogBackdrop />
-      <DialogContent
-        maxWidth={maxWidth}
-        align={align}
-        aria-label={!title ? ariaLabel : undefined}
-        onKeyDown={onContentKeyDown}
-        className={contentClassName}
-      >
-        {(title || description || !hideCloseButton || headerExtra) && (
-          <DialogHeader>
-            <div className="min-w-0 flex-1 space-y-1">
-              {headerExtra}
-              {title && <DialogTitle>{title}</DialogTitle>}
-              {description && <DialogDescription>{description}</DialogDescription>}
-            </div>
-            {!hideCloseButton && (
-              <UiDialogClose
-                aria-label={closeLabel}
-                className={buttonVariants({ variant: "ghost", size: "icon", className: "shrink-0 -mr-1 -mt-0.5" })}
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </UiDialogClose>
-            )}
-          </DialogHeader>
-        )}
-        <DialogBody className={bodyClassName}>{children}</DialogBody>
-        {footer && <DialogFooter>{footer}</DialogFooter>}
-      </DialogContent>
+      <DialogViewport align={align}>
+        <DialogContent
+          maxWidth={maxWidth}
+          align={align}
+          aria-label={!title ? ariaLabel : undefined}
+          onKeyDown={onContentKeyDown}
+          className={contentClassName}
+        >
+          {(title || description || !hideCloseButton || headerExtra) && (
+            <DialogHeader>
+              <div className="min-w-0 flex-1 space-y-1">
+                {headerExtra}
+                {title && <DialogTitle>{title}</DialogTitle>}
+                {description && <DialogDescription>{description}</DialogDescription>}
+              </div>
+              {!hideCloseButton && (
+                <UiDialogClose
+                  aria-label={closeLabel}
+                  className={buttonVariants({ variant: "ghost", size: "icon", className: "shrink-0 -mr-1 -mt-0.5" })}
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </UiDialogClose>
+              )}
+            </DialogHeader>
+          )}
+          <DialogBody className={bodyClassName}>{children}</DialogBody>
+          {footer && <DialogFooter>{footer}</DialogFooter>}
+        </DialogContent>
+      </DialogViewport>
     </Dialog>
   );
 }

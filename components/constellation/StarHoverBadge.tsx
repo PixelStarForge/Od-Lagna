@@ -17,7 +17,7 @@ export function StarHoverBadge({ target, position }: StarHoverBadgeProps) {
         left: `${position.x + 14}px`,
         top: `${position.y - 14}px`,
       }}
-      className="pointer-events-none fixed z-30 transform -translate-y-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 backdrop-blur-md px-3 py-1.5 shadow-xl text-left animate-in fade-in zoom-in-95 duration-100 select-none"
+      className="t-tt-in pointer-events-none fixed z-30 transform -translate-y-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 backdrop-blur-md px-3 py-1.5 shadow-xl text-left select-none"
     >
       <div className="flex items-center gap-1.5">
         {target.character && (

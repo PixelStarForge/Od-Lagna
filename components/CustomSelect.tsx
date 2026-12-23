@@ -187,7 +187,7 @@ export function CustomSelect({
             setIsOpen(true);
           }
         }}
-        className={`w-full flex items-center justify-between text-left rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:border-[var(--border-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] cursor-pointer transition-all shadow-2xs ${
+        className={`w-full flex items-center justify-between text-left rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:border-[var(--border-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] cursor-pointer transition-[border-color,background-color] duration-200 shadow-2xs ${
           compact
             ? "px-3 py-1.5 text-xs font-medium"
             : "px-3.5 py-2.5 text-xs font-medium"
@@ -197,9 +197,10 @@ export function CustomSelect({
           {selectedOption ? selectedOption.label : placeholder}
         </span>
         <svg
-          className={`w-4 h-4 shrink-0 text-[var(--text-muted)] transition-transform duration-200 ${
-            isOpen ? "rotate-180 text-[var(--accent)]" : ""
+          className={`t-acc-chevron w-4 h-4 shrink-0 text-[var(--text-muted)] ${
+            isOpen ? "text-[var(--accent)]" : ""
           }`}
+          data-open={isOpen ? "true" : "false"}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -209,6 +210,7 @@ export function CustomSelect({
             strokeLinejoin="round"
             strokeWidth={2}
             d="M19 9l-7 7-7-7"
+            vectorEffect="non-scaling-stroke"
           />
         </svg>
       </button>
@@ -220,7 +222,7 @@ export function CustomSelect({
           ref={listRef}
           role="listbox"
           aria-labelledby={selectId}
-          className="absolute z-50 left-0 right-0 mt-1.5 max-h-64 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-main)] shadow-xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-100"
+          className="t-dropdown-in absolute z-50 left-0 right-0 mt-1.5 max-h-64 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-main)] shadow-xl overflow-hidden flex flex-col"
         >
           {/* Optional Search Filter */}
           {shouldShowSearch && (

@@ -8,6 +8,7 @@ import { TriviaCard } from "./TriviaCard";
 import { usePreferences } from "../lib/preferences";
 import { CustomSelect, SelectOption } from "./CustomSelect";
 import { CustomMultiSelect, MultiSelectOption } from "./CustomMultiSelect";
+import { SlidingTabs } from "./ui";
 import { getEntryDate, getYearFromDate } from "../lib/date-utils";
 import { dispatchUrlChange } from "../lib/navigation-events";
 import { useAdmin } from "../lib/admin-auth";
@@ -119,7 +120,7 @@ function PaginationNav({
               type="button"
               onClick={() => onPageChange(item)}
               aria-current={currentPage === item ? "page" : undefined}
-              className={`w-8 h-8 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-all shadow-2xs ${
+              className={`t-pager-btn w-8 h-8 rounded-lg text-xs font-mono font-semibold cursor-pointer shadow-2xs ${
                 currentPage === item
                   ? "bg-[var(--accent)] text-white font-bold"
                   : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -795,7 +796,7 @@ export function BrowseClient({
         {/* Filter Sidebar */}
         <aside
           className={`lg:block space-y-6 ${
-            isFilterDrawerOpen ? "block" : "hidden"
+            isFilterDrawerOpen ? "block t-panel-in-top" : "hidden"
           } p-5 lg:p-0 rounded-xl border lg:border-none border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:bg-transparent`}
         >
           {/* Entry Type Filter Toggle */}
@@ -803,50 +804,23 @@ export function BrowseClient({
             <label className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
               Entry Type
             </label>
-            <div className="grid grid-cols-3 gap-1 p-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-medium">
-              <button
-                type="button"
-                onClick={() => {
-                  setEntryTypeFilter("all");
-                  setCurrentPage(1);
-                }}
-                className={`py-1.5 px-2 rounded-md text-center transition-colors cursor-pointer ${
-                  entryTypeFilter === "all"
-                    ? "bg-[var(--accent)] text-white font-bold"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
-                }`}
-              >
-                All ({combinedEntries.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setEntryTypeFilter("qna");
-                  setCurrentPage(1);
-                }}
-                className={`py-1.5 px-2 rounded-md text-center transition-colors cursor-pointer ${
-                  entryTypeFilter === "qna"
-                    ? "bg-[var(--accent)] text-white font-bold"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
-                }`}
-              >
-                Q&amp;A ({allQnas.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setEntryTypeFilter("trivia");
-                  setCurrentPage(1);
-                }}
-                className={`py-1.5 px-2 rounded-md text-center transition-colors cursor-pointer ${
-                  entryTypeFilter === "trivia"
-                    ? "bg-[var(--accent)] text-white font-bold"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
-                }`}
-              >
-                Trivia ({allTrivia.length})
-              </button>
-            </div>
+            <SlidingTabs
+              ariaLabel="Entry type filter"
+              fullWidth
+              value={entryTypeFilter}
+              onChange={(val) => {
+                setEntryTypeFilter(val);
+                setCurrentPage(1);
+              }}
+              options={[
+                { value: "all", label: `All (${combinedEntries.length})` },
+                { value: "qna", label: `Q&A (${allQnas.length})` },
+                { value: "trivia", label: `Trivia (${allTrivia.length})` },
+              ]}
+              className="w-full p-1 rounded-lg bg-[var(--bg-surface)] [--tabs-text-active:#ffffff]"
+              pillClassName="bg-[var(--accent)] border-transparent"
+              tabClassName="py-1.5 px-1 text-[11px] sm:text-xs aria-selected:font-bold"
+            />
           </div>
 
           {/* Quick Search + Advanced Search */}

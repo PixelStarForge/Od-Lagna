@@ -62,7 +62,7 @@ export function SkyControls({
         onClick={onOpenDrawer}
         aria-label="Toggle Re:Zero character star drawer"
         title="View Re:Zero characters and their astronomical origins (C)"
-        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-mono transition-all cursor-pointer border ${
+        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-mono transition-[color,background-color,border-color,box-shadow,filter] duration-200 cursor-pointer border ${
           isDrawerOpen
             ? "bg-[var(--accent-bg)] text-[var(--accent)] border-[var(--accent-border)] font-semibold"
             : "bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-main)] border-[var(--border-subtle)] hover:bg-[var(--bg-surface)]"
@@ -85,7 +85,7 @@ export function SkyControls({
         onClick={onToggleLines}
         title={showLines ? "Hide Constellation Lines (L)" : "Show Constellation Lines (L)"}
         aria-label="Toggle constellation lines"
-        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-mono transition-all cursor-pointer border ${
+        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-mono transition-[color,background-color,border-color,box-shadow,filter] duration-200 cursor-pointer border ${
           showLines
             ? "bg-[var(--accent-bg)] text-[var(--accent)] border-[var(--accent-border)] font-semibold"
             : "bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-main)] border-[var(--border-subtle)] hover:bg-[var(--bg-surface)]"
@@ -103,7 +103,7 @@ export function SkyControls({
         onClick={onToggleHalos}
         title={showHalos ? "Hide Character Halos (B)" : "Show Character Halos (B)"}
         aria-label="Toggle character star beacons"
-        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-mono transition-all cursor-pointer border ${
+        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-mono transition-[color,background-color,border-color,box-shadow,filter] duration-200 cursor-pointer border ${
           showHalos
             ? "bg-[var(--accent-bg)] text-[var(--accent)] border-[var(--accent-border)] font-semibold"
             : "bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-main)] border-[var(--border-subtle)] hover:bg-[var(--bg-surface)]"

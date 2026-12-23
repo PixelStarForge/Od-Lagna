@@ -107,7 +107,7 @@ function PaginationNav({
               type="button"
               onClick={() => onPageChange(item)}
               aria-current={currentPage === item ? "page" : undefined}
-              className={`w-8 h-8 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-all shadow-2xs ${
+              className={`t-pager-btn w-8 h-8 rounded-lg text-xs font-mono font-semibold cursor-pointer shadow-2xs ${
                 currentPage === item
                   ? "bg-[var(--accent)] text-white font-bold"
                   : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -466,7 +466,7 @@ export function AnimeBrowseClient({
         {/* Filter Sidebar */}
         <aside
           className={`lg:block space-y-6 ${
-            isFilterDrawerOpen ? "block" : "hidden"
+            isFilterDrawerOpen ? "block t-panel-in-top" : "hidden"
           } p-5 lg:p-0 rounded-xl border lg:border-none border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:bg-transparent`}
         >
           {/* Quick Search */}

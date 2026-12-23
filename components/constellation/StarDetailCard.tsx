@@ -48,7 +48,7 @@ export function StarDetailCard({ target, onClose }: StarDetailCardProps) {
     : null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:w-96 z-40 bg-[var(--bg-surface)]/95 backdrop-blur-xl border border-[var(--border-subtle)] rounded-2xl shadow-2xl p-4 sm:p-5 text-left max-h-[85vh] overflow-y-auto ui-scrollbar animate-in fade-in slide-in-from-bottom-4 duration-150">
+    <div className="t-panel-in ui-star-card-scroll fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:w-96 z-40 bg-[var(--bg-surface)]/95 backdrop-blur-xl border border-[var(--border-subtle)] rounded-2xl shadow-2xl p-4 sm:p-5 text-left overflow-y-auto ui-scrollbar">
       {/* Header */}
       <div className="flex items-start justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
         <div>
@@ -138,7 +138,7 @@ export function StarDetailCard({ target, onClose }: StarDetailCardProps) {
             </div>
           ) : (
             /* Revealed Character Lore */
-            <div className="space-y-3 animate-in fade-in duration-150">
+            <div className="t-reveal-in space-y-3">
               <div>
                 <h4 className="font-bold text-sm text-[var(--text-main)]">
                   {character.characterName}

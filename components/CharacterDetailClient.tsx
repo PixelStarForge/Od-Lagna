@@ -147,7 +147,7 @@ export function CharacterDetailClient({
 
       {/* Main Character Profile Card */}
       <section
-        className={`p-5 sm:p-8 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-6 transition-all ${
+        className={`p-5 sm:p-8 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-6 transition-[color,background-color,border-color,box-shadow,filter] duration-200 ${
           isShielded ? "filter blur-sm pointer-events-none select-none opacity-40" : ""
         }`}
       >

@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import type { CharacterStarRecord } from "../../lib/constellation-schema";
+import { SlidingTabs } from "../ui";
 
 interface CharacterDrawerProps {
   characterStars: CharacterStarRecord[];
@@ -49,7 +50,7 @@ export function CharacterDrawer({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-y-0 left-0 z-50 w-full sm:w-80 md:w-96 bg-[var(--bg-surface)]/95 backdrop-blur-xl border-r border-[var(--border-subtle)] shadow-2xl flex flex-col text-left animate-in slide-in-from-left duration-200">
+    <div className="t-sheet-in-left fixed inset-y-0 left-0 z-50 w-full sm:w-80 md:w-96 bg-[var(--bg-surface)]/95 backdrop-blur-xl border-r border-[var(--border-subtle)] shadow-2xl flex flex-col text-left">
       {/* Header */}
       <div className="p-4 sm:p-5 border-b border-[var(--border-subtle)] space-y-3 shrink-0">
         <div className="flex items-center justify-between">
@@ -88,52 +89,20 @@ export function CharacterDrawer({
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 text-[11px] font-mono">
-          <button
-            type="button"
-            onClick={() => setActiveCategory("all")}
-            className={`px-2 py-1 rounded border transition-colors cursor-pointer ${
-              activeCategory === "all"
-                ? "bg-[var(--accent-bg)] border-[var(--accent-border)] text-[var(--accent-text)] font-bold"
-                : "bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
-            }`}
-          >
-            All ({characterStars.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveCategory("archbishops")}
-            className={`px-2 py-1 rounded border transition-colors cursor-pointer ${
-              activeCategory === "archbishops"
-                ? "bg-[var(--accent-bg)] border-[var(--accent-border)] text-[var(--accent-text)] font-bold"
-                : "bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
-            }`}
-          >
-            Archbishops
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveCategory("allies")}
-            className={`px-2 py-1 rounded border transition-colors cursor-pointer ${
-              activeCategory === "allies"
-                ? "bg-[var(--accent-bg)] border-[var(--accent-border)] text-[var(--accent-text)] font-bold"
-                : "bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
-            }`}
-          >
-            Allies
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveCategory("if")}
-            className={`px-2 py-1 rounded border transition-colors cursor-pointer ${
-              activeCategory === "if"
-                ? "bg-[var(--accent-bg)] border-[var(--accent-border)] text-[var(--accent-text)] font-bold"
-                : "bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
-            }`}
-          >
-            IF Routes
-          </button>
-        </div>
+        <SlidingTabs
+          ariaLabel="Character star category filter"
+          value={activeCategory}
+          onChange={setActiveCategory}
+          options={[
+            { value: "all", label: `All (${characterStars.length})` },
+            { value: "archbishops", label: "Archbishops" },
+            { value: "allies", label: "Allies" },
+            { value: "if", label: "IF Routes" },
+          ]}
+          className="w-full p-1 rounded-lg font-mono text-[11px] overflow-x-auto scrollbar-none [--tabs-text-active:var(--accent-text)]"
+          pillClassName="bg-[var(--accent-bg)] border-[var(--accent-border)]"
+          tabClassName="px-2 py-1 text-[11px] aria-selected:font-bold"
+        />
       </div>
 
       {/* Scrollable Character List */}
@@ -155,7 +124,7 @@ export function CharacterDrawer({
                     onClose();
                   }
                 }}
-                className={`w-full text-left p-3 rounded-xl transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                className={`w-full text-left p-3 rounded-xl transition-[color,background-color,border-color,box-shadow,filter] duration-200 cursor-pointer flex items-center justify-between gap-3 ${
                   isSelected
                     ? "bg-[var(--accent-bg)] border border-[var(--accent-border)]"
                     : "hover:bg-[var(--bg-elevated)] border border-transparent"

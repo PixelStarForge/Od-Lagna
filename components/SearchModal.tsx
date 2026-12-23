@@ -735,7 +735,7 @@ export function SearchModal() {
 
         {/* Collapsible Advanced Search Panel */}
         {showAdvanced && (
-          <div className="px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-3 shrink-0">
+          <div className="t-panel-in-top px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-3 shrink-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap gap-1.5">
                 {(
@@ -873,10 +873,12 @@ export function SearchModal() {
         )}
 
         {/* Results Body */}
-        <div ref={listRef} className="overflow-y-auto ui-scrollbar p-2 space-y-4 flex-1 min-h-0 max-h-[55vh]">
+        <div ref={listRef} className="ui-search-results-scroll overflow-y-auto ui-scrollbar p-2 space-y-4 flex-1 min-h-0">
           {isLoading && (
-            <div className="p-8 text-center text-sm text-[var(--text-muted)] font-mono">
-              Loading search index...
+            <div className="p-8 text-center text-sm font-mono">
+              <span className="t-shimmer" data-text="Loading search index...">
+                Loading search index...
+              </span>
             </div>
           )}
 

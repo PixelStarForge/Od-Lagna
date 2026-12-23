@@ -175,7 +175,7 @@ export default async function AnimeSeasonPage({ params }: PageProps) {
                   <Link
                     key={epNum}
                     href={`/anime/${seasonId}/${epNum}`}
-                    className="group p-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)] transition-all flex flex-col justify-between space-y-4 shadow-xs"
+                    className="group p-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)] transition-[color,background-color,border-color,box-shadow,filter] duration-200 flex flex-col justify-between space-y-4 shadow-xs"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">

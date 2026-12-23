@@ -166,7 +166,7 @@ export default function HomePage() {
               <Link
                 key={arc.slug}
                 href={`/browse?arc=${arc.slug}`}
-                className="group p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)] transition-all flex flex-col justify-between space-y-3"
+                className="group p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)] transition-[color,background-color,border-color,box-shadow,filter] duration-200 flex flex-col justify-between space-y-3"
               >
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
@@ -225,7 +225,7 @@ export default function HomePage() {
               <Link
                 key={route.slug}
                 href={`/ifs/${route.slug}`}
-                className="group p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)] transition-all flex flex-col justify-between space-y-2"
+                className="group p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)] transition-[color,background-color,border-color,box-shadow,filter] duration-200 flex flex-col justify-between space-y-2"
               >
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
@@ -283,7 +283,7 @@ export default function HomePage() {
                 <Link
                   key={route.slug}
                   href={`/side-stories/${route.slug}`}
-                  className="group p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)] transition-all flex flex-col justify-between space-y-2"
+                  className="group p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)] transition-[color,background-color,border-color,box-shadow,filter] duration-200 flex flex-col justify-between space-y-2"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
@@ -338,7 +338,7 @@ export default function HomePage() {
               <Link
                 key={story.id}
                 href={`/twitter-short-stories?id=${story.id}`}
-                className="group p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)] transition-all flex flex-col justify-between space-y-3"
+                className="group p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)] transition-[color,background-color,border-color,box-shadow,filter] duration-200 flex flex-col justify-between space-y-3"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
@@ -424,7 +424,7 @@ export default function HomePage() {
                 <Link
                   key={release.id}
                   href={`/anime/${release.id}`}
-                  className="group p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)] transition-all flex flex-col justify-between space-y-2"
+                  className="group p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)] transition-[color,background-color,border-color,box-shadow,filter] duration-200 flex flex-col justify-between space-y-2"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">

@@ -1,6 +1,7 @@
 @layer ui-sdk;
 @import "tailwindcss";
 @import "@ui-sdk/core/web.css";
+@import "./transitions.css";
 
 @layer ui-sdk {
   :where([data-slot][hidden]:not([hidden="until-found"])) {
@@ -299,7 +300,79 @@ body {
   will-change: transform, opacity, max-height;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .timeline-card-enter,
+  .timeline-card-exit,
+  .timeline-card-exit-mobile {
+    animation: none !important;
+  }
+}
+
 html, body {
   touch-action: pan-x pan-y;
   -webkit-text-size-adjust: 100%;
+}
+
+/* Cross-browser modal & overlay viewport sizing (true fallback order: vh -> svh -> dvh).
+   Fixes Tailwind v4 duplicate max-h-[90vh] max-h-[90dvh] ordering and iOS Safari toolbar clipping. */
+.ui-modal-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding:
+    max(0.75rem, env(safe-area-inset-top, 0px))
+    max(0.75rem, env(safe-area-inset-right, 0px))
+    max(0.75rem, env(safe-area-inset-bottom, 0px))
+    max(0.75rem, env(safe-area-inset-left, 0px));
+}
+
+.ui-modal-viewport--top {
+  padding-top: max(2rem, calc(env(safe-area-inset-top, 0px) + 1rem));
+}
+
+.ui-modal-dialog {
+  max-height: 90vh;
+  max-height: calc(100svh - 1.5rem);
+  max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+
+.ui-modal-dialog--top {
+  max-height: 82vh;
+  max-height: calc(100svh - 3rem);
+  max-height: calc(100dvh - 3rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+
+.ui-modal-body {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* On very short viewports (phone landscape or software keyboard open), let the
+   outer DialogViewport scroll the full modal so headers/footers are never trapped. */
+@media (max-height: 520px) {
+  .ui-modal-dialog,
+  .ui-modal-dialog--top {
+    max-height: none;
+  }
+}
+
+.ui-mobile-menu-scroll {
+  max-height: calc(100vh - 4rem);
+  max-height: calc(100dvh - 4rem - env(safe-area-inset-bottom, 0px));
+  -webkit-overflow-scrolling: touch;
+}
+
+.ui-search-results-scroll {
+  max-height: 55vh;
+  max-height: 55dvh;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ui-star-card-scroll {
+  max-height: 85vh;
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  -webkit-overflow-scrolling: touch;
 }

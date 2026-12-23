@@ -131,7 +131,7 @@ function PaginationNav({
               type="button"
               onClick={() => onPageChange(item)}
               aria-current={currentPage === item ? "page" : undefined}
-              className={`w-8 h-8 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-all shadow-2xs ${
+              className={`t-pager-btn w-8 h-8 rounded-lg text-xs font-mono font-semibold cursor-pointer shadow-2xs ${
                 currentPage === item
                   ? "bg-[var(--accent)] text-white font-bold"
                   : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"

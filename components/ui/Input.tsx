@@ -21,7 +21,7 @@ export function inputVariants({
 } = {}): string {
   return cn(
     "w-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)]",
-    "placeholder:text-[var(--text-faint)] transition-colors",
+    "placeholder:text-[var(--text-faint)] transition-[background-color,border-color]",
     "focus:outline-none focus-visible:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--ui-ring)]",
     "disabled:opacity-50 disabled:cursor-not-allowed",
     SIZE_CLASSES[size],

@@ -49,7 +49,7 @@ export function PowerSystemImageGallery({
                 </button>
               </div>
             ) : (
-              <div>
+              <div className="t-reveal-in">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={img.url}

@@ -41,7 +41,7 @@ export function DropdownMenuContent({
       sideOffset={sideOffset}
       align={align}
       className={mergeClassName(
-        "z-50 min-w-56 w-60 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 shadow-xl ui-scrollbar overflow-y-auto origin-(--transform-origin) transition-[opacity,transform] duration-120 data-starting-style:opacity-0 data-starting-style:scale-96 data-ending-style:opacity-0 data-ending-style:scale-96 motion-reduce:transition-none focus:outline-none",
+        "t-dropdown-surface z-50 min-w-56 w-60 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 shadow-xl ui-scrollbar overflow-y-auto origin-(--transform-origin) focus:outline-none",
         className
       )}
       {...props}

@@ -27,6 +27,7 @@ export {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogViewport,
   Modal,
   type DialogContentProps,
   type DialogMaxWidth,
@@ -48,3 +49,8 @@ export {
   type SelectOptionItem,
   type SelectProps,
 } from "./Select";
+export {
+  SlidingTabs,
+  type SlidingTabOption,
+  type SlidingTabsProps,
+} from "./SlidingTabs";

@@ -213,7 +213,7 @@ export function CustomMultiSelect({
     >
       {/* Trigger Button */}
       <div
-        className={`w-full flex items-center justify-between text-left rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:border-[var(--border-strong)] transition-all shadow-2xs ${
+        className={`w-full flex items-center justify-between text-left rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:border-[var(--border-strong)] transition-[border-color,background-color] duration-200 shadow-2xs ${
           compact
             ? "px-3 py-1.5 text-xs font-medium"
             : "px-3.5 py-2.5 text-xs font-medium"
@@ -273,9 +273,10 @@ export function CustomMultiSelect({
             className="p-0.5 cursor-pointer text-[var(--text-muted)]"
           >
             <svg
-              className={`w-4 h-4 transition-transform duration-200 ${
-                isOpen ? "rotate-180 text-[var(--accent)]" : ""
+              className={`t-acc-chevron w-4 h-4 ${
+                isOpen ? "text-[var(--accent)]" : ""
               }`}
+              data-open={isOpen ? "true" : "false"}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -285,6 +286,7 @@ export function CustomMultiSelect({
                 strokeLinejoin="round"
                 strokeWidth={2}
                 d="M19 9l-7 7-7-7"
+                vectorEffect="non-scaling-stroke"
               />
             </svg>
           </button>
@@ -299,7 +301,7 @@ export function CustomMultiSelect({
           role="listbox"
           aria-multiselectable="true"
           aria-labelledby={selectId}
-          className="absolute z-50 left-0 right-0 mt-1.5 max-h-80 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-main)] shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-100 min-w-[260px]"
+          className="t-dropdown-in absolute z-50 left-0 right-0 mt-1.5 max-h-80 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-main)] shadow-2xl overflow-hidden flex flex-col min-w-[260px]"
         >
           {/* Top Control Bar: Search + Match Mode Toggle */}
           <div className="p-2 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-1.5">

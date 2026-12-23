@@ -174,7 +174,7 @@ export function StoryDetailClient({
         {/* Q&A Archive Action Card */}
         <Link
           href={`/browse?ifRoute=${story.slug}`}
-          className="group p-5 sm:p-7 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)] transition-all flex flex-col justify-between space-y-4"
+          className="group p-5 sm:p-7 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)] transition-[color,background-color,border-color,box-shadow,filter] duration-200 flex flex-col justify-between space-y-4"
         >
           <div className="space-y-3">
             <div className="w-10 h-10 rounded-lg bg-[var(--accent-bg)] border border-[var(--accent-border)] text-[var(--accent-text)] flex items-center justify-center">
@@ -208,7 +208,7 @@ export function StoryDetailClient({
         {story.supplements.length > 0 ? (
           <Link
             href={supplementsHref}
-            className="group p-5 sm:p-7 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)] transition-all flex flex-col justify-between space-y-4"
+            className="group p-5 sm:p-7 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)] transition-[color,background-color,border-color,box-shadow,filter] duration-200 flex flex-col justify-between space-y-4"
           >
             <div className="space-y-3">
               <div className="w-10 h-10 rounded-lg bg-[var(--accent-bg)] border border-[var(--accent-border)] text-[var(--accent-text)] flex items-center justify-center">

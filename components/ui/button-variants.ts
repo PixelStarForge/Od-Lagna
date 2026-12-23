@@ -36,7 +36,8 @@ export function buttonVariants({
   className?: string;
 } = {}): string {
   return cn(
-    "inline-flex items-center justify-center border font-medium transition-colors cursor-pointer select-none whitespace-nowrap",
+    "t-press inline-flex items-center justify-center border font-medium cursor-pointer select-none whitespace-nowrap",
+    size === "icon" && "t-press--icon",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ui-ring)] focus-visible:border-[var(--accent)]",
     "disabled:opacity-45 disabled:pointer-events-none data-disabled:opacity-45 data-disabled:pointer-events-none",
     VARIANT_CLASSES[variant],

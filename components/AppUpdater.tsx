@@ -128,8 +128,8 @@ export function AppUpdater() {
   return (
     <aside
       aria-label="Application update announcement"
-      className={`fixed bottom-5 right-5 z-50 max-w-sm w-[calc(100vw-2.5rem)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/98 backdrop-blur-md shadow-xl p-4 sm:p-5 transition-all duration-300 ease-out transform ${
-        visible ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-4 scale-95"
+      className={`t-toast fixed bottom-5 right-5 z-50 max-w-sm w-[calc(100vw-2.5rem)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/98 backdrop-blur-md shadow-xl p-4 sm:p-5 ${
+        visible ? "is-open" : ""
       }`}
     >
       {/* Header */}
@@ -181,7 +181,7 @@ export function AppUpdater() {
       </div>
 
       {/* Title */}
-      <h3 className="font-bold text-sm text-[var(--text-main)] mt-2">
+      <h3 key={updateInfo.status} className="t-text-in font-bold text-sm text-[var(--text-main)] mt-2">
         {updateInfo.status === "available" && `Od-Lagna v${updateInfo.version}`}
         {updateInfo.status === "downloading" && `Downloading v${updateInfo.version}`}
         {updateInfo.status === "installing" && "Installing Update"}
@@ -210,13 +210,22 @@ export function AppUpdater() {
             </span>
           </div>
 
-          <div className="h-1.5 w-full bg-[var(--bg-elevated)] rounded-full overflow-hidden border border-[var(--border-subtle)]">
-            <div
-              className="h-full bg-[var(--accent-solid)] rounded-full transition-all duration-300 ease-out shadow-xs"
-              style={{
-                width: updateInfo.progressPercent > 0 ? `${updateInfo.progressPercent}%` : "25%",
-              }}
-            />
+          <div
+            className="t-progress h-1.5 w-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)]"
+            role="progressbar"
+            aria-label="Download progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={updateInfo.progressPercent > 0 ? updateInfo.progressPercent : undefined}
+          >
+            {updateInfo.progressPercent > 0 ? (
+              <div
+                className="t-progress-fill bg-[var(--accent-solid)] shadow-xs"
+                style={{ "--value": Math.max(0, Math.min(1, updateInfo.progressPercent / 100)) } as React.CSSProperties}
+              />
+            ) : (
+              <div className="t-progress-sweep bg-[var(--accent-solid)]" />
+            )}
           </div>
         </div>
       )}

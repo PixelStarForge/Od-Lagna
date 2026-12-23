@@ -47,7 +47,7 @@ export function TwitterShortStoryCard({
     <Card
       id={`story-${story.id}`}
       padding="md"
-      className={`group relative transition-all shadow-xs space-y-4 ${
+      className={`group relative transition-[border-color] duration-200 shadow-xs space-y-4 ${
         isHighlighted
           ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/30"
           : "hover:border-[var(--border-strong)]"
@@ -94,10 +94,10 @@ export function TwitterShortStoryCard({
               <Link
                 href={`/twitter-short-stories?id=${story.id}`}
                 title="Open dedicated page for this short story"
-                className="text-xs font-semibold px-2 py-0.5 rounded border border-transparent hover:border-[var(--border-subtle)] bg-transparent hover:bg-[var(--bg-elevated)] text-[var(--accent)] hover:text-[var(--accent-hover)] transition-all inline-flex items-center gap-0.5 sm:gap-1"
+                className="t-learn text-xs font-semibold px-2 py-0.5 rounded border border-transparent hover:border-[var(--border-subtle)] bg-transparent hover:bg-[var(--bg-elevated)] text-[var(--accent)] hover:text-[var(--accent-hover)] transition-[color,background-color,border-color] duration-200 inline-flex items-center gap-0.5 sm:gap-1"
               >
                 <span>Full View</span>
-                <span>→</span>
+                <span className="t-learn-arrow" aria-hidden="true">→</span>
               </Link>
             )}
 
@@ -109,12 +109,16 @@ export function TwitterShortStoryCard({
               className="font-mono text-xs sm:text-sm text-[var(--text-muted)] hover:text-[var(--text-main)] px-1.5 sm:px-2 py-0.5 rounded hover:bg-[var(--bg-elevated)] transition-colors inline-flex items-center gap-1 cursor-pointer font-medium"
             >
               <span>#{story.id}</span>
-              {isCopied ? (
-                <span className="text-xs text-[var(--verified-text)] font-sans font-semibold">copied</span>
-              ) : (
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <span className="t-copy-swap" data-state={isCopied ? "copied" : "idle"}>
+                <svg className="t-copy-icon w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
                 </svg>
+                <svg className="t-copy-check w-3.5 h-3.5 text-[var(--verified-text)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                </svg>
+              </span>
+              {isCopied && (
+                <span className="t-text-in text-xs text-[var(--verified-text)] font-sans font-semibold">copied</span>
               )}
             </button>
           </div>

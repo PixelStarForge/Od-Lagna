@@ -248,7 +248,7 @@ export function ContributeClient({
             return (
               <div
                 key={`${c.username}-${index}`}
-                className="p-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] transition-all flex flex-col justify-between gap-4 shadow-2xs"
+                className="p-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] transition-[color,background-color,border-color,box-shadow,filter] duration-200 flex flex-col justify-between gap-4 shadow-2xs"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">

@@ -92,7 +92,7 @@ export function ContributionTemplates() {
         return (
           <div
             key={item.id}
-            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4 transition-all hover:border-[var(--border-strong)]"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4 transition-[border-color] duration-200 hover:border-[var(--border-strong)]"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
@@ -108,20 +108,19 @@ export function ContributionTemplates() {
                 <button
                   type="button"
                   onClick={() => handleCopy(item.id, item.template)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-mono font-medium rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-main)] transition-colors cursor-pointer"
+                  className="t-press inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-mono font-medium rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-main)] cursor-pointer"
                 >
-                  {isCopied ? (
-                    <span className="text-[var(--verified-text)] font-semibold">
-                      ✓ Copied to Clipboard
-                    </span>
-                  ) : (
-                    <>
-                      <svg className="w-3.5 h-3.5 text-[var(--text-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-                      </svg>
-                      <span>Copy Template</span>
-                    </>
-                  )}
+                  <span className="t-copy-swap" data-state={isCopied ? "copied" : "idle"}>
+                    <svg className="t-copy-icon w-3.5 h-3.5 text-[var(--text-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                    </svg>
+                    <svg className="t-copy-check w-3.5 h-3.5 text-[var(--verified-text)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                    </svg>
+                  </span>
+                  <span key={isCopied ? "copied" : "idle"} className={`t-text-in ${isCopied ? "text-[var(--verified-text)] font-semibold" : ""}`}>
+                    {isCopied ? "Copied to Clipboard" : "Copy Template"}
+                  </span>
                 </button>
 
                 <a

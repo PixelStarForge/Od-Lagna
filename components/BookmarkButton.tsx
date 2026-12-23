@@ -36,7 +36,7 @@ export function BookmarkButton({
       onClick={handleClick}
       aria-label={bookmarked ? `Remove #${id} from saved bookmarks` : `Save #${id} to bookmarks`}
       title={bookmarked ? "Remove from bookmarks" : "Save to bookmarks"}
-      className={`group relative inline-flex items-center justify-center gap-1.5 rounded-lg border transition-all duration-150 cursor-pointer active:scale-92 focus-visible:outline-2 focus-visible:outline-[var(--accent)] h-auto ${
+      className={`t-press t-press--icon group relative inline-flex items-center justify-center gap-1.5 rounded-lg border cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)] h-auto ${
         isSmall
           ? "px-1.5 py-1 text-xs"
           : "px-2 py-1 sm:px-2.5 sm:py-1.5 text-xs sm:text-sm"
@@ -48,7 +48,10 @@ export function BookmarkButton({
     >
       <ToggleIcon>
         <svg
-          className={`${isSmall ? "w-3.5 h-3.5" : "w-4 h-4"} shrink-0 transition-transform group-hover:scale-110`}
+          key={bookmarked ? "saved" : "unsaved"}
+          className={`${isSmall ? "w-3.5 h-3.5" : "w-4 h-4"} shrink-0 transition-transform duration-150 group-hover:scale-110 ${
+            bookmarked ? "t-bookmark-pop" : ""
+          }`}
           fill={bookmarked ? "currentColor" : "none"}
           stroke="currentColor"
           viewBox="0 0 24 24"

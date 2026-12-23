@@ -5,7 +5,7 @@ import { usePreferences, ThemeMode } from "../lib/preferences";
 import { SpoilerControls } from "./SpoilerControls";
 import { useIsApp } from "../lib/is-app";
 import type { Update, DownloadEvent } from "@tauri-apps/plugin-updater";
-import { Badge, Button, Modal } from "./ui";
+import { Badge, Button, Modal, SlidingTabs } from "./ui";
 
 export function SettingsModal() {
   const { isSettingsOpen, setIsSettingsOpen, theme, setTheme } = usePreferences();
@@ -148,23 +148,20 @@ export function SettingsModal() {
             </h3>
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
-            {(["light", "dark", "system"] as ThemeMode[]).map((mode) => (
-              <Button
-                key={mode}
-                variant={theme === mode ? "subtle" : "secondary"}
-                size="sm"
-                onClick={() => setTheme(mode)}
-                className={
-                  theme === mode
-                    ? "border-[var(--accent)] bg-[var(--accent-bg)] text-[var(--accent-text)] font-semibold capitalize"
-                    : "text-[var(--text-muted)] font-medium capitalize"
-                }
-              >
-                {mode === "system" ? "System Auto" : mode}
-              </Button>
-            ))}
-          </div>
+          <SlidingTabs
+            ariaLabel="Appearance theme"
+            fullWidth
+            value={theme}
+            onChange={setTheme}
+            options={[
+              { value: "light" as ThemeMode, label: "Light" },
+              { value: "dark" as ThemeMode, label: "Dark" },
+              { value: "system" as ThemeMode, label: "System Auto" },
+            ]}
+            className="p-1 rounded-xl border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+            pillClassName="border-[var(--accent-border)] bg-[var(--bg-surface)]"
+            tabClassName="py-1.5 text-xs"
+          />
         </section>
 
         {/* Section 3: In-App Updates (Desktop / Mobile App only) */}
@@ -217,10 +214,17 @@ export function SettingsModal() {
                 )}
               </div>
               {updateProgress !== null && isUpdating && (
-                <div className="w-full bg-[var(--bg-surface)] rounded-full h-1.5 overflow-hidden border border-[var(--border-subtle)]">
+                <div
+                  className="t-progress w-full bg-[var(--bg-surface)] h-1.5 border border-[var(--border-subtle)]"
+                  role="progressbar"
+                  aria-label="Update download progress"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(updateProgress)}
+                >
                   <div
-                    className="bg-[var(--accent-solid)] h-full transition-all duration-300"
-                    style={{ width: `${updateProgress}%` }}
+                    className="t-progress-fill bg-[var(--accent-solid)]"
+                    style={{ "--value": Math.max(0, Math.min(1, updateProgress / 100)) } as React.CSSProperties}
                   />
                 </div>
               )}

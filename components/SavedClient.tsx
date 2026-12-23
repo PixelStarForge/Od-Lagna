@@ -110,7 +110,7 @@ function PaginationNav({
               type="button"
               onClick={() => onPageChange(item)}
               aria-current={currentPage === item ? "page" : undefined}
-              className={`w-8 h-8 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-all shadow-2xs ${
+              className={`t-pager-btn w-8 h-8 rounded-lg text-xs font-mono font-semibold cursor-pointer shadow-2xs ${
                 currentPage === item
                   ? "bg-[var(--accent)] text-white font-bold"
                   : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -514,7 +514,7 @@ export function SavedClient({
 
   if (!mounted) {
     return (
-      <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-12 animate-pulse space-y-6">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-12 t-skel-pulse space-y-6">
         <div className="h-10 bg-[var(--bg-elevated)] rounded-lg w-1/3"></div>
         <div className="h-20 bg-[var(--bg-elevated)] rounded-xl"></div>
         <div className="h-40 bg-[var(--bg-elevated)] rounded-xl"></div>
@@ -526,7 +526,7 @@ export function SavedClient({
     <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-6 sm:py-10 space-y-6 sm:space-y-8">
       {/* Toast Feedback Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[var(--text-main)] shadow-xl text-sm font-medium animate-in fade-in slide-in-from-bottom-4 duration-200">
+        <div className="t-toast-in fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[var(--text-main)] shadow-xl text-sm font-medium">
           <svg className="w-5 h-5 text-[var(--accent)] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
           </svg>
@@ -688,7 +688,7 @@ export function SavedClient({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Filter saved by keyword or #ID..."
-                  className="w-full pl-9 pr-8 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs sm:text-sm text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-2 focus:outline-[var(--accent)] transition-all"
+                  className="w-full pl-9 pr-8 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs sm:text-sm text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-2 focus:outline-[var(--accent)] transition-[border-color,background-color] duration-200"
                 />
                 {searchQuery && (
                   <button
@@ -813,7 +813,7 @@ export function SavedClient({
 
             {/* Active Selected Options in Bubbles / Chips */}
             {hasActiveFilters && (
-              <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-[var(--border-subtle)] animate-in fade-in duration-150">
+              <div className="t-chip-in flex flex-wrap items-center gap-1.5 pt-3 border-t border-[var(--border-subtle)]">
                 <span className="text-xs font-mono font-medium text-[var(--text-muted)] mr-1">
                   Active:
                 </span>

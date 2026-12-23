@@ -210,7 +210,7 @@ export function AnimeSearchModal({
           const el = document.getElementById(`comment-${comment.id}`);
           if (el) {
             el.scrollIntoView({ behavior: "smooth", block: "center" });
-            el.classList.add("ring-2", "ring-[var(--accent)]", "transition-all");
+            el.classList.add("ring-2", "ring-[var(--accent)]", "transition-shadow");
             setTimeout(() => {
               el.classList.remove("ring-2", "ring-[var(--accent)]");
             }, 2500);
@@ -358,7 +358,7 @@ export function AnimeSearchModal({
         )}
 
         {/* Results List */}
-        <div ref={listRef} className="overflow-y-auto ui-scrollbar max-h-[55vh] p-2 space-y-1.5 divide-y divide-[var(--border-subtle)]">
+        <div ref={listRef} className="ui-search-results-scroll overflow-y-auto ui-scrollbar p-2 space-y-1.5 divide-y divide-[var(--border-subtle)]">
           {searchResults.length > 0 ? (
             searchResults.map((comment, index) => {
               const isSelected = index === selectedIndex;
@@ -368,7 +368,7 @@ export function AnimeSearchModal({
                   data-result-index={index}
                   onClick={() => handleSelectComment(comment)}
                   onMouseEnter={() => setSelectedIndex(index)}
-                  className={`p-3 rounded-xl transition-all cursor-pointer space-y-1.5 ${
+                  className={`p-3 rounded-xl transition-[color,background-color,border-color,box-shadow,filter] duration-200 cursor-pointer space-y-1.5 ${
                     isSelected
                       ? "bg-[var(--accent-bg)] border border-[var(--accent-border)] shadow-xs"
                       : "hover:bg-[var(--bg-elevated)] border border-transparent"

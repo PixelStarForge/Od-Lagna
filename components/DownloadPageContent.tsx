@@ -201,7 +201,7 @@ export function DownloadPageContent() {
       </div>
 
       {/* Auto-detected Primary Download Card */}
-      <div className="p-6 sm:p-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] transition-all shadow-xs relative overflow-hidden">
+      <div className="p-6 sm:p-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] transition-[color,background-color,border-color,box-shadow,filter] duration-200 shadow-xs relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
@@ -253,7 +253,7 @@ export function DownloadPageContent() {
             return (
               <div
                 key={p.id}
-                className={`p-5 rounded-xl border transition-all flex flex-col justify-between gap-4 ${
+                className={`p-5 rounded-xl border transition-[color,background-color,border-color,box-shadow,filter] duration-200 flex flex-col justify-between gap-4 ${
                   isDetected
                     ? "border-[var(--accent-border)] bg-[var(--accent-bg)]/25"
                     : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"

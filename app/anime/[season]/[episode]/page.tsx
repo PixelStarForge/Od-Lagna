@@ -179,7 +179,7 @@ function EpisodePagination({
                 key={`ep-${position}-${item}`}
                 href={`/anime/${seasonId}/${item}`}
                 title={`Episode ${item}`}
-                className="w-8 h-8 rounded-lg text-xs font-mono font-semibold border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)] transition-all shadow-2xs flex items-center justify-center"
+                className="w-8 h-8 rounded-lg text-xs font-mono font-semibold border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)] transition-[color,background-color,border-color,box-shadow,filter] duration-200 shadow-2xs flex items-center justify-center"
               >
                 {item}
               </Link>

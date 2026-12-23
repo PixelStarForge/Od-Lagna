@@ -22,7 +22,7 @@ export function cardVariants({
   return cn(
     "rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)]",
     interactive &&
-      "transition-all hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)]",
+      "transition-[border-color,background-color] duration-200 hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)]",
     PADDING_CLASSES[padding],
     className
   );
