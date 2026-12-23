@@ -27,7 +27,6 @@ export {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogViewport,
   Modal,
   type DialogContentProps,
   type DialogMaxWidth,

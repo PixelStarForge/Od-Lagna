@@ -351,11 +351,16 @@ html, body {
 }
 
 /* On very short viewports (phone landscape or software keyboard open), let the
-   outer DialogViewport scroll the full modal so headers/footers are never trapped. */
+   dialog surface itself scroll so headers and footers are never trapped offscreen. */
 @media (max-height: 520px) {
   .ui-modal-dialog,
   .ui-modal-dialog--top {
-    max-height: none;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ui-modal-body {
+    flex: 0 0 auto;
+    overflow: visible;
   }
 }
 
