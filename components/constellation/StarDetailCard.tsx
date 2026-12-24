@@ -131,7 +131,7 @@ export function StarDetailCard({ target, onClose }: StarDetailCardProps) {
               <button
                 type="button"
                 onClick={handleReveal}
-                className="w-full py-1.5 px-3 text-xs font-semibold rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] transition-colors cursor-pointer"
+                className="w-full py-1.5 px-3 text-xs font-semibold rounded-lg bg-[var(--accent-solid)] text-white hover:bg-[var(--accent-solid-hover)] transition-colors cursor-pointer"
               >
                 Click to Reveal Character Connection
               </button>

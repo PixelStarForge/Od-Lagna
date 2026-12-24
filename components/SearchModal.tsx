@@ -27,6 +27,7 @@ import {
   parseAdvancedQuery,
 } from "../lib/advanced-search";
 import { BookmarkButton } from "./BookmarkButton";
+import { CustomSelect, type SelectOption } from "./CustomSelect";
 import { Badge, Modal } from "./ui";
 
 type SearchCategoryFilter =
@@ -656,6 +657,30 @@ export function SearchModal() {
     }
   };
 
+  const powerCategoryOptions = useMemo<SelectOption[]>(
+    () => [
+      { value: "all", label: "All Power System Categories" },
+      ...POWER_SYSTEM_CATEGORIES.map((c) => ({ value: c.slug, label: c.name })),
+    ],
+    []
+  );
+
+  const arcFilterOptions = useMemo<SelectOption[]>(
+    () => [
+      { value: "all", label: "All Allowed Arcs" },
+      { value: "general", label: "General / No Spoilers" },
+      ...CANON_ARCS.filter((a) => a.order <= spoilerArc).map((a) => ({
+        value: a.slug,
+        label: `Arc ${a.order}: ${a.name}`,
+      })),
+      ...IF_ROUTES.filter((r) => allowedIfRoutes.includes(r.slug)).map((r) => ({
+        value: r.slug,
+        label: r.name,
+      })),
+    ],
+    [spoilerArc, allowedIfRoutes]
+  );
+
   let currentItemOffset = 0;
 
   return (
@@ -664,23 +689,23 @@ export function SearchModal() {
       onOpenChange={setIsSearchOpen}
       align="top"
       maxWidth="2xl"
-      ariaLabel="Command Palette Search"
+      ariaLabel="Search Archive"
       hideCloseButton
-      bodyClassName="flex flex-col min-h-0 overflow-hidden"
+      contentClassName="overflow-visible"
+      bodyClassName="flex flex-col min-h-0 overflow-visible"
       onContentKeyDown={handleKeyDown}
       footer={
-        <div className="w-full flex items-center justify-between text-xs text-[var(--text-muted)] font-mono font-medium">
+        <div className="hidden sm:flex w-full items-center justify-between text-xs text-[var(--text-muted)] font-mono font-medium">
           <div className="flex items-center gap-3">
             <span>↑↓ Navigate</span>
             <span>↵ Select</span>
             <span>ESC Close</span>
           </div>
-          <span>Multi-Token &amp; Fuzzy Search</span>
         </div>
       }
     >
         {/* Search Input Bar */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] shrink-0">
+        <div className="flex items-center gap-3 px-4 py-3.5 rounded-t-2xl border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] shrink-0">
           <svg className="w-5 h-5 text-[var(--text-muted)] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
@@ -735,7 +760,7 @@ export function SearchModal() {
 
         {/* Collapsible Advanced Search Panel */}
         {showAdvanced && (
-          <div className="t-panel-in-top px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-3 shrink-0">
+          <div className="relative z-20 t-panel-in-top px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-3 shrink-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap gap-1.5">
                 {(
@@ -818,44 +843,34 @@ export function SearchModal() {
 
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {categoryFilter === "power-system" && (
-                <select
-                  value={powerCategoryFilter}
-                  onChange={(e) => {
-                    setPowerCategoryFilter(e.target.value as PowerSystemCategorySlug | "all");
-                    setSelectedIndex(0);
-                  }}
-                  className="px-2.5 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] text-xs"
-                >
-                  <option value="all">All Power System Categories</option>
-                  {POWER_SYSTEM_CATEGORIES.map((c) => (
-                    <option key={c.slug} value={c.slug}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                <div className="w-full sm:w-56">
+                  <CustomSelect
+                    value={powerCategoryFilter}
+                    onChange={(val) => {
+                      setPowerCategoryFilter(val as PowerSystemCategorySlug | "all");
+                      setSelectedIndex(0);
+                    }}
+                    options={powerCategoryOptions}
+                    ariaLabel="Filter by power system category"
+                    compact
+                    showSearch={false}
+                  />
+                </div>
               )}
 
-              <select
-                value={arcFilter}
-                onChange={(e) => {
-                  setArcFilter(e.target.value);
-                  setSelectedIndex(0);
-                }}
-                className="px-2.5 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] text-xs"
-              >
-                <option value="all">All Allowed Arcs</option>
-                <option value="general">General / No Spoilers</option>
-                {CANON_ARCS.filter((a) => a.order <= spoilerArc).map((a) => (
-                  <option key={a.slug} value={a.slug}>
-                    Arc {a.order}: {a.name}
-                  </option>
-                ))}
-                {IF_ROUTES.filter((r) => allowedIfRoutes.includes(r.slug)).map((r) => (
-                  <option key={r.slug} value={r.slug}>
-                    {r.name}
-                  </option>
-                ))}
-              </select>
+              <div className="w-full sm:w-64">
+                <CustomSelect
+                  value={arcFilter}
+                  onChange={(val) => {
+                    setArcFilter(val);
+                    setSelectedIndex(0);
+                  }}
+                  options={arcFilterOptions}
+                  ariaLabel="Filter by arc"
+                  compact
+                  showSearch={arcFilterOptions.length > 10}
+                />
+              </div>
 
               <label className="inline-flex items-center gap-1.5 cursor-pointer text-[var(--text-muted)] ml-auto">
                 <input

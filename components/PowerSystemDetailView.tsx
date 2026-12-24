@@ -297,7 +297,7 @@ export function PowerSystemDetailView({
                         if (ok) setEditingSummary(false);
                       }}
                     >
-                      {inlineSaving ? "Saving..." : "Save to D1"}
+                      {inlineSaving ? "Saving..." : "Save Changes"}
                     </Button>
                   </div>
                 </div>
@@ -574,7 +574,7 @@ export function PowerSystemDetailView({
                                 if (ok) setInlineSecId(null);
                               }}
                             >
-                              {inlineSaving ? "Saving..." : "Save to D1"}
+                              {inlineSaving ? "Saving..." : "Save Changes"}
                             </Button>
                           </div>
                         </div>

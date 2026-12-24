@@ -44,12 +44,6 @@ export default function AnimeCatalogPage() {
 
       {/* Hero Header */}
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)]">
-            Author Live-Tweets On Anime Episodes
-          </span>
-        </div>
-
         <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-main)]">
           Anime Episode Commentary
         </h1>

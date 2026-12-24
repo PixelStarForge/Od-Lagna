@@ -187,10 +187,6 @@ export function DownloadPageContent() {
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-12 sm:space-y-16">
       {/* Header / Hero */}
       <div className="text-center space-y-4 max-w-3xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-          <span>Offline Canon Archive</span>
-        </div>
         <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[var(--text-main)]">
           Download Od-Lagna
         </h1>

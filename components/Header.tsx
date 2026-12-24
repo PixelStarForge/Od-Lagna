@@ -91,12 +91,12 @@ export function Header() {
   const isMoreActive = pathname === "/about" || pathname === "/contribute" || isGuideActive;
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[var(--border-subtle)] bg-[var(--bg-main)]/95 backdrop-blur-none transition-colors">
+    <header className="fixed top-0 inset-x-0 z-40 w-full pt-[env(safe-area-inset-top,0px)] border-b border-[var(--border-subtle)] bg-[var(--bg-main)]/95 backdrop-blur-none transition-colors">
       <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Logo and Brand */}
         <div className="flex items-center gap-2 sm:gap-3 xl:gap-5 shrink-0">
           <Link href="/" aria-label="Od-Lagna Home" className="group flex items-center gap-2 text-decoration-none shrink-0">
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--accent)] text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-xs group-hover:bg-[var(--accent-hover)] transition-colors">
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--accent-solid)] text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-xs group-hover:bg-[var(--accent-solid-hover)] transition-colors">
               Ω
             </span>
             <div className="hidden sm:flex flex-col">
@@ -104,7 +104,7 @@ export function Header() {
                 Od-Lagna
               </span>
               <span className="text-xs uppercase font-mono tracking-wider text-[var(--text-muted)] font-medium hidden xl:inline">
-                Re:Zero Q&amp;A Archive
+                Re:Zero Lore Archive
               </span>
             </div>
           </Link>

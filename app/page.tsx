@@ -10,7 +10,7 @@ import {
 import { getAnimeCatalog } from "../lib/anime-loader";
 import { SearchHeroButton } from "../components/SearchHeroButton";
 import { HomeDownloadSection } from "../components/HomeDownloadSection";
-import { Badge, buttonVariants } from "../components/ui";
+import { buttonVariants } from "../components/ui";
 
 export default function HomePage() {
   const stats = getContentStats();
@@ -27,18 +27,13 @@ export default function HomePage() {
     <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-10 sm:py-16 space-y-16">
       {/* Hero Section */}
       <section className="text-center max-w-3xl mx-auto space-y-6">
-        <Badge variant="accent" size="md" className="font-mono font-medium">
-          <span>Answers of Od-Lagna</span>
-        </Badge>
-
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[var(--text-main)]">
-          Every Tappei Q&amp;A. <br />
+          Every Re:Zero Lore. <br />
           <span className="text-[var(--accent)] italic">One Searchable Archive.</span>
         </h1>
 
         <p className="text-base sm:text-lg text-[var(--text-muted)] max-w-2xl mx-auto leading-relaxed">
-          Od-Lagna indexes every public statement, event interview, and Twitter Q&amp;A given by Re:Zero author{" "}
-          <strong className="text-[var(--text-main)] font-semibold">Tappei Nagatsuki</strong>, with granular spoiler cutoff controls.
+          Od-Lagna brings together author <strong className="text-[var(--text-main)] font-semibold">Tappei Nagatsuki</strong>&apos;s Q&amp;As, anime live-tweets, character dossiers, relationships, power systems, world timeline, and side stories — all with granular spoiler controls.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -46,7 +41,7 @@ export default function HomePage() {
             href="/browse"
             className={buttonVariants({ variant: "primary", size: "lg" })}
           >
-            Browse Archive Index
+            Browse Archive
           </Link>
           <SearchHeroButton />
         </div>
@@ -56,14 +51,14 @@ export default function HomePage() {
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
-            Live Archive Metrics
+            Archive Overview
           </h2>
           <span className="text-xs font-mono text-[var(--text-muted)]">Updated at build time</span>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           <div className="p-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-            <p className="text-xs font-mono font-semibold text-[var(--text-muted)] uppercase">Total Indexed</p>
+            <p className="text-xs font-mono font-semibold text-[var(--text-muted)] uppercase">Q&amp;As &amp; Trivia</p>
             <p className="text-3xl font-extrabold text-[var(--text-main)] mt-1 font-mono">
               {stats.totalCount}
             </p>
@@ -114,7 +109,7 @@ export default function HomePage() {
           </div>
           <div className="space-y-1">
             <h3 className="text-lg font-bold text-[var(--text-main)]">
-              Archive Initialized &amp; Ready for Ingestion
+              No Entries Available Yet
             </h3>
             <p className="text-sm text-[var(--text-muted)] leading-relaxed">
               The Od-Lagna engine, spoiler filtration system, and search indices are active with 0 placeholder entries.

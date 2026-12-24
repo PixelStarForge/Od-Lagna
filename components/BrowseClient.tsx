@@ -1155,10 +1155,10 @@ export function BrowseClient({
 
               {selectedCharacters.length > 1 && (
                 <span
-                  title={characterMatchMode === "all" ? "Matching all selected characters (AND)" : "Matching any selected character (OR)"}
+                  title={characterMatchMode === "all" ? "Matches all selected characters" : "Matches any selected character"}
                   className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold"
                 >
-                  Chars: {characterMatchMode.toUpperCase()}
+                  Chars: {characterMatchMode === "all" ? "Match All" : "Match Any"}
                 </span>
               )}
 
@@ -1182,10 +1182,10 @@ export function BrowseClient({
 
               {selectedTopics.length > 1 && (
                 <span
-                  title={topicMatchMode === "all" ? "Matching all selected topics (AND)" : "Matching any selected topic (OR)"}
+                  title={topicMatchMode === "all" ? "Matches all selected topics" : "Matches any selected topic"}
                   className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold"
                 >
-                  Topics: {topicMatchMode.toUpperCase()}
+                  Topics: {topicMatchMode === "all" ? "Match All" : "Match Any"}
                 </span>
               )}
 

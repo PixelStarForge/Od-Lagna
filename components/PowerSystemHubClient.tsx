@@ -73,9 +73,6 @@ export function PowerSystemHubClient({
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-6">
         <div className="space-y-2 max-w-3xl">
-          <Badge variant="accent" size="xs" className="font-mono uppercase tracking-wider">
-            World Mechanics Codex
-          </Badge>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-main)]">
             Power System
           </h1>

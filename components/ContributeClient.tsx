@@ -107,10 +107,6 @@ export function ContributeClient({
       {/* Hero + GitHub Issues Banner Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 xl:gap-8 items-stretch border-b border-[var(--border-subtle)] pb-8 sm:pb-10">
         <div className="xl:col-span-7 space-y-4 flex flex-col justify-center">
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-muted)] w-fit">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-            <span>Submissions &amp; Corrections</span>
-          </div>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[var(--text-main)] font-sans">
             Contribute to the Archive
           </h1>

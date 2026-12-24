@@ -3,6 +3,12 @@
 import React, { useEffect, useState, useRef } from "react";
 import type { Update, DownloadEvent } from "@tauri-apps/plugin-updater";
 import { isApp } from "../lib/is-app";
+import {
+  checkLatestMobileRelease,
+  getMobileAppPlatform,
+  openExternalReleaseUrl,
+  type MobilePlatform,
+} from "../lib/app-updater-utils";
 
 interface UpdateState {
   version: string;
@@ -12,6 +18,8 @@ interface UpdateState {
   downloadedBytes: number;
   totalBytes: number;
   errorMessage?: string;
+  manualDownloadUrl?: string;
+  mobilePlatform?: MobilePlatform;
 }
 
 export function AppUpdater() {
@@ -27,6 +35,33 @@ export function AppUpdater() {
 
     async function checkUpdates() {
       try {
+        const mobilePlatform = getMobileAppPlatform();
+        if (mobilePlatform) {
+          // tauri-plugin-updater does not support in-place updates on iOS/Android
+          let currentVersion = process.env.NEXT_PUBLIC_APP_VERSION || "0.0.0";
+          try {
+            const { getVersion } = await import("@tauri-apps/api/app");
+            currentVersion = await getVersion();
+          } catch {}
+          const release = await checkLatestMobileRelease(currentVersion, mobilePlatform);
+          if (!mounted || !release) return;
+          setUpdateInfo({
+            version: release.version,
+            body:
+              mobilePlatform === "ios"
+                ? `A newer .ipa (v${release.version}) is available on GitHub Releases. Sideloaded iOS apps can't update in place.`
+                : `A newer .apk (v${release.version}) is available on GitHub Releases.`,
+            status: "available",
+            progressPercent: 0,
+            downloadedBytes: 0,
+            totalBytes: 0,
+            manualDownloadUrl: release.downloadUrl,
+            mobilePlatform,
+          });
+          requestAnimationFrame(() => setVisible(true));
+          return;
+        }
+
         const { check } = await import("@tauri-apps/plugin-updater");
         const update = await check();
         if (!mounted) return;
@@ -59,6 +94,10 @@ export function AppUpdater() {
   }, []);
 
   const handleUpdate = async () => {
+    if (updateInfo?.manualDownloadUrl) {
+      await openExternalReleaseUrl(updateInfo.manualDownloadUrl);
+      return;
+    }
     if (!updateRef.current) return;
     const update = updateRef.current;
 
@@ -275,7 +314,13 @@ export function AppUpdater() {
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
               </svg>
-              <span>Update Now</span>
+              <span>
+                {updateInfo.manualDownloadUrl
+                  ? updateInfo.mobilePlatform === "ios"
+                    ? "Download .ipa"
+                    : "Download .apk"
+                  : "Update Now"}
+              </span>
             </button>
           </>
         )}

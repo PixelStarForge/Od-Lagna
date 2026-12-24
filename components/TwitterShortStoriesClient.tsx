@@ -339,7 +339,7 @@ export function TwitterShortStoriesClient({ stories: baseStories }: TwitterShort
             <div className="pt-2 flex items-center justify-center gap-3">
               <Link
                 href="/twitter-short-stories"
-                className="px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] transition-colors shadow-xs"
+                className="px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--accent-solid)] text-white hover:bg-[var(--accent-solid-hover)] transition-colors shadow-xs"
               >
                 ← Back to All Short Stories
               </Link>
@@ -372,7 +372,7 @@ export function TwitterShortStoriesClient({ stories: baseStories }: TwitterShort
 
             <Link
               href="/twitter-short-stories"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] hover:border-[var(--text-muted)] text-[var(--text-main)] transition-colors text-xs sm:text-sm font-medium"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] hover:border-[var(--text-muted)] text-[var(--text-main)] transition-colors text-xs sm:text-sm font-medium shrink-0 whitespace-nowrap"
             >
               <span>←</span>
               <span>Back to All Short Stories</span>

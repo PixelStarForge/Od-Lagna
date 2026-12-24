@@ -221,11 +221,6 @@ export function PowerSystemCategoryClient({
       {/* Category Hero */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-2 max-w-3xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="accent" size="xs" className="font-mono">
-              Category {String(categoryMeta.order).padStart(2, "0")}
-            </Badge>
-          </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-main)]">
             {categoryOverview.name}
           </h1>
@@ -378,7 +373,7 @@ export function PowerSystemCategoryClient({
                             onClick={saveInlineSection}
                             disabled={inlineSaving}
                           >
-                            {inlineSaving ? "Saving..." : "Save to D1"}
+                            {inlineSaving ? "Saving..." : "Save Changes"}
                           </Button>
                         </div>
                       </div>

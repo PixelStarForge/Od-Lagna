@@ -31,18 +31,12 @@ export default function ErrorPage({ error, reset }: ErrorProps) {
 
         {/* Content */}
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-[var(--accent-bg)] text-[var(--accent-text)] border border-[var(--accent-border)]">
-            <span>Runtime Error</span>
-            <span>•</span>
-            <span>Timeline Desynchronization</span>
-          </div>
-
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-main)]">
             An Unexpected Error Occurred
           </h1>
 
           <p className="text-sm text-[var(--text-muted)] leading-relaxed max-w-md mx-auto">
-            An issue prevented this view from rendering cleanly. You can attempt to re-sync the corridor or return to the main archive.
+            Something prevented this page from rendering cleanly. You can try again or return to the archive home.
           </p>
         </div>
 

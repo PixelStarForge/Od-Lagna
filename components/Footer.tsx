@@ -49,12 +49,6 @@ export function Footer() {
             <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-sm leading-relaxed">
               The definitive canonical archive for <em>Re:Zero kara Hajimeru Isekai Seikatsu</em>. Compiling verified author statements, world chronology, and side stories.
             </p>
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-mono bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-muted)]">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Static Canon Archive</span>
-              <span className="text-[var(--border-strong)]">•</span>
-              <span>Spoiler Safe</span>
-            </div>
           </div>
 
           {/* Database & Chronology Section */}

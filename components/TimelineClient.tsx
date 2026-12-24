@@ -3098,8 +3098,8 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
           </div>
         )}
 
-        {/* Quick Navigation Controls & Hints Bar */}
-        <div className="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)] px-3 py-1.5 rounded-xl bg-[var(--bg-elevated)]/40 border border-[var(--border-subtle)]">
+        {/* Quick Navigation Controls & Hints Bar (desktop only) */}
+        <div className="hidden md:flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)] px-3 py-1.5 rounded-xl bg-[var(--bg-elevated)]/40 border border-[var(--border-subtle)]">
           <div className="flex items-center gap-2 sm:gap-4 overflow-x-auto scrollbar-none py-0.5">
             <span className="flex items-center gap-1.5 shrink-0">
               <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[10px] text-[var(--text-main)] font-semibold shadow-2xs">
@@ -4678,7 +4678,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                 <div className="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/30 space-y-1">
                   <span className="font-bold text-[var(--text-main)]">2D Radar Minimap</span>
                   <p className="text-[11px] text-[var(--text-muted)]">
-                    Drag the viewport box or click any route dot on the radar to rapidly scrub through the entire universe.
+                    Drag the box or tap any route dot to jump across the timeline.
                   </p>
                 </div>
               </div>

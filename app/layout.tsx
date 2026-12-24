@@ -19,9 +19,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
-  title: "Od-Lagna — Re:Zero Tappei Q&A Archive",
+  title: "Od-Lagna — Re:Zero Lore Archive",
   description:
-    "Comprehensive, searchable index of every Tappei Q&A across events, interviews, and Twitter, featuring granular spoiler protection.",
+    "Comprehensive, searchable Re:Zero archive featuring Tappei Nagatsuki Q&As, anime live-tweets, character profiles, relationships, power systems, world timeline, 3D constellations, IF routes, and side stories with spoiler protection.",
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },
@@ -31,18 +31,18 @@ export const metadata: Metadata = {
     apple: "/favicon.svg",
   },
   openGraph: {
-    title: "Od-Lagna — Re:Zero Tappei Q&A Archive",
+    title: "Od-Lagna — Re:Zero Lore Archive",
     description:
-      "Every Q&A by Tappei Nagatsuki indexed in one searchable, spoiler-safe archive.",
+      "Tappei Nagatsuki Q&As, anime live-tweets, characters, relationships, power systems, timeline, and side stories in one spoiler-safe archive.",
     type: "website",
     locale: "en_US",
     siteName: "Od-Lagna",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Od-Lagna — Tappei Q&A Archive",
+    title: "Od-Lagna — Re:Zero Lore Archive",
     description:
-      "Every Q&A by Tappei Nagatsuki indexed in one searchable, spoiler-safe archive.",
+      "Tappei Nagatsuki Q&As, anime live-tweets, characters, relationships, power systems, timeline, and side stories in one spoiler-safe archive.",
   },
 };
 
@@ -56,6 +56,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  viewportFit: "cover",
 };
 
 import { AppShell } from "../components/AppShell";
@@ -82,10 +83,10 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "WebSite",
               name: "Od-Lagna",
-              alternateName: "Re:Zero Tappei Q&A Archive",
+              alternateName: "Re:Zero Lore Archive",
               url: process.env.NEXT_PUBLIC_SITE_URL || "https://od-lagna.pages.dev",
               description:
-                "Comprehensive, searchable index of every Tappei Q&A across events, interviews, and Twitter, featuring granular spoiler protection.",
+                "Comprehensive, searchable Re:Zero archive featuring Tappei Nagatsuki Q&As, anime live-tweets, character profiles, relationships, power systems, world timeline, 3D constellations, IF routes, and side stories with spoiler protection.",
               potentialAction: {
                 "@type": "SearchAction",
                 target: {

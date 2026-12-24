@@ -311,35 +311,40 @@ export function ConstellationClient({
           bodyClassName="p-5"
         >
           <div className="space-y-2 text-xs font-mono">
-            <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
+            <div className="sm:hidden pb-2 mb-2 border-b border-[var(--border-subtle)] space-y-1.5 font-sans text-[var(--text-muted)]">
+              <div><strong className="text-[var(--text-main)]">Drag</strong> to orbit the sky</div>
+              <div><strong className="text-[var(--text-main)]">Pinch</strong> to zoom in &amp; out</div>
+              <div><strong className="text-[var(--text-main)]">Tap</strong> a star to read its lore</div>
+            </div>
+            <div className="hidden sm:flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
               <span className="text-[var(--text-muted)]">Orbit Sky</span>
               <span className="font-semibold text-[var(--text-main)]">Left Click + Drag</span>
             </div>
-            <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
+            <div className="hidden sm:flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
               <span className="text-[var(--text-muted)]">Zoom In / Out</span>
               <span className="font-semibold text-[var(--text-main)]">Scroll or + / -</span>
             </div>
-            <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
+            <div className="hidden sm:flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
               <span className="text-[var(--text-muted)]">Select Star</span>
               <span className="font-semibold text-[var(--text-main)]">Left Click Star</span>
             </div>
-            <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
+            <div className="hidden sm:flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
               <span className="text-[var(--text-muted)]">Reset View</span>
               <Badge variant="kbd" size="xs">R</Badge>
             </div>
-            <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
+            <div className="hidden sm:flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
               <span className="text-[var(--text-muted)]">Toggle Lines</span>
               <Badge variant="kbd" size="xs">L</Badge>
             </div>
-            <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
+            <div className="hidden sm:flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
               <span className="text-[var(--text-muted)]">Toggle Beacons</span>
               <Badge variant="kbd" size="xs">B</Badge>
             </div>
-            <div className="flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
+            <div className="hidden sm:flex items-center justify-between py-1 border-b border-[var(--border-subtle)]/50">
               <span className="text-[var(--text-muted)]">Character Index</span>
               <Badge variant="kbd" size="xs">C</Badge>
             </div>
-            <div className="flex items-center justify-between py-1">
+            <div className="hidden sm:flex items-center justify-between py-1">
               <span className="text-[var(--text-muted)]">Close Overlays</span>
               <Badge variant="kbd" size="xs">Esc</Badge>
             </div>

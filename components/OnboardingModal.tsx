@@ -33,7 +33,7 @@ export function OnboardingModal() {
         </Badge>
       }
       title="Welcome to Od-Lagna"
-      description="This archive indexes author Q&As across the entire Re:Zero storyline. To protect your reading experience, spoilers are filtered by default. Select your current story progress below:"
+      description="Od-Lagna collects author Q&As across the Re:Zero storyline. To protect your reading experience, spoilers are filtered by default. Select your current story progress below:"
       bodyClassName="p-4 sm:p-6"
       footer={
         <>

@@ -160,7 +160,7 @@ export function SupplementsClient({ story: baseStory, baseRoute }: SupplementsCl
           )}
           <Link
             href={storyHref}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] hover:border-[var(--text-muted)] text-[var(--text-main)] transition-colors text-xs sm:text-sm font-semibold"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] hover:border-[var(--text-muted)] text-[var(--text-main)] transition-colors text-xs sm:text-sm font-semibold shrink-0 whitespace-nowrap"
           >
             <span>←</span>
             <span>Back to {story.name}</span>

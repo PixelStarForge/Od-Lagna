@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <AdminProvider>
             <div className="flex flex-col min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] transition-colors">
               <Header />
-              <main className="flex-1">{children}</main>
+              <main className="flex-1 pt-[calc(4rem+env(safe-area-inset-top,0px))]">{children}</main>
               <Footer />
               <SettingsModal />
               <OnboardingModal />

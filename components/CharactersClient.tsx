@@ -506,7 +506,7 @@ export function CharactersClient({
             {visibleCatalog.length} Named Characters
           </div>
           <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-main)]">
-            Characters Database
+            Characters
           </h1>
           <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-3xl leading-relaxed">
             Browse all characters across Re:Zero, explore their canon debut arcs, and access tagged author Q&amp;As and trivia statements with spoiler control.
@@ -562,7 +562,7 @@ export function CharactersClient({
         </svg>
         <p className="leading-relaxed">
           <span className="font-semibold text-[var(--text-main)]">Partial catalog.</span>{" "}
-          This database only includes characters mentioned in indexed author Q&amp;As and trivia — not every named character in the Re:Zero universe.{" "}
+          This page only includes characters mentioned in collected author Q&amp;As and trivia — not every named character in the Re:Zero universe.{" "}
           For the full character roster, visit the{" "}
           <a
             href="https://rezero.fandom.com/wiki/Category:Characters"

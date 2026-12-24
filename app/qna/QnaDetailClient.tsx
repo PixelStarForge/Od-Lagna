@@ -179,7 +179,7 @@ export function QnaDetailClient({ allQnas, allTrivia = [] }: QnaDetailClientProp
           <div className="pt-2 flex items-center justify-center gap-3">
             <Link
               href="/"
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] transition-colors shadow-xs"
+              className="px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--accent-solid)] text-white hover:bg-[var(--accent-solid-hover)] transition-colors shadow-xs"
             >
               Return to Home
             </Link>
@@ -218,7 +218,7 @@ export function QnaDetailClient({ allQnas, allTrivia = [] }: QnaDetailClientProp
 
           <Link
             href={`/browse?id=${entry.id}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] hover:border-[var(--text-muted)] text-[var(--text-main)] transition-colors text-xs sm:text-sm font-medium"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] hover:border-[var(--text-muted)] text-[var(--text-main)] transition-colors text-xs sm:text-sm font-medium shrink-0 whitespace-nowrap"
           >
             <span>←</span>
             <span>Back to Archive</span>

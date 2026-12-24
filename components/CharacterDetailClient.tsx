@@ -87,27 +87,27 @@ export function CharacterDetailClient({
   return (
     <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-6 sm:py-10 space-y-8">
       {/* Breadcrumb Navigation & Back Link */}
-      <div className="flex items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 border-b border-[var(--border-subtle)] pb-3">
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-2 text-sm font-mono text-[var(--text-muted)]"
+          className="flex items-center gap-1.5 sm:gap-2 min-w-0 text-xs sm:text-sm font-mono text-[var(--text-muted)]"
         >
-          <Link href="/" className="hover:text-[var(--accent)] transition-colors">
+          <Link href="/" className="hover:text-[var(--accent)] transition-colors shrink-0">
             Home
           </Link>
-          <span>/</span>
-          <Link href="/characters" className="hover:text-[var(--accent)] transition-colors">
+          <span className="shrink-0">/</span>
+          <Link href="/characters" className="hover:text-[var(--accent)] transition-colors shrink-0">
             Characters
           </Link>
-          <span>/</span>
-          <span className="text-[var(--text-main)] font-semibold truncate max-w-[200px] sm:max-w-none">
+          <span className="shrink-0">/</span>
+          <span className="text-[var(--text-main)] font-semibold truncate">
             {character.name}
           </span>
         </nav>
 
         <Link
           href="/characters"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] hover:border-[var(--text-muted)] text-[var(--text-main)] transition-colors text-xs sm:text-sm font-semibold self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] hover:border-[var(--text-muted)] text-[var(--text-main)] transition-colors text-xs sm:text-sm font-semibold self-start sm:self-auto shrink-0 whitespace-nowrap"
         >
           <span>←</span>
           <span>All Characters</span>

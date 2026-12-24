@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getContentStats, getAllArcs, getAllIfRoutes } from "../../lib/content-loader";
 
 export const metadata: Metadata = {
-  title: "About — Od-Lagna Re:Zero Q&A Archive",
+  title: "About — Od-Lagna Re:Zero Lore Archive",
   description:
     "Why Od-Lagna was created, how author statements are organized, and how spoiler protection works.",
 };
@@ -17,10 +17,6 @@ export default function AboutPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-12 sm:space-y-16">
       {/* Hero Section */}
       <div className="space-y-4 border-b border-[var(--border-subtle)] pb-8 sm:pb-12">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs sm:text-sm font-mono bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-muted)] font-medium">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-          <span>Origin &amp; Purpose</span>
-        </div>
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[var(--text-main)] font-sans">
           A Single Website for All Q&amp;A Entries
         </h1>

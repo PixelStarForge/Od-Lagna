@@ -15,10 +15,6 @@ export function PostAnimeGuide({ guide }: PostAnimeGuideProps) {
     <div className="space-y-12 sm:space-y-16">
       {/* Header Section */}
       <div className="space-y-4 border-b border-[var(--border-subtle)] pb-8 sm:pb-12">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-muted)] font-medium">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-          <span>Post-Anime Guide</span>
-        </div>
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[var(--text-main)] font-sans">
           {guide.title}
         </h1>

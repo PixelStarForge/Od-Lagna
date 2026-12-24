@@ -260,7 +260,7 @@ export function AnimeSearchModal({
       onContentKeyDown={handleKeyDown}
       footer={
         <div className="w-full flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)]">
-          <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-3">
             <span>
               <Badge variant="kbd" size="xs" className="mr-1">↑</Badge>
               <Badge variant="kbd" size="xs" className="mr-1">↓</Badge>
@@ -279,7 +279,7 @@ export function AnimeSearchModal({
           <Link
             href="/anime/browse"
             onClick={onClose}
-            className="text-[var(--accent)] hover:underline inline-flex items-center gap-1 font-semibold"
+            className="text-[var(--accent)] hover:underline inline-flex items-center gap-1 font-semibold ml-auto sm:ml-0"
           >
             <span>Open in Full Archive</span>
             <span>→</span>

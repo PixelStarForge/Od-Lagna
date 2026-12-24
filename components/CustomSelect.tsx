@@ -129,9 +129,11 @@ export function CustomSelect({
 
     if (e.key === "Escape") {
       e.preventDefault();
+      e.stopPropagation();
       closeDropdown();
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
+      e.stopPropagation();
       setHighlightedIndex((prev) => {
         const next = prev < filteredOptions.length - 1 ? prev + 1 : 0;
         const list = listRef.current?.querySelector(".overflow-y-auto");
@@ -141,6 +143,7 @@ export function CustomSelect({
       });
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
+      e.stopPropagation();
       setHighlightedIndex((prev) => {
         const next = prev > 0 ? prev - 1 : filteredOptions.length - 1;
         const list = listRef.current?.querySelector(".overflow-y-auto");
@@ -150,6 +153,7 @@ export function CustomSelect({
       });
     } else if (e.key === "Enter") {
       e.preventDefault();
+      e.stopPropagation();
       if (e.nativeEvent.isComposing || e.keyCode === 229) {
         return;
       }

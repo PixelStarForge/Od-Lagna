@@ -4,6 +4,12 @@ import React, { useEffect, useState } from "react";
 import { usePreferences, ThemeMode } from "../lib/preferences";
 import { SpoilerControls } from "./SpoilerControls";
 import { useIsApp } from "../lib/is-app";
+import {
+  checkLatestMobileRelease,
+  getMobileAppPlatform,
+  openExternalReleaseUrl,
+  type MobileReleaseCheckResult,
+} from "../lib/app-updater-utils";
 import type { Update, DownloadEvent } from "@tauri-apps/plugin-updater";
 import { Badge, Button, Modal, SlidingTabs } from "./ui";
 
@@ -17,6 +23,7 @@ export function SettingsModal() {
   const [isUpdating, setIsUpdating] = useState(false);
   const [updateProgress, setUpdateProgress] = useState<number | null>(null);
   const [availableUpdate, setAvailableUpdate] = useState<Update | null>(null);
+  const [mobileRelease, setMobileRelease] = useState<MobileReleaseCheckResult | null>(null);
   const [checkStatus, setCheckStatus] = useState<string | null>(null);
 
   useEffect(() => {
@@ -28,11 +35,29 @@ export function SettingsModal() {
     }
   }, [inApp]);
 
+  const mobilePlatform = inApp ? getMobileAppPlatform() : null;
+
   const handleManualCheck = async () => {
     setIsChecking(true);
-    setCheckStatus("Checking GitHub Releases...");
+    setCheckStatus("Checking for updates...");
     setAvailableUpdate(null);
+    setMobileRelease(null);
     try {
+      if (mobilePlatform) {
+        const release = await checkLatestMobileRelease(appVersion, mobilePlatform);
+        if (release) {
+          setMobileRelease(release);
+          setCheckStatus(
+            mobilePlatform === "ios"
+              ? `v${release.version} is available! Download the .ipa and reinstall to update.`
+              : `v${release.version} is available! Download the .apk to update.`
+          );
+        } else {
+          setCheckStatus("You are on the latest version.");
+        }
+        return;
+      }
+
       const { check } = await import("@tauri-apps/plugin-updater");
       const update = await check();
       if (update) {
@@ -89,7 +114,7 @@ export function SettingsModal() {
       onOpenChange={setIsSettingsOpen}
       maxWidth="4xl"
       title="Preferences & Settings"
-      description="Customize spoiler gating and display appearance. Changes apply instantly."
+      description="Customize spoiler gating and display appearance."
       closeLabel="Close settings dialog"
       bodyClassName="p-5 sm:p-7 md:p-8 space-y-6"
       footer={
@@ -185,13 +210,31 @@ export function SettingsModal() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-0.5">
                   <p className="text-xs font-semibold text-[var(--text-main)]">
-                    {availableUpdate ? `Update v${availableUpdate.version} Ready` : "GitHub Releases Auto-Updater"}
+                    {availableUpdate
+                      ? `Update v${availableUpdate.version} Ready`
+                      : mobileRelease
+                      ? `Update v${mobileRelease.version} Available`
+                      : "App Updates"}
                   </p>
                   <p className="text-[11px] text-[var(--text-muted)]">
-                    {checkStatus || "Automatic background update checks enabled on launch"}
+                    {checkStatus ||
+                      (mobilePlatform === "ios"
+                        ? "Checks GitHub Releases for newer .ipa builds."
+                        : mobilePlatform === "android"
+                        ? "Checks GitHub Releases for newer .apk builds."
+                        : "Checks automatically on launch.")}
                   </p>
                 </div>
-                {!availableUpdate ? (
+                {mobileRelease ? (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => openExternalReleaseUrl(mobileRelease.downloadUrl)}
+                    className="shrink-0"
+                  >
+                    {mobilePlatform === "ios" ? "Download .ipa" : "Download .apk"}
+                  </Button>
+                ) : !availableUpdate ? (
                   <Button
                     variant="secondary"
                     size="sm"

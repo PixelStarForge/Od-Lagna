@@ -548,12 +548,6 @@ export function SavedClient({
       <div className="relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-bg)] border border-[var(--accent-border)] text-xs font-mono font-bold text-[var(--accent-text)]">
-              <svg className="w-3.5 h-3.5 text-[var(--accent)]" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-              </svg>
-              <span>SAVED LORE</span>
-            </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-main)]">
               Saved Lore &amp; Bookmarks
             </h1>
@@ -596,26 +590,26 @@ export function SavedClient({
               type="button"
               onClick={handleExport}
               disabled={allSavedItems.length === 0}
-              title="Export bookmarks as a JSON backup file"
+              title="Export bookmarks as a backup file"
               className="px-3 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--border-subtle)] text-xs font-medium text-[var(--text-main)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
             >
               <svg className="w-4 h-4 text-[var(--text-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
               </svg>
-              <span>Export JSON</span>
+              <span>Export Backup</span>
             </button>
 
             {/* Import JSON */}
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              title="Import saved bookmarks from JSON file"
+              title="Import saved bookmarks from a backup file"
               className="px-3 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--border-subtle)] text-xs font-medium text-[var(--text-main)] transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
             >
               <svg className="w-4 h-4 text-[var(--text-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
               </svg>
-              <span>Import JSON</span>
+              <span>Import Backup</span>
             </button>
 
             {/* Clear All */}
@@ -655,7 +649,7 @@ export function SavedClient({
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link
               href="/browse"
-              className="px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-semibold transition-colors shadow-xs"
+              className="px-4 py-2 rounded-xl bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-white text-sm font-semibold transition-colors shadow-xs"
             >
               Browse Q&amp;A Archive →
             </Link>
@@ -977,7 +971,7 @@ export function SavedClient({
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="mt-2 px-3 py-1.5 rounded-lg bg-[var(--accent)] text-white text-xs font-semibold hover:bg-[var(--accent-hover)] transition-colors cursor-pointer"
+                className="mt-2 px-3 py-1.5 rounded-lg bg-[var(--accent-solid)] text-white text-xs font-semibold hover:bg-[var(--accent-solid-hover)] transition-colors cursor-pointer"
               >
                 Clear all filters
               </button>
@@ -1045,7 +1039,7 @@ export function SavedClient({
         </div>
 
         <p className="text-xs text-[var(--text-muted)] leading-relaxed bg-[var(--bg-elevated)] p-3 rounded-lg border border-[var(--border-subtle)]">
-          Tip: You can export your bookmarks to JSON first if you want to keep a backup. Once cleared, this action cannot be undone.
+          Tip: You can export a backup of your bookmarks first if you want to keep a copy. Once cleared, this action cannot be undone.
         </p>
       </Modal>
     </div>

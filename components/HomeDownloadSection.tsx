@@ -13,9 +13,6 @@ export function HomeDownloadSection() {
   return (
     <section className="p-6 sm:p-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col md:flex-row items-start md:items-center justify-between gap-6 transition-[color,background-color,border-color,box-shadow,filter] duration-200 hover:border-[var(--border-strong)]">
       <div className="space-y-1.5">
-        <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-[var(--accent-bg)] border border-[var(--accent-border)] text-[var(--accent-text)]">
-          <span>Desktop &amp; Mobile</span>
-        </div>
         <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-main)]">
           Download Offline App
         </h2>
