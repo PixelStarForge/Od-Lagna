@@ -20,6 +20,7 @@ import { usePreferences } from "../lib/preferences";
 import { getArcMetadata, isArcSpoiler } from "../lib/arc-utils";
 import { useAdmin } from "../lib/admin-auth";
 import { mergeOverlayEntries } from "../lib/shard-client";
+import { buttonVariants } from "./ui";
 
 interface CharacterDetailClientProps {
   character: CharacterCatalogItem;
@@ -171,6 +172,12 @@ export function CharacterDetailClient({
                   </svg>
                 </a>
               )}
+              <Link
+                href={`/relationships?focus=${encodeURIComponent(character.id)}`}
+                className={buttonVariants({ variant: "secondary", size: "sm", className: "rounded-full h-7 px-3 text-xs font-mono t-press" })}
+              >
+                View Relationship Graph
+              </Link>
             </div>
             <div className="space-y-1">
               <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-main)]">

@@ -72,6 +72,8 @@ export function Header() {
 
   const isBrowseActive = pathname === "/browse" || pathname?.startsWith("/browse/");
   const isCharactersActive = pathname?.startsWith("/characters");
+  const isRelationshipsActive = pathname === "/relationships" || pathname?.startsWith("/relationships/");
+  const isCharactersGroupActive = isCharactersActive || isRelationshipsActive;
   const isAnimeActive = pathname?.startsWith("/anime");
   const isTimelineActive = pathname === "/timeline" || pathname?.startsWith("/timeline");
   const isConstellationActive = pathname === "/constellation" || pathname?.startsWith("/constellation");
@@ -119,16 +121,51 @@ export function Header() {
             >
               Browse
             </Link>
-            <Link
-              href="/characters"
-              className={`px-2.5 xl:px-3 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
-                isCharactersActive
-                  ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
-                  : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
-              }`}
-            >
-              Characters
-            </Link>
+            {/* Characters Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className={`px-2.5 xl:px-3 whitespace-nowrap ${
+                  isCharactersGroupActive
+                    ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)] data-open:bg-[var(--bg-elevated)] data-open:text-[var(--text-main)]"
+                }`}
+              >
+                <span>Characters</span>
+                <svg
+                  className="t-acc-chevron w-3.5 h-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" vectorEffect="non-scaling-stroke" />
+                </svg>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem
+                  render={<Link href="/characters" />}
+                  className={isCharactersActive ? "bg-[var(--bg-elevated)]" : undefined}
+                >
+                  <div className={`font-medium text-xs sm:text-sm ${isCharactersActive ? "text-[var(--accent)] font-semibold" : "text-[var(--text-main)]"}`}>
+                    Character Database
+                  </div>
+                  <div className={`text-xs ${isCharactersActive ? "text-[var(--accent)] opacity-85" : "text-[var(--text-muted)]"}`}>
+                    Profiles, debut arcs &amp; linked Q&amp;As
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  render={<Link href="/relationships" />}
+                  className={isRelationshipsActive ? "bg-[var(--bg-elevated)] mt-0.5" : "mt-0.5"}
+                >
+                  <div className={`font-medium text-xs sm:text-sm ${isRelationshipsActive ? "text-[var(--accent)] font-semibold" : "text-[var(--text-main)]"}`}>
+                    Relationships
+                  </div>
+                  <div className={`text-xs ${isRelationshipsActive ? "text-[var(--accent)] opacity-85" : "text-[var(--text-muted)]"}`}>
+                    Interactive concentric radial graph
+                  </div>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Link
               href="/anime"
               className={`px-2.5 xl:px-3 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
@@ -596,6 +633,20 @@ export function Header() {
               <span>Characters</span>
               <span className={`text-xs font-mono ${isCharactersActive ? "text-[var(--accent)] font-medium" : "text-[var(--text-muted)]"}`}>
                 Database
+              </span>
+            </Link>
+            <Link
+              href="/relationships"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                isRelationshipsActive
+                  ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
+              }`}
+            >
+              <span>Relationships</span>
+              <span className={`text-xs font-mono ${isRelationshipsActive ? "text-[var(--accent)] font-medium" : "text-[var(--text-muted)]"}`}>
+                Graph
               </span>
             </Link>
             <Link

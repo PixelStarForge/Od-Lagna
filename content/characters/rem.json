@@ -28,5 +28,47 @@
     "Oni Village"
   ],
   "description": "Rem is Ram's younger twin sister and a maid serving Margrave Roswaal L. Mathers at Roswaal Manor. Initially suspicious and deadly toward Subaru in early loops of Arc 2, she came to adore and devote herself entirely to him after he saved her in the Wolgarm forest. Her steadfast faith inspired Subaru during his darkest moments in Arc 3 before her name and memories were stolen by Gluttony.",
-  "link": "https://rezero.fandom.com/wiki/Rem"
+  "link": "https://rezero.fandom.com/wiki/Rem",
+  "relationships": [
+    {
+      "targetId": "natsuki-subaru",
+      "states": [
+        {
+          "arc": "arc-2",
+          "type": "enemy",
+          "tier": "close",
+          "label": "Deep suspicion",
+          "note": "[DUMMY] Hostile due to the Witch scent."
+        },
+        {
+          "arc": "arc-3",
+          "type": "romantic",
+          "tier": "core",
+          "label": "Mutual love & devotion",
+          "note": "[DUMMY] Deep mutual romantic bond."
+        },
+        {
+          "arc": "arc-3",
+          "ifRoute": "if-sloth",
+          "type": "wife",
+          "tier": "core",
+          "label": "Happy wife in Kararagi",
+          "note": "[DUMMY] Sloth IF override: married to Subaru."
+        }
+      ]
+    },
+    {
+      "targetId": "ram",
+      "states": [
+        {
+          "arc": "arc-2",
+          "type": "siblings",
+          "tier": "core",
+          "label": "Adored older twin",
+          "note": "[DUMMY] Completely devoted to her sister."
+        }
+      ]
+    }
+  ],
+  "image": "https://static.wikia.nocookie.net/rezero/images/0/02/Rem_Anime.png/revision/latest/scale-to-width-down/240?cb=20210916151323"
 }

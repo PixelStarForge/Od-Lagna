@@ -27,5 +27,23 @@
     "Elior Forest"
   ],
   "description": "Puck is an Artificial Spirit created by Echidna and the former contracted familiar of Emilia, affectionately serving as a father figure to her. Counted among the Four Great Spirits as the Great Spirit of Fire and the monstrous 'Beast of the End', his playful cat-like demeanor conceals world-freezing cataclysmic power should Emilia ever perish, as demonstrated across devastating loops in Arc 3 and Arc 4.",
-  "link": "https://rezero.fandom.com/wiki/Puck"
+  "link": "https://rezero.fandom.com/wiki/Puck",
+  "relationships": [
+    {
+      "targetId": "emilia",
+      "states": [
+        {
+          "arc": "arc-1",
+          "type": "contract",
+          "tags": [
+            "parent"
+          ],
+          "tier": "core",
+          "label": "Contracted daughter",
+          "note": "[DUMMY] Protective father-figure spirit."
+        }
+      ]
+    }
+  ],
+  "image": "https://static.wikia.nocookie.net/rezero/images/b/ba/Memory_Snow_-_Puck_3.png/revision/latest/scale-to-width-down/240?cb=20230628073647"
 }

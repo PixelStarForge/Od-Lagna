@@ -16,6 +16,7 @@ import {
   characterSchema,
   CharacterDetail,
   CharacterLoreItem,
+  CharacterRelationship,
   twitterShortStorySchema,
   TwitterShortStory,
   ReadingGuideData,
@@ -361,8 +362,10 @@ export interface CharacterCatalogItem {
   affiliation: string[];
   description: string;
   link?: string;
+  image?: string;
   divineProtections?: CharacterLoreItem[];
   authorities?: CharacterLoreItem[];
+  relationships: CharacterRelationship[];
   hasFullProfile: boolean;
   qnaCount: number;
   triviaCount: number;
@@ -459,8 +462,10 @@ export function getAllCharacterCatalogItems(): CharacterCatalogItem[] {
         affiliation: profile.affiliation || [],
         description: profile.description,
         link: profile.link,
+        image: profile.image,
         divineProtections: profile.divineProtections,
         authorities: profile.authorities,
+        relationships: profile.relationships || [],
         hasFullProfile: true,
         qnaCount,
         triviaCount,

@@ -56,5 +56,287 @@
     "Pleiades Battalion"
   ],
   "description": "Natsuki Subaru is the main protagonist of Re:Zero kara Hajimeru Isekai Seikatsu. A former hikikomori, he was transported to Lugunica through unknown means, where he was given the Authority which he calls \"Return by Death\" by Satella and became the knight of the Kingdom and the personal knight of the Royal Selection Candidate Emilia.",
-  "link": "https://rezero.fandom.com/wiki/Natsuki_Subaru"
+  "link": "https://rezero.fandom.com/wiki/Natsuki_Subaru",
+  "relationships": [
+    {
+      "targetId": "emilia",
+      "states": [
+        {
+          "arc": "arc-1",
+          "type": "crush",
+          "tier": "core",
+          "label": "Immediate devotion",
+          "note": "[DUMMY] Falls for Emilia on day one."
+        },
+        {
+          "arc": "arc-3",
+          "type": "romantic",
+          "tier": "core",
+          "label": "Devoted feelings",
+          "note": "[DUMMY] Openly declares his love after the Whale battle."
+        },
+        {
+          "arc": "arc-4",
+          "type": "romantic",
+          "tags": [
+            "ally"
+          ],
+          "tier": "core",
+          "label": "Named knight & partner",
+          "note": "[DUMMY] Deep mutual commitment after Sanctuary."
+        }
+      ]
+    },
+    {
+      "targetId": "rem",
+      "states": [
+        {
+          "arc": "arc-2",
+          "type": "acquaintance",
+          "tier": "outer",
+          "label": "Wary mansion maid",
+          "note": "[DUMMY] Uncertain of her after early loops."
+        },
+        {
+          "arc": "arc-3",
+          "type": "romantic",
+          "tags": [
+            "ally"
+          ],
+          "tier": "core",
+          "label": "Mutual love & devotion",
+          "note": "[DUMMY] Deep mutual romantic bond."
+        },
+        {
+          "arc": "arc-3",
+          "ifRoute": "if-sloth",
+          "type": "husband",
+          "tier": "core",
+          "label": "Married life in Kararagi",
+          "note": "[DUMMY] Sloth IF override: married to Rem."
+        }
+      ]
+    },
+    {
+      "targetId": "ram",
+      "states": [
+        {
+          "arc": "arc-2",
+          "type": "friendship",
+          "tier": "close",
+          "label": "Sharp-tongued coworker",
+          "note": "[DUMMY] Constant banter at the mansion."
+        }
+      ]
+    },
+    {
+      "targetId": "beatrice",
+      "states": [
+        {
+          "arc": "arc-2",
+          "type": "acquaintance",
+          "tier": "outer",
+          "label": "Forbidden Library spirit",
+          "note": "[DUMMY] Occasional uneasy visits."
+        },
+        {
+          "arc": "arc-4",
+          "type": "contract",
+          "tags": [
+            "friendship"
+          ],
+          "tier": "core",
+          "label": "Contracted spirit partner",
+          "note": "[DUMMY] Forms the spirit contract in Sanctuary."
+        }
+      ]
+    },
+    {
+      "targetId": "otto-suwen",
+      "states": [
+        {
+          "arc": "arc-3",
+          "type": "acquaintance",
+          "tier": "outer",
+          "label": "Passing merchant",
+          "note": "[DUMMY] First meets during the journey."
+        },
+        {
+          "arc": "arc-4",
+          "type": "friendship",
+          "tags": [
+            "ally"
+          ],
+          "tier": "close",
+          "label": "Closest bro & confidant",
+          "note": "[DUMMY] Becomes indispensable friend in Arc 4."
+        }
+      ]
+    },
+    {
+      "targetId": "garfiel-tinsel",
+      "states": [
+        {
+          "arc": "arc-4",
+          "type": "rival",
+          "tier": "close",
+          "label": "Obstacle in Sanctuary",
+          "note": "[DUMMY] Clashes over the Trials."
+        },
+        {
+          "arc": "arc-5",
+          "type": "ally",
+          "tags": [
+            "friendship"
+          ],
+          "tier": "close",
+          "label": "Sworn younger brother",
+          "note": "[DUMMY] Fully loyal frontline ally."
+        }
+      ]
+    },
+    {
+      "targetId": "wilhelm-van-astrea",
+      "states": [
+        {
+          "arc": "arc-3",
+          "type": "student",
+          "tags": [
+            "friendship"
+          ],
+          "tier": "close",
+          "label": "Respectful apprentice",
+          "note": "[DUMMY] Looks up to Wilhelm as a sword mentor."
+        }
+      ]
+    },
+    {
+      "targetId": "julius-juukulius",
+      "states": [
+        {
+          "arc": "arc-3",
+          "type": "rival",
+          "tier": "close",
+          "label": "Bitter duel",
+          "note": "[DUMMY] Resents him after the royal capital duel."
+        },
+        {
+          "arc": "arc-5",
+          "type": "ally",
+          "tags": [
+            "friendship"
+          ],
+          "tier": "close",
+          "label": "Trusted fellow knight",
+          "note": "[DUMMY] Fights side by side in Priestella."
+        }
+      ]
+    },
+    {
+      "targetId": "roswaal-l-mathers",
+      "states": [
+        {
+          "arc": "arc-2",
+          "type": "ally",
+          "tier": "outer",
+          "label": "Suspicious patron",
+          "note": "[DUMMY] Camp sponsor with unclear motives."
+        },
+        {
+          "arc": "arc-4",
+          "type": "rival",
+          "tags": [
+            "ally"
+          ],
+          "tier": "close",
+          "label": "Uneasy wager",
+          "note": "[DUMMY] Opposes his methods while bound to his support."
+        }
+      ]
+    },
+    {
+      "targetId": "elsa-granhiert",
+      "states": [
+        {
+          "arc": "arc-1",
+          "type": "enemy",
+          "tier": "close",
+          "label": "Bowel Hunter",
+          "note": "[DUMMY] First lethal adversary in the loot house."
+        }
+      ]
+    },
+    {
+      "targetId": "petelgeuse-romanee-conti",
+      "states": [
+        {
+          "arc": "arc-3",
+          "type": "enemy",
+          "tier": "core",
+          "label": "Archbishop of Sloth",
+          "note": "[DUMMY] Sworn enemy after mansion tragedies."
+        }
+      ]
+    },
+    {
+      "targetId": "echidna",
+      "states": [
+        {
+          "arc": "arc-4",
+          "type": "rival",
+          "tier": "outer",
+          "label": "Wary of the Witch of Greed",
+          "note": "[DUMMY] Rejects her contract in canon."
+        },
+        {
+          "arc": "arc-4",
+          "ifRoute": "if-greed",
+          "type": "contract",
+          "tags": [
+            "student"
+          ],
+          "tier": "core",
+          "label": "Greed IF pact",
+          "note": "[DUMMY] Greed IF override: accepts Echidna guidance."
+        }
+      ]
+    },
+    {
+      "targetId": "natsuki-kenichi",
+      "states": [
+        {
+          "arc": "arc-4",
+          "type": "child",
+          "tier": "core",
+          "label": "Deeply admired father",
+          "note": "[DUMMY] Trial memories remind him of Kenichi."
+        }
+      ]
+    },
+    {
+      "targetId": "natsuki-naoko",
+      "states": [
+        {
+          "arc": "arc-4",
+          "type": "child",
+          "tier": "core",
+          "label": "Beloved mother",
+          "note": "[DUMMY] Remembers Naoko unconditional warmth."
+        }
+      ]
+    },
+    {
+      "targetId": "shaula",
+      "states": [
+        {
+          "arc": "arc-6",
+          "type": "friendship",
+          "tier": "close",
+          "label": "Watchtower companion",
+          "note": "[DUMMY] Arc 6 bond hidden below cutoff 6."
+        }
+      ]
+    }
+  ],
+  "image": "https://static.wikia.nocookie.net/rezero/images/c/cf/Episode_56_Subaru.png/revision/latest/scale-to-width-down/240?cb=20250410075333"
 }

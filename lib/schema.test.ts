@@ -4,6 +4,10 @@ import {
   contributorSchema,
   getContributorLinks,
   characterSchema,
+  RELATIONSHIP_TYPES,
+  RELATIONSHIP_TIERS,
+  relationshipStateSchema,
+  characterRelationshipSchema,
   authorCommentSchema,
   twitterShortStorySchema,
 } from "./schema";
@@ -447,5 +451,119 @@ assert(Boolean(singleStory?.characters.includes("Julius Juukulius")), "Expected 
 const caseInsensitiveStory = getTwitterShortStoryById("tss-0001");
 assert(caseInsensitiveStory !== null, "Expected case-insensitive ID lookup to succeed");
 console.log("✓ twitter short stories loaders passed");
+
+// 19. Testing character relationships schema & structural checks
+console.log("\n19. Testing character relationships schema...");
+assert(RELATIONSHIP_TYPES.includes("husband"), "Expected husband in RELATIONSHIP_TYPES");
+assert(RELATIONSHIP_TYPES.includes("wife"), "Expected wife in RELATIONSHIP_TYPES");
+assert(RELATIONSHIP_TIERS.includes("core") && RELATIONSHIP_TIERS.includes("close") && RELATIONSHIP_TIERS.includes("outer"), "Expected core/close/outer tiers");
+
+const baseChar = {
+  id: "natsuki-subaru",
+  name: "Natsuki Subaru",
+  arc: "arc-1",
+  description: "Main protagonist.",
+};
+
+// Omitting relationships defaults to []
+const defaultChar = characterSchema.parse(baseChar);
+assert(Array.isArray(defaultChar.relationships) && defaultChar.relationships.length === 0, "Expected relationships to default to []");
+
+// Valid multi-state relationship (canon + ifRoute, tags, label, note, husband)
+const validRelChar = characterSchema.parse({
+  ...baseChar,
+  relationships: [
+    {
+      targetId: "rem",
+      states: [
+        { arc: "arc-2", type: "acquaintance", tier: "outer", label: "Guarded" },
+        { arc: "arc-3", type: "friendship", tags: ["ally"], tier: "core", note: "Deep trust" },
+        { arc: "arc-3", ifRoute: "if-sloth", type: "husband", tier: "core", label: "Married" },
+      ],
+    },
+  ],
+});
+assert(validRelChar.relationships.length === 1, "Expected 1 valid relationship");
+assert(validRelChar.relationships[0].states.length === 3, "Expected 3 valid states");
+
+// Direct state schema check
+const singleState = relationshipStateSchema.parse({ arc: "general", type: "platonic", tier: "close" });
+assert(singleState.type === "platonic", "Expected platonic state");
+
+// Reject empty states array
+const emptyStatesRes = characterRelationshipSchema.safeParse({ targetId: "emilia", states: [] });
+assert(!emptyStatesRes.success, "Expected empty states array to fail");
+
+// Reject self-loop
+const selfLoopRes = characterSchema.safeParse({
+  ...baseChar,
+  relationships: [{ targetId: "natsuki-subaru", states: [{ arc: "arc-1", type: "platonic", tier: "core" }] }],
+});
+assert(!selfLoopRes.success, "Expected self-loop relationship to fail");
+
+// Reject duplicate targetId
+const dupTargetRes = characterSchema.safeParse({
+  ...baseChar,
+  relationships: [
+    { targetId: "emilia", states: [{ arc: "arc-1", type: "crush", tier: "core" }] },
+    { targetId: "emilia", states: [{ arc: "arc-3", type: "romantic", tier: "core" }] },
+  ],
+});
+assert(!dupTargetRes.success, "Expected duplicate targetId to fail");
+
+// Reject duplicate (arc, ifRoute ?? "canon")
+const dupStateRes = characterSchema.safeParse({
+  ...baseChar,
+  relationships: [
+    {
+      targetId: "emilia",
+      states: [
+        { arc: "arc-1", type: "crush", tier: "core" },
+        { arc: "arc-1", type: "romantic", tier: "core" },
+      ],
+    },
+  ],
+});
+assert(!dupStateRes.success, "Expected duplicate (arc, canon) state to fail");
+
+// Reject duplicate (arc, same ifRoute)
+const dupIfStateRes = characterSchema.safeParse({
+  ...baseChar,
+  relationships: [
+    {
+      targetId: "rem",
+      states: [
+        { arc: "arc-3", ifRoute: "if-sloth", type: "husband", tier: "core" },
+        { arc: "arc-3", ifRoute: "if-sloth", type: "romantic", tier: "core" },
+      ],
+    },
+  ],
+});
+assert(!dupIfStateRes.success, "Expected duplicate (arc, ifRoute) state to fail");
+
+// Reject duplicate tags
+const dupTagsRes = characterSchema.safeParse({
+  ...baseChar,
+  relationships: [
+    {
+      targetId: "emilia",
+      states: [{ arc: "arc-1", type: "romantic", tags: ["ally", "ally"], tier: "core" }],
+    },
+  ],
+});
+assert(!dupTagsRes.success, "Expected duplicate tags to fail");
+
+// Reject tags repeating primary type
+const redundantTagRes = characterSchema.safeParse({
+  ...baseChar,
+  relationships: [
+    {
+      targetId: "emilia",
+      states: [{ arc: "arc-1", type: "romantic", tags: ["romantic"], tier: "core" }],
+    },
+  ],
+});
+assert(!redundantTagRes.success, "Expected tags repeating primary type to fail");
+console.log("✓ character relationships schema passed");
 
 console.log("\n🎉 ALL SCHEMA TESTS PASSED!");

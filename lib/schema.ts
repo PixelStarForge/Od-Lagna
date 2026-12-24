@@ -179,6 +179,92 @@ export const characterLoreItemSchema = z.object({
 
 export type CharacterLoreItem = z.infer<typeof characterLoreItemSchema>;
 
+export const RELATIONSHIP_TYPES = [
+  "romantic",
+  "crush",
+  "husband",
+  "wife",
+  "friendship",
+  "platonic",
+  "siblings",
+  "parent",
+  "child",
+  "relative",
+  "mentor",
+  "student",
+  "master",
+  "servant",
+  "contract",
+  "ally",
+  "rival",
+  "enemy",
+  "acquaintance",
+] as const;
+
+export const relationshipTypeSchema = z.enum(RELATIONSHIP_TYPES);
+export type RelationshipType = z.infer<typeof relationshipTypeSchema>;
+
+export const RELATIONSHIP_TIERS = ["core", "close", "outer"] as const;
+export const relationshipTierSchema = z.enum(RELATIONSHIP_TIERS);
+export type RelationshipTier = z.infer<typeof relationshipTierSchema>;
+
+export const relationshipStateSchema = z
+  .object({
+    arc: z.string().min(1, "Arc is required"),
+    ifRoute: z.string().min(1).optional(),
+    type: relationshipTypeSchema,
+    tags: z.array(relationshipTypeSchema).optional(),
+    tier: relationshipTierSchema,
+    label: z.string().max(80).optional(),
+    note: z.string().max(600).optional(),
+  })
+  .superRefine((state, ctx) => {
+    if (!state.tags || state.tags.length === 0) return;
+    const seenTags = new Set<string>();
+    for (let i = 0; i < state.tags.length; i++) {
+      const tag = state.tags[i];
+      if (tag === state.type) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Tag "${tag}" repeats the primary relationship type.`,
+          path: ["tags", i],
+        });
+      } else if (seenTags.has(tag)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Duplicate tag "${tag}".`,
+          path: ["tags", i],
+        });
+      }
+      seenTags.add(tag);
+    }
+  });
+
+export type RelationshipState = z.infer<typeof relationshipStateSchema>;
+
+export const characterRelationshipSchema = z
+  .object({
+    targetId: z.string().min(1, "Target character ID is required"),
+    states: z.array(relationshipStateSchema).min(1, "At least one state is required"),
+  })
+  .superRefine((rel, ctx) => {
+    const seenStateKeys = new Set<string>();
+    for (let i = 0; i < rel.states.length; i++) {
+      const st = rel.states[i];
+      const key = `${st.arc}::${st.ifRoute ?? "canon"}`;
+      if (seenStateKeys.has(key)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Duplicate relationship state for arc "${st.arc}" (${st.ifRoute ?? "canon"}).`,
+          path: ["states", i],
+        });
+      }
+      seenStateKeys.add(key);
+    }
+  });
+
+export type CharacterRelationship = z.infer<typeof characterRelationshipSchema>;
+
 export const characterSchema = z
   .object({
     id: z.string().min(1, "ID is required"),
@@ -193,20 +279,41 @@ export const characterSchema = z
     affiliation: z.array(z.string()).default([]),
     description: z.string().min(1, "Description is required"),
     link: z.string().url("Must be a valid URL").optional(),
+    image: z.string().url("Must be a valid URL").optional(),
     divineProtections: z.array(characterLoreItemSchema).optional(),
     authorities: z.array(characterLoreItemSchema).optional(),
+    relationships: z.array(characterRelationshipSchema).default([]),
   })
-  .refine(
-    (data) => {
-      const hasDp = Array.isArray(data.divineProtections) && data.divineProtections.length > 0;
-      const hasAuth = Array.isArray(data.authorities) && data.authorities.length > 0;
-      return !(hasDp && hasAuth);
-    },
-    {
-      message: "A character cannot possess both Divine Protections and Authorities at the same time.",
-      path: ["divineProtections"],
+  .superRefine((data, ctx) => {
+    const hasDp = Array.isArray(data.divineProtections) && data.divineProtections.length > 0;
+    const hasAuth = Array.isArray(data.authorities) && data.authorities.length > 0;
+    if (hasDp && hasAuth) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "A character cannot possess both Divine Protections and Authorities at the same time.",
+        path: ["divineProtections"],
+      });
     }
-  );
+
+    const seenTargets = new Set<string>();
+    for (let i = 0; i < data.relationships.length; i++) {
+      const rel = data.relationships[i];
+      if (rel.targetId === data.id) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Character "${data.id}" cannot have a relationship with itself.`,
+          path: ["relationships", i, "targetId"],
+        });
+      } else if (seenTargets.has(rel.targetId)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Duplicate relationship targetId "${rel.targetId}".`,
+          path: ["relationships", i, "targetId"],
+        });
+      }
+      seenTargets.add(rel.targetId);
+    }
+  });
 
 export type CharacterDetail = z.infer<typeof characterSchema>;
 

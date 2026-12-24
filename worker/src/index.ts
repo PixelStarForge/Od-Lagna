@@ -23,6 +23,7 @@ import {
   powerSystemCategorySchema,
   powerSystemEntrySchema,
 } from "../../lib/power-system-schema";
+import { validateRelationshipRefs } from "../../lib/relationship-utils";
 import { z } from "zod";
 import {
   findDuplicates,
@@ -1349,6 +1350,21 @@ export default {
           if (existing) {
             return jsonWithHeaders({ error: `Character ID "${ch.id}" already exists` }, 409, cors);
           }
+          if (ch.relationships.length > 0) {
+            const [liveRows, configs] = await Promise.all([
+              env.DB.prepare("SELECT id FROM characters WHERE deleted_at IS NULL").all<{ id: string }>(),
+              getConfigRegistries(env.DB),
+            ]);
+            const refErrors = validateRelationshipRefs({
+              relationships: ch.relationships,
+              validCharacterIds: new Set(liveRows.results.map((r) => r.id)),
+              validCanonArcSlugs: new Set(["general", ...configs.arcs.map((a) => a.slug)]),
+              validIfRouteSlugs: new Set(configs.ifRoutes.filter((r) => r.type === "if").map((r) => r.slug)),
+            });
+            if (refErrors.length > 0) {
+              return jsonWithHeaders({ error: refErrors[0] }, 400, cors);
+            }
+          }
           await env.DB.prepare(
             `INSERT INTO characters (id, name, arc, data_json, deleted_at, updated_at, updated_by)
              VALUES (?, ?, ?, ?, NULL, datetime('now'), ?)`
@@ -1391,6 +1407,21 @@ export default {
             return jsonWithHeaders({ error: validated.error.issues[0]?.message || "Schema error" }, 400, cors);
           }
           const ch = validated.data;
+          if (ch.relationships.length > 0) {
+            const [liveRows, configs] = await Promise.all([
+              env.DB.prepare("SELECT id FROM characters WHERE deleted_at IS NULL").all<{ id: string }>(),
+              getConfigRegistries(env.DB),
+            ]);
+            const refErrors = validateRelationshipRefs({
+              relationships: ch.relationships,
+              validCharacterIds: new Set(liveRows.results.map((r) => r.id)),
+              validCanonArcSlugs: new Set(["general", ...configs.arcs.map((a) => a.slug)]),
+              validIfRouteSlugs: new Set(configs.ifRoutes.filter((r) => r.type === "if").map((r) => r.slug)),
+            });
+            if (refErrors.length > 0) {
+              return jsonWithHeaders({ error: refErrors[0] }, 400, cors);
+            }
+          }
           await env.DB.prepare(
             "UPDATE characters SET name = ?, arc = ?, data_json = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ?"
           )

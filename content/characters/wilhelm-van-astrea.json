@@ -36,5 +36,56 @@
     "House Astrea"
   ],
   "description": "Wilhelm van Astrea, formerly Wilhelm Trias and famously known as the Sword Demon, is a master swordsman and butler serving Crusch Karsten within the Crusch Camp. The widower of former Sword Saint Theresia van Astrea, he dedicated fourteen years to hunting down the White Whale, playing a decisive role in its defeat in Arc 3 and later defending Priestella in Arc 5.",
-  "link": "https://rezero.fandom.com/wiki/Wilhelm_van_Astrea"
+  "link": "https://rezero.fandom.com/wiki/Wilhelm_van_Astrea",
+  "relationships": [
+    {
+      "targetId": "theresia-van-astrea",
+      "states": [
+        {
+          "arc": "arc-3",
+          "type": "husband",
+          "tier": "core",
+          "label": "Eternal devotion",
+          "note": "[DUMMY] Canon husband & wife example."
+        }
+      ]
+    },
+    {
+      "targetId": "heinkel-astrea",
+      "states": [
+        {
+          "arc": "arc-5",
+          "type": "parent",
+          "tier": "close",
+          "label": "Estranged father",
+          "note": "[DUMMY] Strained parent/child bond."
+        }
+      ]
+    },
+    {
+      "targetId": "reinhard-van-astrea",
+      "states": [
+        {
+          "arc": "arc-3",
+          "type": "relative",
+          "tier": "close",
+          "label": "Complicated grandfather",
+          "note": "[DUMMY] Relative link example."
+        }
+      ]
+    },
+    {
+      "targetId": "natsuki-subaru",
+      "states": [
+        {
+          "arc": "arc-3",
+          "type": "mentor",
+          "tier": "close",
+          "label": "Swordsmanship instructor",
+          "note": "[DUMMY] Trains Subaru briefly and respects him."
+        }
+      ]
+    }
+  ],
+  "image": "https://static.wikia.nocookie.net/rezero/images/1/1a/Episode_62_Wilhelm.png/revision/latest/scale-to-width-down/240?cb=20250323075026"
 }

@@ -284,7 +284,14 @@ export function AdminEditorModal() {
   if (!isCore) {
     switch (editingTarget.type) {
       case "character":
-        return <CharacterEditor entry={editingTarget.entry} arcOptions={arcOptions} Frame={EditorModalFrame} />;
+        return (
+          <CharacterEditor
+            key={editingTarget.entry?.id ?? "new-character"}
+            entry={editingTarget.entry}
+            arcOptions={arcOptions}
+            Frame={EditorModalFrame}
+          />
+        );
       case "anime_comment":
         return <AnimeCommentEditor episode={editingTarget.episode} comment={editingTarget.comment} Frame={EditorModalFrame} />;
       case "twitter_story":

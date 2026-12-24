@@ -36,5 +36,30 @@
     "House Juukulius"
   ],
   "description": "Julius Juukulius is the personal knight of Anastasia Hoshin and an elite member of the Royal Guard, renowned as the 'Finest of Knights'. A master Spirit Knight bonded with six spirits representing each attribute, he develops a profound bond of rivalry and trust with Natsuki Subaru across major roles in Arc 3, Arc 6, and Arc 8.",
-  "link": "https://rezero.fandom.com/wiki/Julius_Juukulius"
+  "link": "https://rezero.fandom.com/wiki/Julius_Juukulius",
+  "relationships": [
+    {
+      "targetId": "natsuki-subaru",
+      "states": [
+        {
+          "arc": "arc-3",
+          "type": "rival",
+          "tier": "close",
+          "label": "Chastises his arrogance",
+          "note": "[DUMMY] Dueling rival in Arc 3."
+        },
+        {
+          "arc": "arc-5",
+          "type": "ally",
+          "tags": [
+            "friendship"
+          ],
+          "tier": "close",
+          "label": "Mutual respect",
+          "note": "[DUMMY] Reliable comrade in Priestella."
+        }
+      ]
+    }
+  ],
+  "image": "https://static.wikia.nocookie.net/rezero/images/f/fb/Episode_73_Anime_Site_Preview_5.png/revision/latest/scale-to-width-down/240?cb=20260517073706"
 }

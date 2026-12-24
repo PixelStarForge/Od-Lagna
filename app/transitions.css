@@ -627,7 +627,6 @@
 }
 .t-acc[data-open="true"] .t-acc-chevron,
 .t-acc-chevron[data-open="true"],
-[data-open] .t-acc-chevron,
 [aria-expanded="true"] .t-acc-chevron {
   transform: scaleY(-1);
 }
@@ -712,10 +711,22 @@
 .t-sheet-in-left {
   animation: t-sheet-in-left var(--sheet-open-dur) var(--sheet-open-ease) both;
 }
+@keyframes t-sheet-in-bottom {
+  from { translate: 0 100%; opacity: 0.85; }
+  to { translate: 0 0; opacity: 1; }
+}
+.t-sheet-in-bottom {
+  animation: t-sheet-in-bottom var(--motion-sheet-enter) var(--motion-ease-drawer) both;
+}
+.t-sheet[data-side="bottom"] .t-sheet-panel {
+  translate: 0 calc(100% + 16px);
+  visibility: hidden;
+}
 @media (prefers-reduced-motion: reduce) {
   .t-sheet-panel,
   .t-sheet[data-state="open"] .t-sheet-panel,
-  .t-sheet-in-left {
+  .t-sheet-in-left,
+  .t-sheet-in-bottom {
     transition: none !important;
     animation: none !important;
   }
@@ -994,5 +1005,173 @@
 @media (prefers-reduced-motion: reduce) {
   .t-check-mark {
     transition: none !important;
+  }
+}
+
+/* ── Relationship ego graph transitions ─────────────────────────── */
+@keyframes rel-node-bloom {
+  from {
+    opacity: 0;
+    scale: 0.84;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes rel-edge-bloom {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.82;
+  }
+}
+
+@keyframes rel-edge-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rel-pill-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes rel-center-bloom {
+  from {
+    opacity: 0;
+    scale: 0.88;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes rel-aura-ring {
+  0% {
+    opacity: 0.42;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 0.22;
+    transform: scale(1.06);
+  }
+}
+
+.rel-node {
+  transition:
+    transform var(--duration-medium) var(--ease-smooth-out),
+    opacity var(--motion-hover-out) var(--ease-smooth-out);
+  will-change: transform, opacity;
+}
+.rel-node-bloom {
+  animation: rel-node-bloom var(--duration-medium) var(--ease-smooth-out) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.rel-node[data-dimmed="true"] {
+  opacity: 0.2;
+  transition-duration: var(--duration-medium), var(--motion-hover-in);
+}
+.rel-node-ring {
+  transition:
+    stroke var(--motion-hover-out) var(--ease-smooth-out),
+    stroke-width var(--motion-hover-out) var(--ease-smooth-out),
+    transform var(--motion-hover-out) var(--ease-smooth-out);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.rel-node:hover .rel-node-ring,
+.rel-node:focus-visible .rel-node-ring {
+  transition-duration: var(--motion-hover-in);
+  transform: scale(1.06);
+}
+.rel-node:focus-visible .rel-node-ring {
+  stroke: var(--accent) !important;
+  stroke-width: 3.25px !important;
+}
+.rel-node[data-selected="true"] .rel-node-ring {
+  transform: scale(1.08);
+}
+
+.rel-center-bloom {
+  animation: rel-center-bloom var(--duration-medium) var(--ease-bounce) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.rel-center-aura {
+  animation: rel-aura-ring 600ms var(--ease-smooth-out) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.rel-edge {
+  transition:
+    opacity var(--motion-hover-out) var(--ease-smooth-out),
+    stroke-width var(--motion-hover-out) var(--ease-smooth-out);
+}
+.rel-edge-bloom {
+  animation: rel-edge-bloom var(--duration-medium) var(--ease-smooth-out) both;
+}
+.rel-edge[data-dimmed="true"] {
+  opacity: 0.12;
+  transition-duration: var(--motion-hover-in);
+}
+.rel-edge[data-emphasized="true"] {
+  opacity: 1;
+  transition-duration: var(--motion-hover-in);
+}
+.rel-edge-flow {
+  stroke-dasharray: 5 7;
+  animation: rel-edge-flow 900ms linear infinite;
+  pointer-events: none;
+}
+
+.rel-pill-in {
+  animation: rel-pill-in var(--motion-indicator-in) var(--ease-bounce) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.rel-guide-ring {
+  transition:
+    r var(--duration-medium) var(--ease-smooth-out),
+    opacity var(--duration-fast) var(--ease-smooth-out);
+}
+
+.rel-stage {
+  transition: transform var(--duration-fast) var(--ease-smooth-out);
+}
+.rel-stage[data-dragging="true"] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rel-node,
+  .rel-node-bloom,
+  .rel-node-ring,
+  .rel-center-bloom,
+  .rel-center-aura,
+  .rel-edge,
+  .rel-edge-bloom,
+  .rel-edge-flow,
+  .rel-pill-in,
+  .rel-guide-ring,
+  .rel-stage {
+    transition: none !important;
+    animation: none !important;
   }
 }

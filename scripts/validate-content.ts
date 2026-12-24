@@ -36,18 +36,35 @@ const CONTENT_TIMELINE_DIR = path.join(ROOT_DIR, "content", "timeline");
 const CONTENT_CONSTELLATIONS_DIR = path.join(ROOT_DIR, "content", "constellations");
 const CONTENT_POWER_SYSTEM_DIR = path.join(ROOT_DIR, "content", "power-system");
 
-function getValidArcSlugs(): Set<string> {
+function getValidCanonArcSlugs(): Set<string> {
   const arcsFile = path.join(CONTENT_CONFIG_DIR, "arcs.json");
-  const ifRoutesFile = path.join(CONTENT_CONFIG_DIR, "stories.json");
-
   const slugs = new Set<string>(["general"]);
-
   if (fs.existsSync(arcsFile)) {
     const arcs: ArcConfig[] = JSON.parse(fs.readFileSync(arcsFile, "utf-8"));
     for (const a of arcs) {
       slugs.add(a.slug);
     }
   }
+  return slugs;
+}
+
+function getValidIfOnlyRouteSlugs(): Set<string> {
+  const ifRoutesFile = path.join(CONTENT_CONFIG_DIR, "stories.json");
+  const slugs = new Set<string>();
+  if (fs.existsSync(ifRoutesFile)) {
+    const routes: IfRouteConfig[] = JSON.parse(fs.readFileSync(ifRoutesFile, "utf-8"));
+    for (const r of routes) {
+      if (r.type === "if") {
+        slugs.add(r.slug);
+      }
+    }
+  }
+  return slugs;
+}
+
+function getValidArcSlugs(): Set<string> {
+  const slugs = getValidCanonArcSlugs();
+  const ifRoutesFile = path.join(CONTENT_CONFIG_DIR, "stories.json");
 
   if (fs.existsSync(ifRoutesFile)) {
     const ifRoutes: IfRouteConfig[] = JSON.parse(fs.readFileSync(ifRoutesFile, "utf-8"));
@@ -241,7 +258,10 @@ export function validateTriviaDirectory(dirPath = CONTENT_TRIVIA_DIR): { valid: 
 export function validateCharactersDirectory(dirPath = CONTENT_CHARACTERS_DIR): { valid: boolean; errors: string[] } {
   const errors: string[] = [];
   const validArcSlugs = getValidArcSlugs();
+  const validCanonArcSlugs = getValidCanonArcSlugs();
+  const validIfRouteSlugs = getValidIfOnlyRouteSlugs();
   const seenIds = new Map<string, string>();
+  const parsedCharacters: Array<{ filename: string; data: ReturnType<typeof characterSchema.parse> }> = [];
 
   if (!fs.existsSync(dirPath)) {
     return { valid: true, errors: [] };
@@ -306,6 +326,29 @@ export function validateCharactersDirectory(dirPath = CONTENT_CHARACTERS_DIR): {
       for (const auth of data.authorities) {
         if (!validArcSlugs.has(auth.arc)) {
           errors.push(`[${filename}] Unknown arc slug "${auth.arc}" for authority "${auth.name}". Valid arc slugs are: ${Array.from(validArcSlugs).sort().join(", ")}`);
+        }
+      }
+    }
+
+    parsedCharacters.push({ filename, data });
+  }
+
+  // Second pass: cross-character relationship validation
+  for (const { filename, data } of parsedCharacters) {
+    for (const rel of data.relationships) {
+      if (!seenIds.has(rel.targetId)) {
+        errors.push(`[${filename}] Relationship targetId "${rel.targetId}" does not match any character file.`);
+      }
+      for (const st of rel.states) {
+        if (!validCanonArcSlugs.has(st.arc)) {
+          errors.push(
+            `[${filename}] Invalid relationship state arc "${st.arc}" for target "${rel.targetId}". Only "general" or canon arc slugs are allowed in state.arc; use state.ifRoute for IF routes. Valid canon arcs: ${Array.from(validCanonArcSlugs).sort().join(", ")}`
+          );
+        }
+        if (st.ifRoute !== undefined && !validIfRouteSlugs.has(st.ifRoute)) {
+          errors.push(
+            `[${filename}] Invalid relationship state ifRoute "${st.ifRoute}" for target "${rel.targetId}". Must be a type:"if" route slug: ${Array.from(validIfRouteSlugs).sort().join(", ")}`
+          );
         }
       }
     }

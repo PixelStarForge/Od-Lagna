@@ -27,5 +27,20 @@
     "Beloved Children"
   ],
   "description": "Meili Portroute is a witchbeast tamer and former assassin raised under 'Mother' in the assassin organization known as the Beloved Children. Initially serving as the hidden antagonist behind the Wolgarm attack on Arlam Village in Arc 2 and a secondary antagonist in Arc 4 alongside Elsa Granhiert, she was later captured and eventually integrated into the Emilia Camp, playing an indispensable role during the expedition to the Pleiades Watchtower in Arc 6.",
-  "link": "https://rezero.fandom.com/wiki/Meili_Portroute"
+  "link": "https://rezero.fandom.com/wiki/Meili_Portroute",
+  "relationships": [
+    {
+      "targetId": "elsa-granhiert",
+      "states": [
+        {
+          "arc": "arc-2",
+          "type": "siblings",
+          "tier": "core",
+          "label": "Adoptive older sister",
+          "note": "[DUMMY] One-way sibling entry."
+        }
+      ]
+    }
+  ],
+  "image": "https://static.wikia.nocookie.net/rezero/images/4/4a/Episode_68_Meili.png/revision/latest/scale-to-width-down/240?cb=20260602152638"
 }

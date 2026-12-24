@@ -32,6 +32,7 @@ import {
   mergePowerSystemCategories,
   mergePowerSystemEntries,
 } from "../../lib/power-system-utils";
+import { mergeCharactersWithOverlay } from "../../lib/relationship-utils";
 import { Badge, Button, Card, inputVariants } from "../ui";
 import { ContributorsManager } from "./ContributorsManager";
 
@@ -681,18 +682,20 @@ export function AdminContentStudio({
       )}
 
       {/* Characters Tab */}
-      {!loading && tab === "characters" && (
+      {!loading && tab === "characters" && (() => {
+        const mergedCharacters = mergeCharactersWithOverlay(characters, overlay.characters);
+        return (
         <div className="space-y-3">
           <div className="flex justify-between items-center">
             <span className="text-xs font-mono text-[var(--text-muted)]">
-              {characters.length} characters in D1
+              {mergedCharacters.length} characters in D1
             </span>
             <Button variant="outline" size="xs" onClick={() => openEditor({ type: "character" })}>
               + New Character
             </Button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-96 overflow-y-auto ui-scrollbar pr-1">
-            {characters
+            {mergedCharacters
               .filter(
                 (c) =>
                   !q ||
@@ -706,23 +709,39 @@ export function AdminContentStudio({
                   className="flex items-center justify-between gap-2 p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[var(--text-main)] truncate">{c.name}</p>
+                    <div className="flex items-center gap-2">
+                      <p className="text-xs font-semibold text-[var(--text-main)] truncate">{c.name}</p>
+                      {(c.relationships?.length ?? 0) > 0 && (
+                        <Badge variant="mono" size="xs">
+                          {c.relationships.length} rel{c.relationships.length !== 1 ? "s" : ""}
+                        </Badge>
+                      )}
+                    </div>
                     <p className="text-[11px] font-mono text-[var(--text-faint)] truncate">
                       {c.id} · {c.arc}
                     </p>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="xs"
-                    onClick={() => openEditor({ type: "character", entry: c })}
-                  >
-                    Edit
-                  </Button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <Link
+                      href={`/relationships?focus=${encodeURIComponent(c.id)}`}
+                      className="text-[11px] font-mono px-2 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-colors"
+                    >
+                      Graph
+                    </Link>
+                    <Button
+                      variant="outline"
+                      size="xs"
+                      onClick={() => openEditor({ type: "character", entry: c })}
+                    >
+                      Edit
+                    </Button>
+                  </div>
                 </div>
               ))}
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* Anime Tab */}
       {!loading && tab === "anime" && (

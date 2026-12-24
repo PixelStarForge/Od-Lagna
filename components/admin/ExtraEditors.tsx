@@ -1,11 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useAdmin, type EditorTarget } from "../../lib/admin-auth";
+import { CANON_ARCS, IF_ROUTES } from "../../lib/arc-utils";
+import { getIncomingRelationships } from "../../lib/relationship-utils";
 import type {
   AuthorComment,
   CharacterDetail,
   CharacterLoreItem,
+  CharacterRelationship,
   EpisodeCommentary,
   IfRouteConfig,
   SupplementEntry,
@@ -14,6 +17,7 @@ import type {
 import type { CharacterStarRecord, ConstellationRecord, StarRecord } from "../../lib/constellation-schema";
 import { CustomSelect, type SelectOption } from "../CustomSelect";
 import { Badge, Button, inputVariants } from "../ui";
+import { RelationshipEditorSection } from "./RelationshipEditorSection";
 import { TagPicker } from "./TagPicker";
 
 export function LoreItemListEditor({
@@ -109,7 +113,7 @@ export function CharacterEditor({
     children: React.ReactNode;
   }>;
 }) {
-  const { apiFetch, applyLocalOverlay, closeEditor } = useAdmin();
+  const { apiFetch, applyLocalOverlay, closeEditor, openEditor } = useAdmin();
   const isCreate = !entry;
 
   const [id, setId] = useState(entry?.id || "");
@@ -121,6 +125,7 @@ export function CharacterEditor({
   const [race, setRace] = useState(entry?.race || "");
   const [birthday, setBirthday] = useState(entry?.birthday || "");
   const [link, setLink] = useState(entry?.link || "");
+  const [image, setImage] = useState(entry?.image || "");
   const [description, setDescription] = useState(entry?.description || "");
   const [affiliation, setAffiliation] = useState<string[]>(entry?.affiliation || []);
   const [aliases, setAliases] = useState<CharacterLoreItem[]>(entry?.aliases || []);
@@ -128,8 +133,65 @@ export function CharacterEditor({
     entry?.divineProtections || []
   );
   const [authorities, setAuthorities] = useState<CharacterLoreItem[]>(entry?.authorities || []);
+  const [relationships, setRelationships] = useState<CharacterRelationship[]>(
+    entry?.relationships || []
+  );
+  const [allCharacters, setAllCharacters] = useState<CharacterDetail[]>([]);
+  const [charsLoadError, setCharsLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    apiFetch("/api/admin/characters")
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return (await res.json()) as { entries?: CharacterDetail[] };
+      })
+      .then((data) => {
+        if (active && data?.entries) {
+          setAllCharacters(data.entries);
+          setCharsLoadError(null);
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setCharsLoadError(err instanceof Error ? err.message : "Failed to load characters");
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [apiFetch]);
+
+  const canonArcOptions = useMemo<SelectOption[]>(
+    () => [
+      { value: "general", label: "General / No Spoilers" },
+      ...CANON_ARCS.map((a) => ({ value: a.slug, label: `${a.slug.toUpperCase()} · ${a.name}` })),
+    ],
+    []
+  );
+
+  const entryId = entry?.id;
+  const incomingRefs = useMemo(
+    () => (entryId ? getIncomingRelationships(entryId, allCharacters) : []),
+    [entryId, allCharacters]
+  );
+
+  const handleJumpToCharacter = (targetId: string) => {
+    const found = allCharacters.find((c) => c.id === targetId);
+    if (!found) return;
+    const isDirty =
+      JSON.stringify(relationships) !== JSON.stringify(entry?.relationships ?? []) ||
+      name !== (entry?.name ?? "") ||
+      description !== (entry?.description ?? "");
+    if (isDirty && !window.confirm(`Switch to editing "${found.name}"? Unsaved changes to this character will be discarded.`)) {
+      return;
+    }
+    openEditor({ type: "character", entry: found });
+  };
 
   const handleSave = async () => {
     setSaving(true);
@@ -149,11 +211,13 @@ export function CharacterEditor({
         ...(race.trim() ? { race: race.trim() } : {}),
         ...(birthday.trim() ? { birthday: birthday.trim() } : {}),
         ...(link.trim() ? { link: link.trim() } : {}),
+        ...(image.trim() ? { image: image.trim() } : {}),
         description,
         affiliation,
         aliases: cleanLore(aliases),
         ...(dp.length > 0 ? { divineProtections: dp } : {}),
         ...(auth.length > 0 ? { authorities: auth } : {}),
+        ...(relationships.length > 0 ? { relationships } : {}),
       };
       const path = isCreate
         ? "/api/admin/characters"
@@ -178,7 +242,14 @@ export function CharacterEditor({
   };
 
   const handleDelete = async () => {
-    if (!entry || !window.confirm(`Soft-delete character "${entry.name}"?`)) return;
+    if (!entry) return;
+    const warning =
+      incomingRefs.length > 0
+        ? `\n\nWarning: ${incomingRefs.length} character(s) link to "${entry.name}" (${incomingRefs
+            .map((r) => r.sourceName)
+            .join(", ")}). Deleting will leave dangling references until those characters are updated.`
+        : "";
+    if (!window.confirm(`Soft-delete character "${entry.name}"?${warning}`)) return;
     setSaving(true);
     try {
       const res = await apiFetch(`/api/admin/characters/${encodeURIComponent(entry.id)}`, {
@@ -249,6 +320,17 @@ export function CharacterEditor({
             arcOptions={arcOptions}
             disabledReason={divineProtections.length > 0 ? "Clear Divine Protections first (mutually exclusive schema rule)." : undefined}
           />
+          <RelationshipEditorSection
+            currentCharacterId={id.trim() || entry?.id || ""}
+            relationships={relationships}
+            onChange={setRelationships}
+            allCharacters={allCharacters}
+            charactersLoadError={charsLoadError}
+            incoming={incomingRefs}
+            canonArcOptions={canonArcOptions}
+            ifRoutes={IF_ROUTES}
+            onEditCharacter={handleJumpToCharacter}
+          />
         </div>
 
         <div className="lg:col-span-5 space-y-5">
@@ -293,6 +375,26 @@ export function CharacterEditor({
             <div className="col-span-2 space-y-1">
               <label className="text-[11px] font-mono text-[var(--text-muted)]">External Wiki URL</label>
               <input className={inputVariants({ size: "sm", className: "font-mono" })} value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://rezero.fandom.com/..." />
+            </div>
+            <div className="col-span-2 space-y-1">
+              <label className="text-[11px] font-mono text-[var(--text-muted)]">Portrait Image URL (optional)</label>
+              <div className="flex items-center gap-2">
+                {image.trim() && (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={image.trim()}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="h-8 w-8 rounded-full object-cover object-center border border-[var(--border-strong)] shrink-0 bg-[var(--bg-surface)]"
+                  />
+                )}
+                <input
+                  className={inputVariants({ size: "sm", className: "font-mono flex-1 min-w-0" })}
+                  value={image}
+                  onChange={(e) => setImage(e.target.value)}
+                  placeholder="https://static.wikia.nocookie.net/..."
+                />
+              </div>
             </div>
           </div>
 

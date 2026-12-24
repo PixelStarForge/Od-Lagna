@@ -42,6 +42,14 @@
   --unverified-bg: #fffbeb;
   --unverified-border: #fde68a;
 
+  /* Relationship graph canvas semantic colors (light) */
+  --rel-romantic: #be185d;
+  --rel-family: #b45309;
+  --rel-bond: #15803d;
+  --rel-loyalty: #0369a1;
+  --rel-conflict: #b91c1c;
+  --rel-neutral: #52525b;
+
   /* Scrollbar tokens (>= 3:1 thumb contrast against track) */
   --scrollbar-thumb: #71717a;
   --scrollbar-thumb-hover: #52525b;
@@ -95,6 +103,14 @@
   --unverified-bg: #451a03;
   --unverified-border: #78350f;
 
+  /* Relationship graph canvas semantic colors (dark) */
+  --rel-romantic: #f472b6;
+  --rel-family: #fbbf24;
+  --rel-bond: #4ade80;
+  --rel-loyalty: #38bdf8;
+  --rel-conflict: #ef4444;
+  --rel-neutral: #a1a1aa;
+
   --scrollbar-thumb: #71717a;
   --scrollbar-thumb-hover: #a1a1aa;
   --scrollbar-track: #18181b;
@@ -114,6 +130,52 @@
   --ui-shadow:
     0 1px 2px rgba(0, 0, 0, 0.4),
     0 12px 32px -8px rgba(0, 0, 0, 0.68);
+}
+
+/* Smooth hairline range slider for Relationships Arc Scrubber */
+.rel-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--border-strong);
+  outline: none;
+}
+.rel-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 2px solid var(--bg-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  cursor: pointer;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rel-range::-webkit-slider-thumb:hover,
+.rel-range:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.16);
+}
+.rel-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 2px solid var(--bg-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  cursor: pointer;
+}
+.rel-range:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+/* Clean hidden scrollbar utility for compact pill/breadcrumb strips */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 body {

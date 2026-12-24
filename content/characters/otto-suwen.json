@@ -39,5 +39,30 @@
     "Picoutatte"
   ],
   "description": "Otto Suwen is a former traveling merchant and the indispensable internal affairs officer of the Emilia Camp. First crossing paths with Subaru during the White Whale conflict in Arc 3, he cemented his status as Subaru's first true friend in the fantasy world by confronting Garfiel in Arc 4, subsequently handling the camp's administrative, political, and logistical affairs.",
-  "link": "https://rezero.fandom.com/wiki/Otto_Suwen"
+  "link": "https://rezero.fandom.com/wiki/Otto_Suwen",
+  "relationships": [
+    {
+      "targetId": "natsuki-subaru",
+      "states": [
+        {
+          "arc": "arc-3",
+          "type": "acquaintance",
+          "tier": "outer",
+          "label": "Unlucky customer",
+          "note": "[DUMMY] Met during the White Whale chaos."
+        },
+        {
+          "arc": "arc-4",
+          "type": "friendship",
+          "tags": [
+            "ally"
+          ],
+          "tier": "close",
+          "label": "Best friend",
+          "note": "[DUMMY] Punches sense back into Subaru."
+        }
+      ]
+    }
+  ],
+  "image": "https://static.wikia.nocookie.net/rezero/images/2/22/Episode_51_Otto_No4.png/revision/latest/scale-to-width-down/240?cb=20250331031135"
 }

@@ -28,5 +28,20 @@
     "Witch Cult"
   ],
   "description": "Regulus Corneas was the Sin Archbishop of the Witch Cult representing Greed and the leader of its radical faction. Arrogant, narcissistic, and obsessively sensitive about his perceived 'rights', he possessed near-invincibility through the Authority of Greed. Debuting at the end of Arc 3 by annihilating Crusch's convoy alongside Lye Batenkaitos, he served as one of the primary antagonists during the siege of Priestella in Arc 5.",
-  "link": "https://rezero.fandom.com/wiki/Regulus_Corneas"
+  "link": "https://rezero.fandom.com/wiki/Regulus_Corneas",
+  "relationships": [
+    {
+      "targetId": "natsuki-subaru",
+      "states": [
+        {
+          "arc": "arc-5",
+          "type": "enemy",
+          "tier": "outer",
+          "label": "Rights violator",
+          "note": "[DUMMY] One-way enemy link."
+        }
+      ]
+    }
+  ],
+  "image": "https://static.wikia.nocookie.net/rezero/images/b/b9/Episode_58_Regulus_No.1.png/revision/latest/scale-to-width-down/240?cb=20250323033200"
 }

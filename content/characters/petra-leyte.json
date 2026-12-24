@@ -32,5 +32,20 @@
     "Arlam Village"
   ],
   "description": "Petra Leyte is a young girl from Arlam Village who, after being rescued by Natsuki Subaru during the Wolgarm crisis in Arc 2, begins working as an apprentice maid at Roswaal Manor in Arc 4. Diligent, perceptive, and openly affectionate toward Subaru, she becomes an indispensable member of the Emilia Camp and House Mathers household staff.",
-  "link": "https://rezero.fandom.com/wiki/Petra_Leyte"
+  "link": "https://rezero.fandom.com/wiki/Petra_Leyte",
+  "relationships": [
+    {
+      "targetId": "natsuki-subaru",
+      "states": [
+        {
+          "arc": "arc-2",
+          "type": "crush",
+          "tier": "close",
+          "label": "First crush",
+          "note": "[DUMMY] One-way crush with no reverse edge."
+        }
+      ]
+    }
+  ],
+  "image": "https://static.wikia.nocookie.net/rezero/images/8/87/Petra_Leyte_ep.27_5.jpg/revision/latest/scale-to-width-down/240?cb=20200811170754"
 }

@@ -15,5 +15,20 @@
     "Japan"
   ],
   "description": "Natsuki Naoko is the mother of Natsuki Subaru and wife of Natsuki Kenichi. Known for her eccentric, loving personality and profound love of mayonnaise that Subaru inherited, she appears during Subaru's First Trial in the Sanctuary during Arc 4. Her unconditional acceptance and heartfelt parting conversation grant Subaru the closure and resolve needed to forge ahead.",
-  "link": "https://rezero.fandom.com/wiki/Natsuki_Naoko"
+  "link": "https://rezero.fandom.com/wiki/Natsuki_Naoko",
+  "relationships": [
+    {
+      "targetId": "natsuki-subaru",
+      "states": [
+        {
+          "arc": "arc-4",
+          "type": "parent",
+          "tier": "core",
+          "label": "Loving mother",
+          "note": "[DUMMY] Trial projection / memory."
+        }
+      ]
+    }
+  ],
+  "image": "https://static.wikia.nocookie.net/rezero/images/5/51/Natsuki_Naoko_ep.29_2.png/revision/latest/scale-to-width-down/240?cb=20200729155938"
 }
