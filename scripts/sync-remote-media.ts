@@ -91,18 +91,51 @@ function readJsonSafe<T>(filePath: string): T | null {
 }
 
 function loadManifest(manifestPath: string): MediaManifest {
-  const existing = readJsonSafe<Partial<MediaManifest>>(manifestPath);
-  if (existing && typeof existing === "object" && existing.assets && typeof existing.assets === "object") {
-    return {
-      version: 1,
-      updatedAt: typeof existing.updatedAt === "string" ? existing.updatedAt : new Date().toISOString(),
-      assets: { ...existing.assets } as Record<string, MediaManifestAsset>,
-    };
+  let raw: string;
+  try {
+    raw = fs.readFileSync(manifestPath, "utf-8");
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+      return {
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        assets: {},
+      };
+    }
+    throw err;
   }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    throw new Error(
+      `Corrupt manifest.json at ${manifestPath}: ${(err as Error).message}`
+    );
+  }
+
+  if (
+    !parsed ||
+    typeof parsed !== "object" ||
+    Array.isArray(parsed) ||
+    !("assets" in parsed)
+  ) {
+    throw new Error(
+      `Invalid manifest.json at ${manifestPath}: expected an object with an "assets" object`
+    );
+  }
+
+  const record = parsed as Partial<MediaManifest>;
+  if (!record.assets || typeof record.assets !== "object" || Array.isArray(record.assets)) {
+    throw new Error(
+      `Invalid manifest.json at ${manifestPath}: "assets" must be a plain object`
+    );
+  }
+
   return {
     version: 1,
-    updatedAt: new Date().toISOString(),
-    assets: {},
+    updatedAt: typeof record.updatedAt === "string" ? record.updatedAt : new Date().toISOString(),
+    assets: { ...record.assets } as Record<string, MediaManifestAsset>,
   };
 }
 
@@ -285,12 +318,19 @@ async function fetchMediaLists(
     throw new Error(`GET /api/export/media/removed failed (${removedRes.status})`);
   }
 
-  const pendingJson = (await pendingRes.json()) as { items?: PendingMediaRecord[] };
-  const removedJson = (await removedRes.json()) as { items?: RemovedMediaRecord[] };
+  const pendingJson = (await pendingRes.json()) as { items?: unknown } | null;
+  const removedJson = (await removedRes.json()) as { items?: unknown } | null;
+
+  if (!pendingJson || typeof pendingJson !== "object" || !Array.isArray(pendingJson.items)) {
+    throw new Error("GET /api/export/media/pending returned unexpected shape: expected { items: [...] }");
+  }
+  if (!removedJson || typeof removedJson !== "object" || !Array.isArray(removedJson.items)) {
+    throw new Error("GET /api/export/media/removed returned unexpected shape: expected { items: [...] }");
+  }
 
   return {
-    pending: Array.isArray(pendingJson.items) ? pendingJson.items : [],
-    removed: Array.isArray(removedJson.items) ? removedJson.items : [],
+    pending: pendingJson.items as PendingMediaRecord[],
+    removed: removedJson.items as RemovedMediaRecord[],
   };
 }
 

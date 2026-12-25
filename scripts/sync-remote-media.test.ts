@@ -393,6 +393,56 @@ async function runTests() {
     }
   }
 
+  // 7. Corrupt or malformed manifest.json throws instead of silently wiping
+  {
+    console.log("7. Testing corrupt/invalid manifest.json throws instead of wiping...");
+    const mediaDir = makeTempMediaDir();
+    try {
+      const publicDir = path.join(mediaDir, "public");
+      fs.mkdirSync(publicDir, { recursive: true });
+      const manifestPath = path.join(publicDir, "manifest.json");
+
+      const corruptRaw = "{not valid json";
+      fs.writeFileSync(manifestPath, corruptRaw, "utf-8");
+      await assert.rejects(
+        () =>
+          applyMediaSyncPlan({
+            mediaDir,
+            pending: [
+              {
+                mediaId: WEBP_ID,
+                format: "webp",
+                width: 10,
+                height: 10,
+                fullSize: 1,
+                thumbSize: 1,
+              },
+            ],
+            removed: [],
+            fetchBlob: async () => new Uint8Array([1]),
+          }),
+        /Corrupt manifest\.json/
+      );
+      assert.equal(fs.readFileSync(manifestPath, "utf-8"), corruptRaw);
+
+      const badShapeRaw = JSON.stringify({ version: 1, assets: [] });
+      fs.writeFileSync(manifestPath, badShapeRaw, "utf-8");
+      await assert.rejects(
+        () =>
+          applyMediaSyncPlan({
+            mediaDir,
+            pending: [],
+            removed: [],
+            fetchBlob: async () => new Uint8Array([1]),
+          }),
+        /Invalid manifest\.json/
+      );
+      assert.equal(fs.readFileSync(manifestPath, "utf-8"), badShapeRaw);
+    } finally {
+      fs.rmSync(mediaDir, { recursive: true, force: true });
+    }
+  }
+
   console.log("\nAll sync-remote-media tests passed!");
 }
 
