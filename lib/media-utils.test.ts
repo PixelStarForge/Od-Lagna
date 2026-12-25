@@ -186,6 +186,12 @@ const legacyEmptySource = mediaImageSchema.safeParse({
 });
 assert.equal(legacyEmptySource.success, false, "Legacy empty sourceUrl must fail");
 
+const legacyEmptySourceLabel = mediaImageSchema.safeParse({
+  url: "https://example.com/a.png",
+  sourceLabel: "",
+});
+assert.equal(legacyEmptySourceLabel.success, false, "Legacy empty sourceLabel must fail");
+
 // Entity schema extensions
 const charWithImages = characterSchema.safeParse({
   id: "test-char",
@@ -362,6 +368,8 @@ const charForPrimary = {
 assert.equal(getPrimaryCharacterImage(charForPrimary)?.mediaId, VALID_ID);
 // With spoilerArc = "arc-3": skips arc-6 portrait, picks arc-1 portrait
 assert.equal(getPrimaryCharacterImage(charForPrimary, { spoilerArc: "arc-3" })?.mediaId, "aaaaaaaaaaaaaaaa");
+// With numeric string spoilerArc = "3": parses as 3 (not 0), picks arc-1 portrait
+assert.equal(getPrimaryCharacterImage(charForPrimary, { spoilerArc: "3" })?.mediaId, "aaaaaaaaaaaaaaaa");
 // With removedMediaIds removing arc-1 portrait and spoilerArc = 3: picks arc-2 gallery
 assert.equal(
   getPrimaryCharacterImage(charForPrimary, {

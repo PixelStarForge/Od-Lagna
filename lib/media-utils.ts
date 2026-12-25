@@ -43,12 +43,12 @@ function normalizeSpoilerArc(spoilerArc: number | string | undefined): number | 
   if (typeof spoilerArc === "string") {
     const trimmed = spoilerArc.trim();
     if (!trimmed) return undefined;
+    if (/^\d+$/.test(trimmed)) return Number(trimmed);
+    if (trimmed === "general") return 0;
     const meta = getArcMetadata(trimmed);
     if (meta.type === "canon" && typeof meta.order === "number") {
       return meta.order;
     }
-    if (meta.type === "general") return 0;
-    if (/^\d+$/.test(trimmed)) return Number(trimmed);
   }
   return undefined;
 }

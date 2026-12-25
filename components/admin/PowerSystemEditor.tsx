@@ -135,6 +135,22 @@ function SectionsListEditor({
   );
 }
 
+function normalizeImageForSave(img: PowerSystemImage): PowerSystemImage {
+  const cleanOpt = (v: string | null | undefined): string | null | undefined => {
+    if (typeof v !== "string") return v;
+    const trimmed = v.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  };
+  return {
+    ...img,
+    url: cleanOpt(img.url) ?? undefined,
+    creditName: img.mediaId ? img.creditName : cleanOpt(img.creditName),
+    creditUrl: cleanOpt(img.creditUrl),
+    sourceLabel: cleanOpt(img.sourceLabel),
+    sourceUrl: img.mediaId ? img.sourceUrl : cleanOpt(img.sourceUrl),
+  };
+}
+
 function ImagesListEditor({
   images,
   onChange,
@@ -161,7 +177,7 @@ function ImagesListEditor({
           size="xs"
           onClick={() => {
             setOpen(true);
-            onChange([...images, { url: "", caption: "", creditName: "", sourceLabel: "", arc: "general" }]);
+            onChange([...images, { url: "", arc: "general" }]);
           }}
         >
           + Add Image
@@ -182,7 +198,7 @@ function ImagesListEditor({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <input
                     className={inputVariants({ size: "sm" })}
-                    value={img.url}
+                    value={img.url || ""}
                     onChange={(e) =>
                       onChange(images.map((im, i) => (i === idx ? { ...im, url: e.target.value } : im)))
                     }
@@ -201,41 +217,45 @@ function ImagesListEditor({
                   <input
                     className={inputVariants({ size: "sm" })}
                     value={img.creditName || ""}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const next = e.target.value.trim() ? e.target.value : img.mediaId ? null : undefined;
                       onChange(
-                        images.map((im, i) => (i === idx ? { ...im, creditName: e.target.value } : im))
-                      )
-                    }
+                        images.map((im, i) => (i === idx ? { ...im, creditName: next } : im))
+                      );
+                    }}
                     placeholder="Credit / Illustrator name"
                   />
                   <input
                     className={inputVariants({ size: "sm" })}
                     value={img.creditUrl || ""}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const next = e.target.value.trim() ? e.target.value : undefined;
                       onChange(
-                        images.map((im, i) => (i === idx ? { ...im, creditUrl: e.target.value } : im))
-                      )
-                    }
+                        images.map((im, i) => (i === idx ? { ...im, creditUrl: next } : im))
+                      );
+                    }}
                     placeholder="Credit URL (optional)"
                   />
                   <input
                     className={inputVariants({ size: "sm" })}
                     value={img.sourceLabel || ""}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const next = e.target.value.trim() ? e.target.value : undefined;
                       onChange(
-                        images.map((im, i) => (i === idx ? { ...im, sourceLabel: e.target.value } : im))
-                      )
-                    }
+                        images.map((im, i) => (i === idx ? { ...im, sourceLabel: next } : im))
+                      );
+                    }}
                     placeholder="Source label (e.g. LN Vol. 15)"
                   />
                   <input
                     className={inputVariants({ size: "sm" })}
                     value={img.sourceUrl || ""}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const next = e.target.value.trim() ? e.target.value : img.mediaId ? null : undefined;
                       onChange(
-                        images.map((im, i) => (i === idx ? { ...im, sourceUrl: e.target.value } : im))
-                      )
-                    }
+                        images.map((im, i) => (i === idx ? { ...im, sourceUrl: next } : im))
+                      );
+                    }}
                     placeholder="Source URL (optional)"
                   />
                 </div>
@@ -385,7 +405,7 @@ export function PowerSystemCategoryEditor({
             content: s.content.trim(),
           }))
           .filter((s) => s.title && s.content),
-        images: images.filter((i) => Boolean(i.mediaId || i.url?.trim())),
+        images: images.filter((i) => Boolean(i.mediaId || i.url?.trim())).map(normalizeImageForSave),
         sources: sources.filter((s) => (s.value || "").trim().length > 0),
       };
 
@@ -633,7 +653,7 @@ export function PowerSystemEntryEditor({
           .map((s) => s.trim())
           .filter(Boolean),
         topics,
-        images: images.filter((img) => Boolean(img.mediaId || img.url?.trim())),
+        images: images.filter((img) => Boolean(img.mediaId || img.url?.trim())).map(normalizeImageForSave),
         sources: sources.filter((s) => (s.value || "").trim().length > 0),
         verified,
       };
