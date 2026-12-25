@@ -315,6 +315,31 @@ assert.equal(
   resolveImageUrl({ url: "https://example.com/legacy.png" }, "thumb", pending),
   "https://example.com/legacy.png"
 );
+assert.equal(
+  resolveImageUrl({ url: "http://example.com/legacy.png" }, "full"),
+  "http://example.com/legacy.png"
+);
+assert.equal(
+  resolveImageUrl({ url: "/images/legacy.png" }, "full"),
+  "/images/legacy.png"
+);
+for (const unsafeUrl of [
+  "//evil.com/image.png",
+  "/\\evil.com/image.png",
+  "javascript:alert(1)",
+  "JAVASCRIPT:alert(1)",
+  "data:image/svg+xml,<svg/>",
+  "vbscript:msgbox(1)",
+  "ftp://example.com/legacy.png",
+  "relative/path.png",
+  "   ",
+]) {
+  assert.equal(
+    resolveImageUrl({ url: unsafeUrl }, "full"),
+    null,
+    `resolveImageUrl must reject unsafe legacy url: ${unsafeUrl}`
+  );
+}
 assert.equal(resolveImageUrl({}, "full"), null);
 
 // 5. filterVisibleImages

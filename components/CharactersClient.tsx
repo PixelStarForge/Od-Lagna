@@ -846,7 +846,7 @@ export function CharactersClient({
           {filteredCatalog.map((item) => {
             const arcMeta = getArcMetadata(item.arc);
             const primaryImg = getPrimaryCharacterImage(item, {
-              spoilerArc: mounted ? spoilerArc : undefined,
+              spoilerArc,
               allowedIfRoutes,
               removedMediaIds: removedSet,
             });

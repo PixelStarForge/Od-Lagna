@@ -81,6 +81,55 @@ function assertValidMediaId(mediaId: string): void {
   }
 }
 
+function isWebpBytes(bytes: Uint8Array): boolean {
+  return (
+    bytes.length >= 12 &&
+    bytes[0] === 0x52 && // R
+    bytes[1] === 0x49 && // I
+    bytes[2] === 0x46 && // F
+    bytes[3] === 0x46 && // F
+    bytes[8] === 0x57 && // W
+    bytes[9] === 0x45 && // E
+    bytes[10] === 0x42 && // B
+    bytes[11] === 0x50 // P
+  );
+}
+
+function isGifBytes(bytes: Uint8Array): boolean {
+  return (
+    bytes.length >= 6 &&
+    bytes[0] === 0x47 && // G
+    bytes[1] === 0x49 && // I
+    bytes[2] === 0x46 && // F
+    bytes[3] === 0x38 && // 8
+    (bytes[4] === 0x37 || bytes[4] === 0x39) && // 7 or 9
+    bytes[5] === 0x61 // a
+  );
+}
+
+function assertValidMediaBytes(
+  bytes: Uint8Array,
+  expectedFormat: "webp" | "gif",
+  mediaId: string,
+  variant: "full" | "thumb"
+): void {
+  if (bytes.length === 0) {
+    throw new Error(
+      `Refusing to write empty blob for ${mediaId} (${variant}, expected ${expectedFormat})`
+    );
+  }
+  if (expectedFormat === "webp" && !isWebpBytes(bytes)) {
+    throw new Error(
+      `Refusing to write invalid WebP magic bytes for ${mediaId} (${variant})`
+    );
+  }
+  if (expectedFormat === "gif" && !isGifBytes(bytes)) {
+    throw new Error(
+      `Refusing to write invalid GIF magic bytes for ${mediaId} (${variant})`
+    );
+  }
+}
+
 function readJsonSafe<T>(filePath: string): T | null {
   if (!fs.existsSync(filePath)) return null;
   try {
@@ -214,18 +263,27 @@ export async function applyMediaSyncPlan(params: {
     }
 
     const fullExt = item.format === "gif" ? "gif" : "webp";
-    const variants: Array<{ variant: "full" | "thumb"; relPath: string }> = [
-      { variant: "full", relPath: `v1/${item.mediaId}-full.${fullExt}` },
-      { variant: "thumb", relPath: `v1/${item.mediaId}-thumb.webp` },
+    const variants: Array<{
+      variant: "full" | "thumb";
+      relPath: string;
+      expectedFormat: "webp" | "gif";
+    }> = [
+      { variant: "full", relPath: `v1/${item.mediaId}-full.${fullExt}`, expectedFormat: fullExt },
+      { variant: "thumb", relPath: `v1/${item.mediaId}-thumb.webp`, expectedFormat: "webp" },
     ];
 
-    for (const { variant, relPath } of variants) {
+    const toWrite: Array<{ absPath: string; relPath: string; bytes: Uint8Array }> = [];
+    for (const { variant, relPath, expectedFormat } of variants) {
       const absPath = path.join(publicDir, relPath);
       if (fs.existsSync(absPath)) {
         skipped.push(relPath);
         continue;
       }
       const bytes = await fetchBlob(item.mediaId, variant);
+      assertValidMediaBytes(bytes, expectedFormat, item.mediaId, variant);
+      toWrite.push({ absPath, relPath, bytes });
+    }
+    for (const { absPath, relPath, bytes } of toWrite) {
       fs.writeFileSync(absPath, bytes);
       written.push(relPath);
     }

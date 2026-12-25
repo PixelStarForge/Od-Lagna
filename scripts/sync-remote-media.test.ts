@@ -23,6 +23,21 @@ const GIF_ID = "aaaaaaaaaaaaaaaa";
 const REMOVED_ID = "cccccccccccccccc";
 const MISSING_REMOVED_ID = "dddddddddddddddd";
 
+// Minimal valid magic-byte fixtures
+const WEBP_BYTES = new Uint8Array([
+  0x52, 0x49, 0x46, 0x46, // RIFF
+  0x04, 0x00, 0x00, 0x00, // size
+  0x57, 0x45, 0x42, 0x50, // WEBP
+]);
+const WEBP_THUMB_BYTES = new Uint8Array([
+  0x52, 0x49, 0x46, 0x46,
+  0x04, 0x00, 0x00, 0x00,
+  0x57, 0x45, 0x42, 0x50,
+  0x01,
+]);
+const GIF89_BYTES = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x01]);
+const GIF87_BYTES = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x37, 0x61, 0x01]);
+
 async function runTests() {
   console.log("Running scripts/sync-remote-media.test.ts...\n");
 
@@ -66,10 +81,10 @@ async function runTests() {
 
       const calls: string[] = [];
       const blobMap: Record<string, Uint8Array> = {
-        [`${WEBP_ID}:full`]: new Uint8Array([0x52, 0x49, 0x46, 0x46]),
-        [`${WEBP_ID}:thumb`]: new Uint8Array([1, 2, 3]),
-        [`${GIF_ID}:full`]: new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]),
-        [`${GIF_ID}:thumb`]: new Uint8Array([4, 5, 6]),
+        [`${WEBP_ID}:full`]: WEBP_BYTES,
+        [`${WEBP_ID}:thumb`]: WEBP_THUMB_BYTES,
+        [`${GIF_ID}:full`]: GIF89_BYTES,
+        [`${GIF_ID}:thumb`]: WEBP_THUMB_BYTES,
       };
 
       const result = await applyMediaSyncPlan({
@@ -163,7 +178,7 @@ async function runTests() {
         removed: [],
         fetchBlob: async (mediaId, variant) => {
           calls.push(`${mediaId}:${variant}`);
-          return new Uint8Array([7, 7]);
+          return WEBP_THUMB_BYTES;
         },
       });
 
@@ -438,6 +453,149 @@ async function runTests() {
         /Invalid manifest\.json/
       );
       assert.equal(fs.readFileSync(manifestPath, "utf-8"), badShapeRaw);
+    } finally {
+      fs.rmSync(mediaDir, { recursive: true, force: true });
+    }
+  }
+
+  // 8. Empty (0-byte) and forged/non-WebP/non-GIF blobs throw before writing files or updating manifest.json
+  {
+    console.log("8. Testing empty and forged magic-byte blob rejection...");
+    const mediaDir = makeTempMediaDir();
+    try {
+      const publicDir = path.join(mediaDir, "public");
+      const v1Dir = path.join(publicDir, "v1");
+      const manifestPath = path.join(publicDir, "manifest.json");
+
+      const cases: Array<{
+        label: string;
+        format: "webp" | "gif";
+        full: Uint8Array;
+        thumb: Uint8Array;
+        expectedError: RegExp;
+      }> = [
+        {
+          label: "0-byte webp full",
+          format: "webp",
+          full: new Uint8Array([]),
+          thumb: WEBP_THUMB_BYTES,
+          expectedError: /empty blob/,
+        },
+        {
+          label: "0-byte webp thumb",
+          format: "webp",
+          full: WEBP_BYTES,
+          thumb: new Uint8Array([]),
+          expectedError: /empty blob/,
+        },
+        {
+          label: "forged html as webp full",
+          format: "webp",
+          full: new TextEncoder().encode("<html>502 Bad Gateway</html>"),
+          thumb: WEBP_THUMB_BYTES,
+          expectedError: /invalid WebP magic bytes/,
+        },
+        {
+          label: "RIFF without WEBP signature",
+          format: "webp",
+          full: new Uint8Array([0x52, 0x49, 0x46, 0x46, 0x04, 0x00, 0x00, 0x00, 0x57, 0x41, 0x56, 0x45]),
+          thumb: WEBP_THUMB_BYTES,
+          expectedError: /invalid WebP magic bytes/,
+        },
+        {
+          label: "forged png as webp thumb",
+          format: "webp",
+          full: WEBP_BYTES,
+          thumb: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]),
+          expectedError: /invalid WebP magic bytes/,
+        },
+        {
+          label: "forged gif as webp full",
+          format: "webp",
+          full: GIF89_BYTES,
+          thumb: WEBP_THUMB_BYTES,
+          expectedError: /invalid WebP magic bytes/,
+        },
+        {
+          label: "forged webp as gif full",
+          format: "gif",
+          full: WEBP_BYTES,
+          thumb: WEBP_THUMB_BYTES,
+          expectedError: /invalid GIF magic bytes/,
+        },
+        {
+          label: "0-byte gif full",
+          format: "gif",
+          full: new Uint8Array([]),
+          thumb: WEBP_THUMB_BYTES,
+          expectedError: /empty blob/,
+        },
+        {
+          label: "forged gif header GIF88a",
+          format: "gif",
+          full: new TextEncoder().encode("GIF88a\x01\x00"),
+          thumb: WEBP_THUMB_BYTES,
+          expectedError: /invalid GIF magic bytes/,
+        },
+      ];
+
+      for (const c of cases) {
+        await assert.rejects(
+          () =>
+            applyMediaSyncPlan({
+              mediaDir,
+              pending: [
+                {
+                  mediaId: WEBP_ID,
+                  format: c.format,
+                  width: 100,
+                  height: 100,
+                  fullSize: c.full.length,
+                  thumbSize: c.thumb.length,
+                },
+              ],
+              removed: [],
+              fetchBlob: async (_id, variant) => (variant === "full" ? c.full : c.thumb),
+            }),
+          c.expectedError,
+          `Expected rejection for ${c.label}`
+        );
+
+        assert.equal(
+          fs.existsSync(path.join(v1Dir, `${WEBP_ID}-full.${c.format}`)),
+          false,
+          `Must not write full file on ${c.label}`
+        );
+        assert.equal(
+          fs.existsSync(path.join(v1Dir, `${WEBP_ID}-thumb.webp`)),
+          false,
+          `Must not write thumb file on ${c.label}`
+        );
+        assert.equal(
+          fs.existsSync(manifestPath),
+          false,
+          `Must not create/update manifest.json on ${c.label}`
+        );
+      }
+
+      // GIF87a should be accepted as valid
+      const okGif87 = await applyMediaSyncPlan({
+        mediaDir,
+        pending: [
+          {
+            mediaId: GIF_ID,
+            format: "gif",
+            width: 64,
+            height: 64,
+            fullSize: GIF87_BYTES.length,
+            thumbSize: WEBP_THUMB_BYTES.length,
+          },
+        ],
+        removed: [],
+        fetchBlob: async (_id, variant) => (variant === "full" ? GIF87_BYTES : WEBP_THUMB_BYTES),
+      });
+      assert.equal(okGif87.written.length, 2);
+      assert.equal(okGif87.manifestCount, 1);
     } finally {
       fs.rmSync(mediaDir, { recursive: true, force: true });
     }

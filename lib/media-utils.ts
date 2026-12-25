@@ -4,6 +4,20 @@ import type { MediaImage } from "./schema";
 export const MEDIA_CDN_BASE =
   process.env.NEXT_PUBLIC_MEDIA_CDN_URL || "https://od-lagna-media.pages.dev";
 
+function isSafeLegacyUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("/")) {
+    return !trimmed.startsWith("//") && !trimmed.startsWith("/\\");
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export function resolveImageUrl(
   img: Pick<MediaImage, "mediaId" | "format" | "url">,
   variant: "thumb" | "full",
@@ -21,7 +35,7 @@ export function resolveImageUrl(
   }
 
   if (img.url) {
-    return img.url;
+    return isSafeLegacyUrl(img.url) ? img.url.trim() : null;
   }
 
   return null;

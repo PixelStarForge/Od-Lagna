@@ -100,11 +100,11 @@ export function CharacterDetailClient({
   const primaryImage = useMemo(
     () =>
       getPrimaryCharacterImage(character, {
-        spoilerArc: mounted ? spoilerArc : undefined,
+        spoilerArc,
         allowedIfRoutes,
         removedMediaIds: removedSet,
       }),
-    [character, mounted, spoilerArc, allowedIfRoutes, removedSet]
+    [character, spoilerArc, allowedIfRoutes, removedSet]
   );
 
   const primaryAvatarSrc = primaryImage

@@ -9,6 +9,7 @@ import { ImageGallery } from "./ImageGallery";
 import { CustomSelect, SelectOption } from "./CustomSelect";
 import { Button, Modal } from "./ui";
 import { useAdmin } from "../lib/admin-auth";
+import { usePreferences } from "../lib/preferences";
 import { mergeOverlayEntries } from "../lib/shard-client";
 
 interface TimelineClientProps {
@@ -308,6 +309,7 @@ export const getEventTreeWaveOffset = (index: number): number => {
 
 export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRoutes }: TimelineClientProps) {
   const { admin, openEditor, overlay, apiBase } = useAdmin();
+  const { spoilerArc, allowedIfRoutes } = usePreferences();
 
   const pendingSet = useMemo(
     () => new Set(overlay.pendingMediaIds ?? []),
@@ -321,6 +323,8 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
   const getEntityThumb = useCallback(
     (entity: { image?: string; images?: MediaImage[]; arc?: string }) => {
       const primary = getPrimaryEntityImage(entity, "banner", {
+        spoilerArc,
+        allowedIfRoutes,
         removedMediaIds: removedSet,
       });
       if (!primary) return null;
@@ -338,7 +342,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
         style,
       };
     },
-    [removedSet, pendingSet, apiBase]
+    [spoilerArc, allowedIfRoutes, removedSet, pendingSet, apiBase]
   );
   const eras = useMemo(
     () =>
@@ -941,11 +945,26 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
     () =>
       selectedEvent
         ? getPrimaryEntityImage(selectedEvent, "banner", {
+            spoilerArc,
+            allowedIfRoutes,
             removedMediaIds: removedSet,
           })
         : null,
-    [selectedEvent, removedSet]
+    [selectedEvent, spoilerArc, allowedIfRoutes, removedSet]
   );
+
+  const selectedGalleryImages = useMemo(() => {
+    if (!selectedPrimaryImage) return selectedVisibleImages;
+    return selectedVisibleImages.filter((img) => {
+      if (selectedPrimaryImage.mediaId && img.mediaId) {
+        return img.mediaId !== selectedPrimaryImage.mediaId;
+      }
+      if (selectedPrimaryImage.url && img.url) {
+        return img.url !== selectedPrimaryImage.url;
+      }
+      return true;
+    });
+  }, [selectedVisibleImages, selectedPrimaryImage]);
 
   // Click handler for opening card details modal
   const handleCardClick = (event: TimelineEvent) => {
@@ -4344,6 +4363,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
             {selectedPrimaryImage && (
               <div className="w-full relative overflow-hidden bg-[var(--bg-elevated)] border-b border-[var(--border-subtle)]">
                 <AttributedImage
+                  key={`${selectedEvent.id}-${selectedPrimaryImage.mediaId ?? selectedPrimaryImage.url ?? "img"}`}
                   image={selectedPrimaryImage}
                   variant="full"
                   fallbackArc={selectedIfRoute?.slug || "general"}
@@ -4353,7 +4373,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                   className="w-full"
                   imgClassName={
                     selectedVisibleImages.length > 0
-                      ? "w-full max-h-72 object-cover"
+                      ? "w-full h-auto max-h-72 object-cover"
                       : "w-full h-48 object-cover"
                   }
                 />
@@ -4502,13 +4522,13 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
               </div>
 
               {/* Additional Event Images Gallery with Lightbox */}
-              {selectedVisibleImages.length > 1 && (
+              {selectedGalleryImages.length > 0 && (
                 <div className="space-y-2 pt-2 border-t border-[var(--border-subtle)]">
                   <h4 className="text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] font-bold">
                     Gallery
                   </h4>
                   <ImageGallery
-                    images={selectedVisibleImages}
+                    images={selectedGalleryImages}
                     fallbackArc={selectedIfRoute?.slug || "general"}
                     fallbackAlt={selectedEvent.name}
                     compact
