@@ -210,6 +210,19 @@ function rowToTrivia(r: Record<string, unknown>) {
   };
 }
 
+async function getConfigRegistries(db: D1Database) {
+  return getAdminConfigs(db);
+}
+
+async function getValidArcSet(db: D1Database): Promise<Set<string>> {
+  const configs = await getAdminConfigs(db);
+  return new Set([
+    "general",
+    ...configs.arcs.map((a) => a.slug),
+    ...configs.ifRoutes.map((r) => r.slug),
+  ]);
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const cors = getCorsHeaders(request, env);
