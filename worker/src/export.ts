@@ -1,4 +1,5 @@
 import { timingSafeEqualStr } from "./auth";
+import { handleMediaExportRoutes } from "./media";
 
 interface QnaRow {
   id: string;
@@ -89,6 +90,9 @@ export async function handleExportRoutes(
     }
     return Response.json(payload);
   }
+
+  const mediaExportRes = await handleMediaExportRoutes(pathname, method, request, env);
+  if (mediaExportRes) return mediaExportRes;
 
   return Response.json({ error: "Not found" }, { status: 404 });
 }

@@ -61,6 +61,12 @@ import {
   upsertArchiveFts,
 } from "./db";
 import { handleExportRoutes } from "./export";
+import {
+  handleAdminMediaList,
+  handleAdminMediaPatch,
+  handleAdminMediaUpload,
+  handlePublicMediaRead,
+} from "./media";
 
 function getAllowedOrigins(env: Env): Set<string> {
   return new Set<string>([
@@ -90,7 +96,7 @@ function getCorsHeaders(request: Request, env: Env): Record<string, string> {
   const headers: Record<string, string> = {
     "X-Content-Type-Options": "nosniff",
     Vary: "Origin",
-    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Allow-Credentials": "true",
   };
@@ -235,6 +241,12 @@ export default {
         return jsonWithHeaders(configs, 200, cors);
       }
 
+      // Public Media Asset Read (serves pending D1 blobs or redirects synced to Pages CDN)
+      if (method === "GET" && pathname.startsWith("/api/media/")) {
+        const mediaRes = await handlePublicMediaRead(pathname, env, cors);
+        if (mediaRes) return mediaRes;
+      }
+
       // Public FTS5 Search
       if (pathname === "/api/search" && method === "GET") {
         const q = url.searchParams.get("q") || "";
@@ -273,6 +285,8 @@ export default {
           contributorsRow,
           powerSystemCatRows,
           powerSystemEntryRows,
+          pendingMediaRows,
+          removedMediaRows,
         ] = await Promise.all([
           env.DB.prepare("SELECT * FROM qna_entries WHERE updated_at >= ? ORDER BY updated_at DESC LIMIT 100")
             .bind(since)
@@ -318,6 +332,12 @@ export default {
             .bind(since)
             .all<{ id: string; deleted_at: string | null; data_json: string }>()
             .catch(() => ({ results: [] as Array<{ id: string; deleted_at: string | null; data_json: string }> })),
+          env.DB.prepare("SELECT media_id FROM media_assets WHERE status = 'pending'")
+            .all<{ media_id: string }>()
+            .catch(() => ({ results: [] as Array<{ media_id: string }> })),
+          env.DB.prepare("SELECT media_id FROM media_assets WHERE status IN ('removed', 'purged')")
+            .all<{ media_id: string }>()
+            .catch(() => ({ results: [] as Array<{ media_id: string }> })),
         ]);
 
         const constellationData: Record<string, unknown> = {};
@@ -387,6 +407,8 @@ export default {
               deleted: Boolean(r.deleted_at),
               entry: JSON.parse(r.data_json),
             })),
+            pendingMediaIds: pendingMediaRows.results.map((r) => r.media_id),
+            removedMediaIds: removedMediaRows.results.map((r) => r.media_id),
           },
           200,
           cors,
@@ -2644,16 +2666,43 @@ export default {
         return jsonWithHeaders({ success: true, restoredId: row.target_id }, 200, cors);
       }
 
+      // --- Media Asset Admin Endpoints ---
+      if (pathname === "/api/admin/media" && method === "POST") {
+        return handleAdminMediaUpload(request, env, admin, cors);
+      }
+
+      if (pathname === "/api/admin/media" && method === "GET") {
+        return handleAdminMediaList(url, env, cors);
+      }
+
+      if (pathname.startsWith("/api/admin/media/") && method === "PATCH") {
+        const mediaId = decodeURIComponent(pathname.slice("/api/admin/media/".length));
+        return handleAdminMediaPatch(mediaId, request, env, admin, cors);
+      }
+
       // --- Publish Shards Trigger (Owner only) ---
       if (pathname === "/api/admin/publish" && method === "POST") {
         if (admin.role !== "owner") {
           return jsonWithHeaders({ error: "Only owner can publish shards" }, 403, cors);
         }
-        const dirtyRows = await env.DB.prepare("SELECT shard_key FROM shard_versions WHERE dirty = 1").all<{ shard_key: string }>();
+        const [dirtyRows, pendingMediaRow, removedMediaRow] = await Promise.all([
+          env.DB.prepare("SELECT shard_key FROM shard_versions WHERE dirty = 1").all<{ shard_key: string }>(),
+          env.DB.prepare("SELECT COUNT(*) AS cnt FROM media_assets WHERE status = 'pending'")
+            .first<{ cnt: number }>()
+            .catch(() => null),
+          env.DB.prepare("SELECT COUNT(*) AS cnt FROM media_assets WHERE status = 'removed'")
+            .first<{ cnt: number }>()
+            .catch(() => null),
+        ]);
         const dirtyShards = dirtyRows.results.map((r) => r.shard_key);
+        const pendingMediaCount = Number(pendingMediaRow?.cnt ?? 0);
+        const removedMediaCount = Number(removedMediaRow?.cnt ?? 0);
 
         let dispatched = false;
-        if (env.GITHUB_DISPATCH_TOKEN && dirtyShards.length > 0) {
+        if (
+          env.GITHUB_DISPATCH_TOKEN &&
+          (dirtyShards.length > 0 || pendingMediaCount > 0 || removedMediaCount > 0)
+        ) {
           const ghRes = await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/dispatches`, {
             method: "POST",
             headers: {
@@ -2665,7 +2714,11 @@ export default {
           });
           dispatched = ghRes.ok;
         }
-        return jsonWithHeaders({ ok: true, dirtyShards, dispatched }, 200, cors);
+        return jsonWithHeaders(
+          { ok: true, dirtyShards, pendingMediaCount, removedMediaCount, dispatched },
+          200,
+          cors
+        );
       }
 
       return jsonWithHeaders({ error: "Not found" }, 404, cors);

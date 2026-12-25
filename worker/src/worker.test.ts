@@ -81,6 +81,21 @@ async function runTests() {
     mockCtx
   );
   assert.equal(badOriginRes.headers.get("Access-Control-Allow-Origin"), null);
+
+  const preflightRes = await worker.fetch(
+    new Request("https://api.example.com/api/admin/media/0123456789abcdef", {
+      method: "OPTIONS",
+      headers: { Origin: "https://od-lagna.pages.dev" },
+    }),
+    env,
+    mockCtx
+  );
+  assert.equal(preflightRes.status, 204);
+  const allowMethods = preflightRes.headers.get("Access-Control-Allow-Methods") || "";
+  assert.ok(
+    allowMethods.split(",").map((m) => m.trim()).includes("PATCH"),
+    `OPTIONS preflight must include PATCH, got: ${allowMethods}`
+  );
   console.log("✓ Health & CORS origin filtering passed");
 
   // 5. Auth boundary enforcement
@@ -119,6 +134,29 @@ async function runTests() {
   );
   assert.equal(authExport.status, 200);
 
+  const unauthMediaExport = await worker.fetch(
+    new Request("https://api.example.com/api/export/media/pending"),
+    env,
+    mockCtx
+  );
+  assert.equal(unauthMediaExport.status, 401, "/api/export/media/pending must require Bearer EXPORT_SECRET");
+
+  const authMediaExport = await worker.fetch(
+    new Request("https://api.example.com/api/export/media/pending", {
+      headers: { Authorization: "Bearer test-export-secret" },
+    }),
+    env,
+    mockCtx
+  );
+  assert.equal(authMediaExport.status, 200, "/api/export/media/pending must accept valid EXPORT_SECRET");
+
+  const publicMediaRes = await worker.fetch(
+    new Request("https://api.example.com/api/media/thumb/0123456789abcdef.webp"),
+    env,
+    mockCtx
+  );
+  assert.equal(publicMediaRes.status, 404, "Public /api/media/* must bypass admin auth guard");
+
   for (const protectedPath of [
     "/api/admin/characters",
     "/api/admin/twitter-stories",
@@ -146,6 +184,8 @@ async function runTests() {
   assert.ok(Array.isArray(recentJson.characters), "recent-edits includes characters");
   assert.ok(Array.isArray(recentJson.twitterStories), "recent-edits includes twitterStories");
   assert.ok(Array.isArray(recentJson.supplements), "recent-edits includes supplements");
+  assert.ok(Array.isArray(recentJson.pendingMediaIds), "recent-edits includes pendingMediaIds");
+  assert.ok(Array.isArray(recentJson.removedMediaIds), "recent-edits includes removedMediaIds");
   console.log("✓ Admin & Export auth boundary enforcement passed");
 
   // 6. Fail-closed Turnstile + cookie-only SameSite=Lax prod login + CSRF origin check
@@ -449,6 +489,46 @@ async function runTests() {
     );
     assert.equal(editorPublishRes.status, 403, "Editors must not publish shards");
 
+    const editorMediaListRes = await worker.fetch(
+      new Request("https://od-lagna.pages.dev/api/admin/media", {
+        method: "GET",
+        headers: { Cookie: cookiePair },
+      }),
+      roleEnv,
+      mockCtx
+    );
+    assert.equal(editorMediaListRes.status, 200, "Editors can GET /api/admin/media");
+
+    const editorMediaUploadRes = await worker.fetch(
+      new Request("https://od-lagna.pages.dev/api/admin/media", {
+        method: "POST",
+        headers: {
+          Cookie: cookiePair,
+          Origin: "https://od-lagna.pages.dev",
+          "Content-Type": "application/json",
+        },
+        body: "{}",
+      }),
+      roleEnv,
+      mockCtx
+    );
+    assert.equal(editorMediaUploadRes.status, 400, "Editors reach POST /api/admin/media handler (not 403/404)");
+
+    const editorMediaPatchRes = await worker.fetch(
+      new Request("https://od-lagna.pages.dev/api/admin/media/0123456789abcdef", {
+        method: "PATCH",
+        headers: {
+          Cookie: cookiePair,
+          Origin: "https://od-lagna.pages.dev",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ status: "removed" }),
+      }),
+      roleEnv,
+      mockCtx
+    );
+    assert.equal(editorMediaPatchRes.status, 403, "Editors must get 403 on PATCH /api/admin/media/:id");
+
     activeRole = "owner";
     const ownerUndoCreateRes = await worker.fetch(
       new Request("https://od-lagna.pages.dev/api/admin/restore/10", {
@@ -594,6 +674,156 @@ async function runTests() {
       mockCtx
     );
     assert.equal(psBadEntryRes.status, 400, "Malformed power-system entry must fail Zod validation");
+
+    // Recent-edits populates pendingMediaIds and removedMediaIds from media_assets
+    const mediaOverlayDb = {
+      prepare: (sql: string) => {
+        const makeResult = () => {
+          if (sql.includes("FROM media_assets") && sql.includes("'pending'")) {
+            return { results: [{ media_id: "aaaa1111bbbb2222" }], success: true, meta: {} };
+          }
+          if (sql.includes("FROM media_assets") && sql.includes("'removed'")) {
+            return { results: [{ media_id: "cccc3333dddd4444" }], success: true, meta: {} };
+          }
+          return { results: [], success: true, meta: {} };
+        };
+        return {
+          bind: (..._args: unknown[]) => ({
+            first: async () => null,
+            all: async () => makeResult(),
+            run: async () => ({ success: true, meta: {} }),
+          }),
+          first: async () => null,
+          all: async () => makeResult(),
+          run: async () => ({ success: true, meta: {} }),
+        };
+      },
+      batch: async () => [],
+      exec: async () => ({ count: 0, duration: 0 }),
+      dump: async () => new ArrayBuffer(0),
+    } as unknown as D1Database;
+
+    const mediaOverlayRes = await worker.fetch(
+      new Request("https://od-lagna.pages.dev/api/recent-edits"),
+      { ...prodEnv, DB: mediaOverlayDb } as unknown as Env,
+      mockCtx
+    );
+    assert.equal(mediaOverlayRes.status, 200);
+    const mediaOverlayJson = (await mediaOverlayRes.json()) as {
+      pendingMediaIds?: string[];
+      removedMediaIds?: string[];
+    };
+    assert.deepEqual(mediaOverlayJson.pendingMediaIds, ["aaaa1111bbbb2222"]);
+    assert.deepEqual(mediaOverlayJson.removedMediaIds, ["cccc3333dddd4444"]);
+
+    // /api/admin/publish dispatches when dirtyShards is empty but pending or removed media exists
+    const dispatchCalls: Array<{ url: string; body: string }> = [];
+    const savedFetch = globalThis.fetch;
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      dispatchCalls.push({ url: String(input), body: String(init?.body ?? "") });
+      return new Response(null, { status: 204 });
+    }) as typeof fetch;
+
+    try {
+      const makePublishDb = (pendingCount: number, removedCount: number) =>
+        ({
+          prepare: (sql: string) => {
+            const firstImpl = async () => {
+              if (sql.includes("FROM media_assets") && sql.includes("'pending'")) {
+                return { count: pendingCount, cnt: pendingCount };
+              }
+              if (sql.includes("FROM media_assets") && sql.includes("'removed'")) {
+                return { count: removedCount, cnt: removedCount };
+              }
+              return null;
+            };
+            return {
+              bind: (...args: unknown[]) => ({
+                first: async () => {
+                  if (sql.includes("FROM admin_sessions")) {
+                    return sessions.has(String(args[0])) ? { ...adminRow, role: "owner" } : null;
+                  }
+                  return firstImpl();
+                },
+                all: async () => ({ results: [], success: true, meta: {} }),
+                run: async () => ({ success: true, meta: {} }),
+              }),
+              first: firstImpl,
+              all: async () => ({ results: [], success: true, meta: {} }),
+              run: async () => ({ success: true, meta: {} }),
+            };
+          },
+          batch: async () => [],
+          exec: async () => ({ count: 0, duration: 0 }),
+          dump: async () => new ArrayBuffer(0),
+        }) as unknown as D1Database;
+
+      const pubPendingRes = await worker.fetch(
+        new Request("https://od-lagna.pages.dev/api/admin/publish", {
+          method: "POST",
+          headers: { Cookie: cookiePair, Origin: "https://od-lagna.pages.dev" },
+        }),
+        { ...prodEnv, DB: makePublishDb(2, 0), GITHUB_DISPATCH_TOKEN: "gh-test-token" } as unknown as Env,
+        mockCtx
+      );
+      assert.equal(pubPendingRes.status, 200);
+      const pubPendingJson = (await pubPendingRes.json()) as {
+        dirtyShards: string[];
+        pendingMediaCount: number;
+        removedMediaCount: number;
+        dispatched: boolean;
+      };
+      assert.deepEqual(pubPendingJson.dirtyShards, []);
+      assert.equal(pubPendingJson.pendingMediaCount, 2);
+      assert.equal(pubPendingJson.removedMediaCount, 0);
+      assert.equal(pubPendingJson.dispatched, true, "Must dispatch when pendingMediaCount > 0");
+      assert.equal(dispatchCalls.length, 1);
+      assert.ok(dispatchCalls[0].body.includes("publish-shards"));
+
+      dispatchCalls.length = 0;
+      const pubRemovedRes = await worker.fetch(
+        new Request("https://od-lagna.pages.dev/api/admin/publish", {
+          method: "POST",
+          headers: { Cookie: cookiePair, Origin: "https://od-lagna.pages.dev" },
+        }),
+        { ...prodEnv, DB: makePublishDb(0, 1), GITHUB_DISPATCH_TOKEN: "gh-test-token" } as unknown as Env,
+        mockCtx
+      );
+      assert.equal(pubRemovedRes.status, 200);
+      const pubRemovedJson = (await pubRemovedRes.json()) as {
+        dirtyShards: string[];
+        pendingMediaCount: number;
+        removedMediaCount: number;
+        dispatched: boolean;
+      };
+      assert.deepEqual(pubRemovedJson.dirtyShards, []);
+      assert.equal(pubRemovedJson.pendingMediaCount, 0);
+      assert.equal(pubRemovedJson.removedMediaCount, 1);
+      assert.equal(pubRemovedJson.dispatched, true, "Must dispatch when removedMediaCount > 0");
+      assert.equal(dispatchCalls.length, 1);
+
+      dispatchCalls.length = 0;
+      const pubNoneRes = await worker.fetch(
+        new Request("https://od-lagna.pages.dev/api/admin/publish", {
+          method: "POST",
+          headers: { Cookie: cookiePair, Origin: "https://od-lagna.pages.dev" },
+        }),
+        { ...prodEnv, DB: makePublishDb(0, 0), GITHUB_DISPATCH_TOKEN: "gh-test-token" } as unknown as Env,
+        mockCtx
+      );
+      assert.equal(pubNoneRes.status, 200);
+      const pubNoneJson = (await pubNoneRes.json()) as {
+        pendingMediaCount: number;
+        removedMediaCount: number;
+        dispatched: boolean;
+      };
+      assert.equal(pubNoneJson.pendingMediaCount, 0);
+      assert.equal(pubNoneJson.removedMediaCount, 0);
+      assert.equal(pubNoneJson.dispatched, false, "Must not dispatch when nothing dirty or pending/removed");
+      assert.equal(dispatchCalls.length, 0);
+    } finally {
+      globalThis.fetch = savedFetch;
+    }
 
     // Cookie-only logout revokes session in D1
     const logoutRes = await worker.fetch(
