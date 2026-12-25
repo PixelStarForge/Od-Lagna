@@ -2711,11 +2711,56 @@ export default {
         const pendingMediaCount = Number(pendingMediaRow?.cnt ?? 0);
         const removedMediaCount = Number(removedMediaRow?.cnt ?? 0);
 
+        if (dirtyShards.length === 0 && pendingMediaCount === 0 && removedMediaCount === 0) {
+          return jsonWithHeaders(
+            {
+              ok: true,
+              dirtyShards,
+              pendingMediaCount,
+              removedMediaCount,
+              dispatched: false,
+              nothingToPublish: true,
+            },
+            200,
+            cors
+          );
+        }
+
+        const COOLDOWN_SECONDS = 180;
+        const lastDispatch = await env.DB.prepare(
+          "SELECT created_at FROM audit_log WHERE target_type = 'publish_shards' ORDER BY id DESC LIMIT 1"
+        )
+          .first<{ created_at: string }>()
+          .catch(() => null);
+        if (lastDispatch?.created_at) {
+          const parsedMs = Date.parse(
+            lastDispatch.created_at.includes("T")
+              ? lastDispatch.created_at
+              : `${lastDispatch.created_at.replace(" ", "T")}Z`
+          );
+          if (Number.isFinite(parsedMs)) {
+            const elapsedSec = Math.floor((Date.now() - parsedMs) / 1000);
+            if (elapsedSec >= 0 && elapsedSec < COOLDOWN_SECONDS) {
+              return jsonWithHeaders(
+                {
+                  ok: true,
+                  dirtyShards,
+                  pendingMediaCount,
+                  removedMediaCount,
+                  dispatched: false,
+                  alreadyRunning: true,
+                  retryAfterSeconds: COOLDOWN_SECONDS - elapsedSec,
+                },
+                200,
+                cors
+              );
+            }
+          }
+        }
+
         let dispatched = false;
-        if (
-          env.GITHUB_DISPATCH_TOKEN &&
-          (dirtyShards.length > 0 || pendingMediaCount > 0 || removedMediaCount > 0)
-        ) {
+        let dispatchStatus: number | undefined;
+        if (env.GITHUB_DISPATCH_TOKEN) {
           const ghRes = await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/dispatches`, {
             method: "POST",
             headers: {
@@ -2726,9 +2771,35 @@ export default {
             body: JSON.stringify({ event_type: "publish-shards", client_payload: { admin: admin.username } }),
           });
           dispatched = ghRes.ok;
+          dispatchStatus = ghRes.status;
+          if (!ghRes.ok) {
+            console.error(
+              JSON.stringify({
+                message: "github_dispatch_failed",
+                status: ghRes.status,
+                repo: env.GITHUB_REPO,
+              })
+            );
+          } else {
+            await recordAuditLog(env.DB, {
+              adminId: admin.id,
+              targetType: "publish_shards",
+              targetId: "publish-shards",
+              action: "create",
+              beforeObj: null,
+              afterObj: { dirtyShards, pendingMediaCount, removedMediaCount },
+            });
+          }
         }
         return jsonWithHeaders(
-          { ok: true, dirtyShards, pendingMediaCount, removedMediaCount, dispatched },
+          {
+            ok: true,
+            dirtyShards,
+            pendingMediaCount,
+            removedMediaCount,
+            dispatched,
+            ...(dispatchStatus !== undefined && !dispatched ? { dispatchStatus } : {}),
+          },
           200,
           cors
         );

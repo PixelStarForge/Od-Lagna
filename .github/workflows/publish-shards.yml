@@ -14,7 +14,7 @@ on:
 
 concurrency:
   group: publish-shards
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   publish:

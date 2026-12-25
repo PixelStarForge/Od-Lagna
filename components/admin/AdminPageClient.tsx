@@ -40,6 +40,7 @@ export function AdminPageClient() {
   const [inspectedAudit, setInspectedAudit] = useState<Record<number, AuditSnapshot>>({});
   const [expandedAuditId, setExpandedAuditId] = useState<number | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [publishing, setPublishing] = useState(false);
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -141,25 +142,53 @@ export function AdminPageClient() {
   };
 
   const handlePublish = async () => {
+    if (publishing) return;
+    setPublishing(true);
     setStatusMsg(null);
     try {
       const res = await apiFetch("/api/admin/publish", { method: "POST" });
       const data = (await res.json().catch(() => ({}))) as {
         dirtyShards?: string[];
+        pendingMediaCount?: number;
+        removedMediaCount?: number;
         dispatched?: boolean;
+        nothingToPublish?: boolean;
+        alreadyRunning?: boolean;
+        retryAfterSeconds?: number;
+        dispatchStatus?: number;
         error?: string;
       };
       if (!res.ok) {
         setStatusMsg(data.error || "Publish failed.");
         return;
       }
-      setStatusMsg(
-        data.dispatched
-          ? `Dispatched shard publish (${data.dirtyShards?.length || 0} shard(s)).`
-          : `${data.dirtyShards?.length || 0} dirty shard(s) queued in D1.`
-      );
+      if (data.nothingToPublish) {
+        setStatusMsg("Nothing new to publish — shards and media are already up to date.");
+        return;
+      }
+      if (data.alreadyRunning) {
+        setStatusMsg(
+          `A publish run was just started — wait ~${data.retryAfterSeconds ?? 60}s before triggering another.`
+        );
+        return;
+      }
+      const parts: string[] = [];
+      if (data.dirtyShards?.length) parts.push(`${data.dirtyShards.length} shard(s)`);
+      if (data.pendingMediaCount) parts.push(`${data.pendingMediaCount} pending media`);
+      if (data.removedMediaCount) parts.push(`${data.removedMediaCount} removed media`);
+      const summary = parts.join(", ") || "changes";
+      if (data.dispatched) {
+        setStatusMsg(`Publish started (${summary}).`);
+        refreshAudit();
+      } else if (data.dispatchStatus) {
+        setStatusMsg(`Queued in D1 (${summary}), but GitHub dispatch failed (HTTP ${data.dispatchStatus}).`);
+      } else {
+        setStatusMsg(`${summary} queued in D1.`);
+      }
     } catch {
       setStatusMsg("Unable to reach publish endpoint.");
+    } finally {
+      setPublishing(false);
     }
   };
 
@@ -312,8 +341,8 @@ export function AdminPageClient() {
             + Power System
           </Button>
           {admin.role === "owner" && (
-            <Button variant="primary" size="sm" onClick={handlePublish}>
-              Publish Shards
+            <Button variant="primary" size="sm" onClick={handlePublish} disabled={publishing}>
+              {publishing ? "Publishing..." : "Publish Shards"}
             </Button>
           )}
           <Button
