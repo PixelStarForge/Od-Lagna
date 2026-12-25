@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { getArcMetadata, isArcSpoiler } from "../lib/arc-utils";
 import { usePreferences } from "../lib/preferences";
 import { useAdmin } from "../lib/admin-auth";
+import { filterVisibleImages, resolveImageUrl } from "../lib/media-utils";
 import {
   POWER_SYSTEM_CATEGORIES,
   POWER_SYSTEM_CATEGORY_MAP,
@@ -36,7 +37,16 @@ export function PowerSystemCategoryClient({
   const router = useRouter();
   const searchParams = useSearchParams();
   const { spoilerArc, allowedIfRoutes, mounted } = usePreferences();
-  const { admin, openEditor, overlay, apiFetch, applyLocalOverlay, configs } = useAdmin();
+  const { admin, openEditor, overlay, apiBase, apiFetch, applyLocalOverlay, configs } = useAdmin();
+
+  const pendingSet = useMemo(
+    () => new Set(overlay.pendingMediaIds ?? []),
+    [overlay.pendingMediaIds]
+  );
+  const removedSet = useMemo(
+    () => new Set(overlay.removedMediaIds ?? []),
+    [overlay.removedMediaIds]
+  );
 
   const mergedCategories = useMemo(
     () => mergePowerSystemCategories(baseCategories, overlay.powerSystemCategories),
@@ -421,7 +431,7 @@ export function PowerSystemCategoryClient({
               })
             )}
 
-            {categoryOverview.images.length > 0 && (
+            {filterVisibleImages(categoryOverview.images, removedSet).length > 0 && (
               <div className="pt-2">
                 <PowerSystemImageGallery
                   images={categoryOverview.images}
@@ -526,9 +536,15 @@ export function PowerSystemCategoryClient({
               );
             }
 
-            const firstSafeImg = entry.images.find(
-              (im) => !mounted || !isArcSpoiler(im.arc || entry.arc, spoilerArc, allowedIfRoutes)
+            const firstSafeImg = filterVisibleImages(entry.images, removedSet).find(
+              (im) =>
+                !mounted ||
+                (!isArcSpoiler(im.arc || entry.arc, spoilerArc, allowedIfRoutes) &&
+                  (!im.ifRoute || !isArcSpoiler(im.ifRoute, spoilerArc, allowedIfRoutes)))
             );
+            const firstSafeImgSrc = firstSafeImg
+              ? resolveImageUrl(firstSafeImg, "thumb", pendingSet, apiBase)
+              : null;
 
             return (
               <Card
@@ -536,15 +552,25 @@ export function PowerSystemCategoryClient({
                 interactive
                 className="overflow-hidden flex flex-col justify-between"
               >
-                {firstSafeImg && (
+                {firstSafeImg && firstSafeImgSrc && (
                   <Link
                     href={`/power-system/${categorySlug}?id=${encodeURIComponent(entry.id)}`}
                     className="block border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={firstSafeImg.url}
+                      src={firstSafeImgSrc}
                       alt={firstSafeImg.alt || entry.name}
+                      width={firstSafeImg.width}
+                      height={firstSafeImg.height}
+                      loading="lazy"
+                      decoding="async"
+                      style={{
+                        backgroundColor: firstSafeImg.dominantColor || undefined,
+                        objectPosition: firstSafeImg.focalPoint
+                          ? `${firstSafeImg.focalPoint.x * 100}% ${firstSafeImg.focalPoint.y * 100}%`
+                          : undefined,
+                      }}
                       className="w-full h-40 object-cover"
                     />
                   </Link>

@@ -19,7 +19,13 @@ import { TriviaCard } from "./TriviaCard";
 import { usePreferences } from "../lib/preferences";
 import { getArcMetadata, isArcSpoiler } from "../lib/arc-utils";
 import { useAdmin } from "../lib/admin-auth";
+import {
+  filterVisibleImages,
+  getPrimaryCharacterImage,
+  resolveImageUrl,
+} from "../lib/media-utils";
 import { mergeOverlayEntries } from "../lib/shard-client";
+import { ImageGallery } from "./ImageGallery";
 import { buttonVariants } from "./ui";
 
 interface CharacterDetailClientProps {
@@ -38,10 +44,19 @@ export function CharacterDetailClient({
   powerSystemEntries: basePowerSystemEntries = [],
 }: CharacterDetailClientProps) {
   const { spoilerArc, allowedIfRoutes, mounted } = usePreferences();
-  const { admin, openEditor, overlay } = useAdmin();
+  const { admin, openEditor, overlay, apiBase } = useAdmin();
   const [isManuallyRevealed, setIsManuallyRevealed] = useState(false);
 
   const [revealedItems, setRevealedItems] = useState<Record<string, boolean>>({});
+
+  const pendingSet = useMemo(
+    () => new Set(overlay.pendingMediaIds ?? []),
+    [overlay.pendingMediaIds]
+  );
+  const removedSet = useMemo(
+    () => new Set(overlay.removedMediaIds ?? []),
+    [overlay.removedMediaIds]
+  );
 
   const character = useMemo(() => {
     const patch = (overlay.characters || []).find((c) => c.id === baseCharacter.id);
@@ -76,6 +91,25 @@ export function CharacterDetailClient({
   const arcMeta = getArcMetadata(character.arc);
   const isSpoiled = mounted && isArcSpoiler(character.arc, spoilerArc, allowedIfRoutes);
   const isShielded = isSpoiled && !isManuallyRevealed;
+
+  const visibleGalleryImages = useMemo(
+    () => filterVisibleImages(character.images, removedSet),
+    [character.images, removedSet]
+  );
+
+  const primaryImage = useMemo(
+    () =>
+      getPrimaryCharacterImage(character, {
+        spoilerArc: mounted ? spoilerArc : undefined,
+        allowedIfRoutes,
+        removedMediaIds: removedSet,
+      }),
+    [character, mounted, spoilerArc, allowedIfRoutes, removedSet]
+  );
+
+  const primaryAvatarSrc = primaryImage
+    ? resolveImageUrl(primaryImage, "thumb", pendingSet, apiBase)
+    : null;
 
   const previewTrivia = trivia.slice(0, PREVIEW_LIMIT);
   const previewQnas = qnas.slice(0, PREVIEW_LIMIT);
@@ -152,9 +186,29 @@ export function CharacterDetailClient({
           isShielded ? "filter blur-sm pointer-events-none select-none opacity-40" : ""
         }`}
       >
-        {/* Header: Name, Japanese Name, Debut Arc Badge, Badges */}
+        {/* Header: Portrait, Name, Japanese Name, Debut Arc Badge, Badges */}
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-          <div className="space-y-2">
+          <div className="flex items-start gap-4 min-w-0">
+            {!isShielded && primaryImage && primaryAvatarSrc && (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={primaryAvatarSrc}
+                alt={primaryImage.alt || character.name}
+                width={primaryImage.width}
+                height={primaryImage.height}
+                loading="eager"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                style={{
+                  backgroundColor: primaryImage.dominantColor || undefined,
+                  objectPosition: primaryImage.focalPoint
+                    ? `${primaryImage.focalPoint.x * 100}% ${primaryImage.focalPoint.y * 100}%`
+                    : undefined,
+                }}
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shrink-0"
+              />
+            )}
+            <div className="space-y-2 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)]">
                 Debut: {arcMeta.name}
@@ -188,6 +242,7 @@ export function CharacterDetailClient({
                   {character.japaneseName}
                 </p>
               )}
+            </div>
             </div>
           </div>
 
@@ -514,6 +569,22 @@ export function CharacterDetailClient({
             {character.description}
           </p>
         </div>
+
+        {/* Character Image Gallery with full attribution & lightbox */}
+        {!isShielded && visibleGalleryImages.length > 0 && (
+          <div className="pt-4 border-t border-[var(--border-subtle)] space-y-3">
+            <p className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              Gallery
+            </p>
+            <ImageGallery
+              images={visibleGalleryImages}
+              fallbackArc={character.arc}
+              fallbackAlt={character.name}
+              columns={3}
+              showAttribution
+            />
+          </div>
+        )}
 
       </section>
 

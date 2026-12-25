@@ -13,6 +13,7 @@ import { CustomSelect, SelectOption } from "./CustomSelect";
 import { usePreferences } from "../lib/preferences";
 import { getArcMetadata, isArcSpoiler } from "../lib/arc-utils";
 import { useAdmin } from "../lib/admin-auth";
+import { getPrimaryCharacterImage, resolveImageUrl } from "../lib/media-utils";
 import { mergeOverlayEntries } from "../lib/shard-client";
 
 // Build the set of letters actually present in a catalog slice
@@ -67,7 +68,16 @@ export function CharactersClient({
 }: CharactersClientProps) {
   const searchParams = useSearchParams();
   const { spoilerArc, allowedIfRoutes, mounted } = usePreferences();
-  const { admin, openEditor, overlay } = useAdmin();
+  const { admin, openEditor, overlay, apiBase } = useAdmin();
+
+  const pendingSet = useMemo(
+    () => new Set(overlay.pendingMediaIds ?? []),
+    [overlay.pendingMediaIds]
+  );
+  const removedSet = useMemo(
+    () => new Set(overlay.removedMediaIds ?? []),
+    [overlay.removedMediaIds]
+  );
 
   const allQnas = useMemo(
     () => mergeOverlayEntries(baseQnas, overlay.qnas),
@@ -835,6 +845,14 @@ export function CharactersClient({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {filteredCatalog.map((item) => {
             const arcMeta = getArcMetadata(item.arc);
+            const primaryImg = getPrimaryCharacterImage(item, {
+              spoilerArc: mounted ? spoilerArc : undefined,
+              allowedIfRoutes,
+              removedMediaIds: removedSet,
+            });
+            const primarySrc = primaryImg
+              ? resolveImageUrl(primaryImg, "thumb", pendingSet, apiBase)
+              : null;
 
             return (
               <Link
@@ -858,15 +876,34 @@ export function CharactersClient({
                   </div>
 
                   {/* Character Name & Japanese Name */}
-                  <div className="space-y-0.5">
-                    <h2 className="text-lg sm:text-xl font-bold text-[var(--text-main)] group-hover:text-[var(--accent)] transition-colors">
-                      {item.name}
-                    </h2>
-                    {item.japaneseName ? (
-                      <p className="text-xs font-mono text-[var(--text-muted)]">
-                        {item.japaneseName}
-                      </p>
-                    ) : null}
+                  <div className="flex items-center gap-3">
+                    {primaryImg && primarySrc && (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={primarySrc}
+                        alt={primaryImg.alt || item.name}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        style={{
+                          backgroundColor: primaryImg.dominantColor || undefined,
+                          objectPosition: primaryImg.focalPoint
+                            ? `${primaryImg.focalPoint.x * 100}% ${primaryImg.focalPoint.y * 100}%`
+                            : undefined,
+                        }}
+                        className="w-12 h-12 rounded-lg object-cover border border-[var(--border-subtle)] shrink-0 bg-[var(--bg-elevated)]"
+                      />
+                    )}
+                    <div className="space-y-0.5 min-w-0">
+                      <h2 className="text-lg sm:text-xl font-bold text-[var(--text-main)] group-hover:text-[var(--accent)] transition-colors truncate">
+                        {item.name}
+                      </h2>
+                      {item.japaneseName ? (
+                        <p className="text-xs font-mono text-[var(--text-muted)] truncate">
+                          {item.japaneseName}
+                        </p>
+                      ) : null}
+                    </div>
                   </div>
 
                   {/* Known Aliases */}

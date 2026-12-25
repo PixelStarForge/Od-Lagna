@@ -1,8 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { useAdmin } from "../../lib/admin-auth";
 import { getArcMetadata } from "../../lib/arc-utils";
+import { getPrimaryCharacterImage, resolveImageUrl } from "../../lib/media-utils";
+import { usePreferences } from "../../lib/preferences";
 import {
   RELATIONSHIP_FAMILY_META,
   RELATIONSHIP_TIER_META,
@@ -36,11 +39,15 @@ interface RelationshipInspectorProps {
 function CharacterAvatar({
   name,
   image,
+  objectPosition,
+  dominantColor,
   sizeClass,
   ringClass,
 }: {
   name: string;
-  image?: string;
+  image?: string | null;
+  objectPosition?: string;
+  dominantColor?: string;
   sizeClass: string;
   ringClass: string;
 }) {
@@ -52,6 +59,10 @@ function CharacterAvatar({
         src={image}
         alt={name}
         referrerPolicy="no-referrer"
+        style={{
+          backgroundColor: dominantColor || undefined,
+          objectPosition: objectPosition || undefined,
+        }}
         onError={() => setFailed(true)}
         className={`${sizeClass} shrink-0 rounded-full object-cover object-center bg-[var(--bg-elevated)] ${ringClass}`}
       />
@@ -196,8 +207,41 @@ export function RelationshipInspector({
   diffStatus,
   canonMatchNode,
 }: RelationshipInspectorProps) {
+  const { overlay, apiBase } = useAdmin();
+  const { allowedIfRoutes } = usePreferences();
+
+  const pendingSet = useMemo(
+    () => new Set(overlay.pendingMediaIds ?? []),
+    [overlay.pendingMediaIds]
+  );
+  const removedSet = useMemo(
+    () => new Set(overlay.removedMediaIds ?? []),
+    [overlay.removedMediaIds]
+  );
+
   const focus = data.focusCharacter;
   if (!focus) return null;
+
+  const getAvatar = (character: { image?: string; images?: typeof focus.images }) => {
+    const primary = getPrimaryCharacterImage(character, {
+      spoilerArc,
+      allowedIfRoutes,
+      removedMediaIds: removedSet,
+    });
+    if (!primary) return null;
+    const src = resolveImageUrl(primary, "thumb", pendingSet, apiBase);
+    if (!src) return null;
+    return {
+      src,
+      dominantColor: primary.dominantColor,
+      objectPosition: primary.focalPoint
+        ? `${primary.focalPoint.x * 100}% ${primary.focalPoint.y * 100}%`
+        : undefined,
+    };
+  };
+
+  const focusAvatar = getAvatar(focus);
+  const selectedAvatar = selectedNode ? getAvatar(selectedNode.character) : null;
 
   const groupedByRing: Record<1 | 2 | 3, EgoGraphNode[]> = { 1: [], 2: [], 3: [] };
   for (const n of data.nodes) {
@@ -233,9 +277,11 @@ export function RelationshipInspector({
           <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-3">
             <div className="flex items-center gap-2 min-w-0">
               <CharacterAvatar
-                key={`focus-${focus.id}-${focus.image ?? ""}`}
+                key={`focus-${focus.id}-${focusAvatar?.src ?? ""}`}
                 name={focus.name}
-                image={focus.image}
+                image={focusAvatar?.src}
+                objectPosition={focusAvatar?.objectPosition}
+                dominantColor={focusAvatar?.dominantColor}
                 sizeClass="h-9 w-9 text-xs"
                 ringClass="border-2 border-[var(--accent)]"
               />
@@ -246,9 +292,11 @@ export function RelationshipInspector({
             </span>
             <div className="flex items-center gap-2 min-w-0 flex-row-reverse text-right">
               <CharacterAvatar
-                key={`sel-${selectedNode.character.id}-${selectedNode.character.image ?? ""}`}
+                key={`sel-${selectedNode.character.id}-${selectedAvatar?.src ?? ""}`}
                 name={selectedNode.character.name}
-                image={selectedNode.character.image}
+                image={selectedAvatar?.src}
+                objectPosition={selectedAvatar?.objectPosition}
+                dominantColor={selectedAvatar?.dominantColor}
                 sizeClass="h-9 w-9 text-xs"
                 ringClass="border border-[var(--border-strong)]"
               />
@@ -314,9 +362,11 @@ export function RelationshipInspector({
         <div key={`overview-${focus.id}`} className="t-panel-in space-y-4">
           <div className="flex items-start gap-3">
             <CharacterAvatar
-              key={`ov-${focus.id}-${focus.image ?? ""}`}
+              key={`ov-${focus.id}-${focusAvatar?.src ?? ""}`}
               name={focus.name}
-              image={focus.image}
+              image={focusAvatar?.src}
+              objectPosition={focusAvatar?.objectPosition}
+              dominantColor={focusAvatar?.dominantColor}
               sizeClass="h-12 w-12 text-sm"
               ringClass="border-2 border-[var(--accent)]"
             />

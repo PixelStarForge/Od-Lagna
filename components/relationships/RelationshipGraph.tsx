@@ -30,7 +30,10 @@ import {
   type EgoGraphData,
   type EgoGraphNode,
 } from "../../lib/relationship-utils";
-import type { RelationshipState } from "../../lib/schema";
+import { useAdmin } from "../../lib/admin-auth";
+import { getPrimaryCharacterImage, resolveImageUrl } from "../../lib/media-utils";
+import { usePreferences } from "../../lib/preferences";
+import type { CharacterDetail, RelationshipState } from "../../lib/schema";
 import { Button } from "../ui";
 
 export interface RelationshipGraphHandle {
@@ -69,6 +72,13 @@ function getEdgeStyle(state: RelationshipState) {
   };
 }
 
+function focalPointToSvgAlign(focalPoint?: { x: number; y: number }): string {
+  if (!focalPoint) return "xMidYMid slice";
+  const xAlign = focalPoint.x < 0.35 ? "xMin" : focalPoint.x > 0.65 ? "xMax" : "xMid";
+  const yAlign = focalPoint.y < 0.35 ? "YMin" : focalPoint.y > 0.65 ? "YMax" : "YMid";
+  return `${xAlign}${yAlign} slice`;
+}
+
 function shortenName(name: string, maxLen = 16): string {
   if (name.length <= maxLen) return name;
   const parts = name.trim().split(/\s+/);
@@ -97,6 +107,37 @@ export const RelationshipGraph = forwardRef<RelationshipGraphHandle, Relationshi
     },
     ref
   ) {
+    const { overlay, apiBase } = useAdmin();
+    const { allowedIfRoutes } = usePreferences();
+
+    const pendingSet = useMemo(
+      () => new Set(overlay.pendingMediaIds ?? []),
+      [overlay.pendingMediaIds]
+    );
+    const removedSet = useMemo(
+      () => new Set(overlay.removedMediaIds ?? []),
+      [overlay.removedMediaIds]
+    );
+
+    const getAvatar = useCallback(
+      (character: Pick<CharacterDetail, "id" | "image" | "images">) => {
+        const primary = getPrimaryCharacterImage(character, {
+          spoilerArc,
+          allowedIfRoutes,
+          removedMediaIds: removedSet,
+        });
+        if (!primary) return null;
+        const url = resolveImageUrl(primary, "thumb", pendingSet, apiBase);
+        if (!url) return null;
+        return {
+          url,
+          dominantColor: primary.dominantColor,
+          preserveAspectRatio: focalPointToSvgAlign(primary.focalPoint),
+        };
+      },
+      [spoilerArc, allowedIfRoutes, removedSet, pendingSet, apiBase]
+    );
+
     const containerRef = useRef<HTMLDivElement>(null);
     const exportStageRef = useRef<HTMLDivElement>(null);
     const legendRef = useRef<HTMLDivElement>(null);
@@ -666,6 +707,8 @@ export const RelationshipGraph = forwardRef<RelationshipGraphHandle, Relationshi
                     .filter(Boolean)
                     .join(", ");
                   const delayMs = Math.min(idx * 32, 320);
+                  const nodeAvatar = getAvatar(node.character);
+                  const nodeFailKey = nodeAvatar ? `${node.character.id}:${nodeAvatar.url}` : "";
 
                   return (
                     <g
@@ -695,26 +738,26 @@ export const RelationshipGraph = forwardRef<RelationshipGraphHandle, Relationshi
                           pointerEvents="all"
                         />
 
-                        {node.character.image && !failedImages[node.character.id] ? (
+                        {nodeAvatar && !failedImages[nodeFailKey] ? (
                           <>
                             <circle
                               cx={0}
                               cy={0}
                               r={node.radius - 1}
-                              fill="var(--bg-elevated)"
+                              fill={nodeAvatar.dominantColor || "var(--bg-elevated)"}
                               className="pointer-events-none"
                             />
                             <image
-                              href={node.character.image}
+                              href={nodeAvatar.url}
                               x={-(node.radius - 1.25)}
                               y={-(node.radius - 1.25)}
                               width={(node.radius - 1.25) * 2}
                               height={(node.radius - 1.25) * 2}
-                              preserveAspectRatio="xMidYMid slice"
+                              preserveAspectRatio={nodeAvatar.preserveAspectRatio}
                               clipPath={`url(#rel-clip-${node.ring})`}
                               className="pointer-events-none"
                               onError={() =>
-                                setFailedImages((prev) => ({ ...prev, [node.character.id]: true }))
+                                setFailedImages((prev) => ({ ...prev, [nodeFailKey]: true }))
                               }
                             />
                             <circle
@@ -833,64 +876,71 @@ export const RelationshipGraph = forwardRef<RelationshipGraphHandle, Relationshi
                       strokeWidth={1.5}
                       className="rel-center-aura pointer-events-none"
                     />
-                    {focus.image && !failedImages[focus.id] ? (
-                      <>
-                        <circle
-                          cx={0}
-                          cy={0}
-                          r={CENTER_NODE_RADIUS - 1}
-                          fill="var(--bg-elevated)"
-                          className="pointer-events-none"
-                        />
-                        <image
-                          href={focus.image}
-                          x={-(CENTER_NODE_RADIUS - 1.5)}
-                          y={-(CENTER_NODE_RADIUS - 1.5)}
-                          width={(CENTER_NODE_RADIUS - 1.5) * 2}
-                          height={(CENTER_NODE_RADIUS - 1.5) * 2}
-                          preserveAspectRatio="xMidYMid slice"
-                          clipPath="url(#rel-clip-center)"
-                          className="pointer-events-none"
-                          onError={() =>
-                            setFailedImages((prev) => ({ ...prev, [focus.id]: true }))
-                          }
-                        />
-                        <circle
-                          cx={0}
-                          cy={0}
-                          r={CENTER_NODE_RADIUS}
-                          fill="none"
-                          stroke="var(--accent)"
-                          strokeWidth={3}
-                          className="rel-node-ring pointer-events-none"
-                        />
-                      </>
-                    ) : (
-                      <>
-                        <circle
-                          cx={0}
-                          cy={0}
-                          r={CENTER_NODE_RADIUS}
-                          fill="var(--bg-elevated)"
-                          stroke="var(--accent)"
-                          strokeWidth={3}
-                          className="rel-node-ring pointer-events-none"
-                        />
-                        <text
-                          x={0}
-                          y={1}
-                          textAnchor="middle"
-                          dominantBaseline="central"
-                          fontSize={17}
-                          fontWeight={800}
-                          fontFamily="var(--font-mono)"
-                          fill="var(--text-main)"
-                          className="pointer-events-none"
-                        >
-                          {getCharacterInitials(focus.name)}
-                        </text>
-                      </>
-                    )}
+                    {(() => {
+                      const focusAvatar = getAvatar(focus);
+                      const focusFailKey = focusAvatar ? `${focus.id}:${focusAvatar.url}` : "";
+                      if (focusAvatar && !failedImages[focusFailKey]) {
+                        return (
+                          <>
+                            <circle
+                              cx={0}
+                              cy={0}
+                              r={CENTER_NODE_RADIUS - 1}
+                              fill={focusAvatar.dominantColor || "var(--bg-elevated)"}
+                              className="pointer-events-none"
+                            />
+                            <image
+                              href={focusAvatar.url}
+                              x={-(CENTER_NODE_RADIUS - 1.5)}
+                              y={-(CENTER_NODE_RADIUS - 1.5)}
+                              width={(CENTER_NODE_RADIUS - 1.5) * 2}
+                              height={(CENTER_NODE_RADIUS - 1.5) * 2}
+                              preserveAspectRatio={focusAvatar.preserveAspectRatio}
+                              clipPath="url(#rel-clip-center)"
+                              className="pointer-events-none"
+                              onError={() =>
+                                setFailedImages((prev) => ({ ...prev, [focusFailKey]: true }))
+                              }
+                            />
+                            <circle
+                              cx={0}
+                              cy={0}
+                              r={CENTER_NODE_RADIUS}
+                              fill="none"
+                              stroke="var(--accent)"
+                              strokeWidth={3}
+                              className="rel-node-ring pointer-events-none"
+                            />
+                          </>
+                        );
+                      }
+                      return (
+                        <>
+                          <circle
+                            cx={0}
+                            cy={0}
+                            r={CENTER_NODE_RADIUS}
+                            fill="var(--bg-elevated)"
+                            stroke="var(--accent)"
+                            strokeWidth={3}
+                            className="rel-node-ring pointer-events-none"
+                          />
+                          <text
+                            x={0}
+                            y={1}
+                            textAnchor="middle"
+                            dominantBaseline="central"
+                            fontSize={17}
+                            fontWeight={800}
+                            fontFamily="var(--font-mono)"
+                            fill="var(--text-main)"
+                            className="pointer-events-none"
+                          >
+                            {getCharacterInitials(focus.name)}
+                          </text>
+                        </>
+                      );
+                    })()}
                     <text
                       x={0}
                       y={CENTER_NODE_RADIUS + 20}

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useAdmin } from "../../lib/admin-auth";
+import { getPrimaryCharacterImage, resolveImageUrl } from "../../lib/media-utils";
 import {
   RELATIONSHIP_FAMILY_META,
   getRelationshipFamily,
@@ -27,6 +29,41 @@ interface RelationshipPathModalProps {
   onFocusCharacter: (id: string) => void;
 }
 
+function PathAvatar({
+  name,
+  src,
+  objectPosition,
+  dominantColor,
+}: {
+  name: string;
+  src?: string | null;
+  objectPosition?: string;
+  dominantColor?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (src && !failed) {
+    return (
+      /* eslint-disable-next-line @next/next/no-img-element */
+      <img
+        src={src}
+        alt={name}
+        referrerPolicy="no-referrer"
+        style={{
+          backgroundColor: dominantColor || undefined,
+          objectPosition: objectPosition || undefined,
+        }}
+        onError={() => setFailed(true)}
+        className="h-8 w-8 rounded-full object-cover object-center border border-[var(--border-strong)] bg-[var(--bg-elevated)] shrink-0"
+      />
+    );
+  }
+  return (
+    <span className="h-8 w-8 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] flex items-center justify-center text-[10px] font-mono font-bold text-[var(--text-main)] shrink-0">
+      {getCharacterInitials(name)}
+    </span>
+  );
+}
+
 export function RelationshipPathModal({
   open,
   onOpenChange,
@@ -39,9 +76,19 @@ export function RelationshipPathModal({
   ifRoutes,
   onFocusCharacter,
 }: RelationshipPathModalProps) {
+  const { overlay, apiBase } = useAdmin();
   const [fromId, setFromId] = useState(defaultFromId);
   const [toId, setToId] = useState("");
   const [prevOpen, setPrevOpen] = useState(open);
+
+  const pendingSet = useMemo(
+    () => new Set(overlay.pendingMediaIds ?? []),
+    [overlay.pendingMediaIds]
+  );
+  const removedSet = useMemo(
+    () => new Set(overlay.removedMediaIds ?? []),
+    [overlay.removedMediaIds]
+  );
 
   // Sync default "from" whenever modal opens
   if (open !== prevOpen) {
@@ -180,19 +227,28 @@ export function RelationshipPathModal({
                       )}
                       <div className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          {step.character.image ? (
-                            /* eslint-disable-next-line @next/next/no-img-element */
-                            <img
-                              src={step.character.image}
-                              alt={step.character.name}
-                              referrerPolicy="no-referrer"
-                              className="h-8 w-8 rounded-full object-cover object-center border border-[var(--border-strong)] shrink-0"
-                            />
-                          ) : (
-                            <span className="h-8 w-8 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] flex items-center justify-center text-[10px] font-mono font-bold text-[var(--text-main)] shrink-0">
-                              {getCharacterInitials(step.character.name)}
-                            </span>
-                          )}
+                          {(() => {
+                            const primary = getPrimaryCharacterImage(step.character, {
+                              spoilerArc,
+                              allowedIfRoutes,
+                              removedMediaIds: removedSet,
+                            });
+                            const avatarSrc = primary
+                              ? resolveImageUrl(primary, "thumb", pendingSet, apiBase)
+                              : null;
+                            const objectPosition = primary?.focalPoint
+                              ? `${primary.focalPoint.x * 100}% ${primary.focalPoint.y * 100}%`
+                              : undefined;
+                            return (
+                              <PathAvatar
+                                key={`${step.character.id}-${avatarSrc ?? ""}`}
+                                name={step.character.name}
+                                src={avatarSrc}
+                                objectPosition={objectPosition}
+                                dominantColor={primary?.dominantColor}
+                              />
+                            );
+                          })()}
                           <span className="text-xs sm:text-sm font-semibold text-[var(--text-main)] truncate">
                             {step.character.name}
                           </span>

@@ -1,8 +1,11 @@
 "use client";
 
-import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from "react";
+import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback, type CSSProperties } from "react";
 import Link from "next/link";
-import { TimelineEra, TimelineEvent, TimelineIfRoute, TimelineIfEvent } from "../lib/schema";
+import { MediaImage, TimelineEra, TimelineEvent, TimelineIfRoute, TimelineIfEvent } from "../lib/schema";
+import { filterVisibleImages, getPrimaryEntityImage, resolveImageUrl } from "../lib/media-utils";
+import { AttributedImage } from "./AttributedImage";
+import { ImageGallery } from "./ImageGallery";
 import { CustomSelect, SelectOption } from "./CustomSelect";
 import { Button, Modal } from "./ui";
 import { useAdmin } from "../lib/admin-auth";
@@ -304,7 +307,39 @@ export const getEventTreeWaveOffset = (index: number): number => {
 };
 
 export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRoutes }: TimelineClientProps) {
-  const { admin, openEditor, overlay } = useAdmin();
+  const { admin, openEditor, overlay, apiBase } = useAdmin();
+
+  const pendingSet = useMemo(
+    () => new Set(overlay.pendingMediaIds ?? []),
+    [overlay.pendingMediaIds]
+  );
+  const removedSet = useMemo(
+    () => new Set(overlay.removedMediaIds ?? []),
+    [overlay.removedMediaIds]
+  );
+
+  const getEntityThumb = useCallback(
+    (entity: { image?: string; images?: MediaImage[]; arc?: string }) => {
+      const primary = getPrimaryEntityImage(entity, "banner", {
+        removedMediaIds: removedSet,
+      });
+      if (!primary) return null;
+      const src = resolveImageUrl(primary, "thumb", pendingSet, apiBase);
+      if (!src) return null;
+      const style: CSSProperties = {
+        backgroundColor: primary.dominantColor || undefined,
+        objectPosition: primary.focalPoint
+          ? `${primary.focalPoint.x * 100}% ${primary.focalPoint.y * 100}%`
+          : undefined,
+      };
+      return {
+        src,
+        alt: primary.alt || primary.caption || undefined,
+        style,
+      };
+    },
+    [removedSet, pendingSet, apiBase]
+  );
   const eras = useMemo(
     () =>
       mergeOverlayEntries(baseEras, overlay.timelineEras || []).sort(
@@ -893,6 +928,24 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
     if (!selectedEvent) return null;
     return eras.find((e) => e.id === selectedEvent.eraId) || null;
   }, [selectedEvent, eras]);
+
+  const selectedVisibleImages = useMemo(
+    () =>
+      selectedEvent
+        ? filterVisibleImages(selectedEvent.images, removedSet)
+        : [],
+    [selectedEvent, removedSet]
+  );
+
+  const selectedPrimaryImage = useMemo(
+    () =>
+      selectedEvent
+        ? getPrimaryEntityImage(selectedEvent, "banner", {
+            removedMediaIds: removedSet,
+          })
+        : null,
+    [selectedEvent, removedSet]
+  );
 
   // Click handler for opening card details modal
   const handleCardClick = (event: TimelineEvent) => {
@@ -1889,14 +1942,17 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
         )}
 
         {/* STAGE: COMPACT */}
-        {stage === "compact" && (
+        {stage === "compact" && (() => {
+          const thumb = getEntityThumb(event);
+          return (
           <>
-            {event.image ? (
+            {thumb ? (
               <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
                 <img
-                  src={event.image}
-                  alt={event.name}
+                  src={thumb.src}
+                  alt={thumb.alt || event.name}
                   draggable={false}
+                  style={thumb.style}
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 pointer-events-none"
                   loading="lazy"
                 />
@@ -1973,17 +2029,21 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
               </div>
             </div>
           </>
-        )}
+          );
+        })()}
 
         {/* STAGE: FULL */}
-        {stage === "full" && (
+        {stage === "full" && (() => {
+          const thumb = getEntityThumb(event);
+          return (
           <>
-            {event.image ? (
+            {thumb ? (
               <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
                 <img
-                  src={event.image}
-                  alt={event.name}
+                  src={thumb.src}
+                  alt={thumb.alt || event.name}
                   draggable={false}
+                  style={thumb.style}
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 pointer-events-none"
                   loading="lazy"
                 />
@@ -2092,7 +2152,8 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
               </div>
             </div>
           </>
-        )}
+          );
+        })()}
       </div>
     );
   };
@@ -2195,16 +2256,22 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
           }}
           className="timeline-card cursor-pointer rounded-2xl border-2 border-dashed bg-[var(--bg-surface)] p-3.5 relative overflow-hidden flex flex-col justify-between shrink-0 shadow-xs group hover:border-[var(--accent)] hover:shadow-md transition-[color,background-color,border-color,box-shadow,filter] duration-200"
         >
-          {branch.image && (
-            <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-              <img
-                src={branch.image}
-                alt={branch.name}
-                className="w-full h-full object-cover opacity-15"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-surface)] via-[var(--bg-surface)]/95 to-[var(--bg-surface)]/75" />
-            </div>
-          )}
+          {(() => {
+            const thumb = getEntityThumb(branch);
+            if (!thumb) return null;
+            return (
+              <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+                <img
+                  src={thumb.src}
+                  alt={thumb.alt || branch.name}
+                  style={thumb.style}
+                  loading="lazy"
+                  className="w-full h-full object-cover opacity-15"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-surface)] via-[var(--bg-surface)]/95 to-[var(--bg-surface)]/75" />
+              </div>
+            );
+          })()}
           <div className="relative z-10 space-y-1">
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-1.5">
               <div
@@ -2274,16 +2341,22 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
         }}
         className="timeline-card cursor-pointer rounded-2xl border-2 border-dashed bg-[var(--bg-surface)] p-5 relative overflow-hidden flex flex-col justify-between shrink-0 shadow-sm group hover:border-[var(--accent)] hover:shadow-md transition-[color,background-color,border-color,box-shadow,filter] duration-200"
       >
-        {branch.image && (
-          <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-            <img
-              src={branch.image}
-              alt={branch.name}
-              className="w-full h-full object-cover opacity-20 group-hover:scale-105 transition-transform duration-500"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-surface)] via-[var(--bg-surface)]/95 to-[var(--bg-surface)]/75" />
-          </div>
-        )}
+        {(() => {
+          const thumb = getEntityThumb(branch);
+          if (!thumb) return null;
+          return (
+            <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+              <img
+                src={thumb.src}
+                alt={thumb.alt || branch.name}
+                style={thumb.style}
+                loading="lazy"
+                className="w-full h-full object-cover opacity-20 group-hover:scale-105 transition-transform duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-surface)] via-[var(--bg-surface)]/95 to-[var(--bg-surface)]/75" />
+            </div>
+          );
+        })()}
         <div className="relative z-10 space-y-2">
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
             <div
@@ -3804,24 +3877,31 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                         onClick={() => !isExiting && setSelectedEvent(event)}
                         className="timeline-card relative rounded-2xl overflow-hidden border border-[var(--border-subtle)] t-press hover:border-[var(--accent)] shadow-xs cursor-pointer select-none min-h-[195px]"
                       >
-                        {event.image ? (
-                          <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-                            <img
-                              src={event.image}
-                              alt={event.name}
-                              className="w-full h-full object-cover object-center"
-                              loading="lazy"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-surface)] via-[var(--bg-surface)]/92 to-[var(--bg-surface)]/25 pointer-events-none" />
-                          </div>
-                        ) : (
-                          <div className="absolute inset-0 z-0 bg-[var(--bg-surface)] overflow-hidden pointer-events-none">
-                            <div className="absolute right-3 top-1/2 -translate-y-1/2 opacity-10 font-mono text-7xl font-black text-[var(--accent)] select-none">
-                              Ω
+                        {(() => {
+                          const thumb = getEntityThumb(event);
+                          if (thumb) {
+                            return (
+                              <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+                                <img
+                                  src={thumb.src}
+                                  alt={thumb.alt || event.name}
+                                  style={thumb.style}
+                                  className="w-full h-full object-cover object-center"
+                                  loading="lazy"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-surface)] via-[var(--bg-surface)]/92 to-[var(--bg-surface)]/25 pointer-events-none" />
+                              </div>
+                            );
+                          }
+                          return (
+                            <div className="absolute inset-0 z-0 bg-[var(--bg-surface)] overflow-hidden pointer-events-none">
+                              <div className="absolute right-3 top-1/2 -translate-y-1/2 opacity-10 font-mono text-7xl font-black text-[var(--accent)] select-none">
+                                Ω
+                              </div>
+                              <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-surface)] via-[var(--bg-surface)]/95 to-[var(--bg-surface)]/75" />
                             </div>
-                            <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-surface)] via-[var(--bg-surface)]/95 to-[var(--bg-surface)]/75" />
-                          </div>
-                        )}
+                          );
+                        })()}
 
                         {/* Top-Right Corner Action Badge on Mobile */}
                         <div className="absolute top-3.5 right-3.5 z-20 pointer-events-none">
@@ -4154,21 +4234,28 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                     }}
                     className="t-press timeline-card relative rounded-2xl overflow-hidden border border-[var(--border-subtle)] hover:border-[var(--accent)] shadow-xs cursor-pointer select-none min-h-[180px]"
                   >
-                    {ifEvent.image ? (
-                      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-                        <img
-                          src={ifEvent.image}
-                          alt={ifEvent.name}
-                          className="w-full h-full object-cover object-center"
-                          loading="lazy"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-surface)] via-[var(--bg-surface)]/92 to-[var(--bg-surface)]/25 pointer-events-none" />
-                      </div>
-                    ) : (
-                      <div className="absolute inset-0 z-0 bg-[var(--bg-surface)] overflow-hidden pointer-events-none">
-                        <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-surface)] via-[var(--bg-surface)]/95 to-[var(--bg-surface)]/75" />
-                      </div>
-                    )}
+                    {(() => {
+                      const thumb = getEntityThumb(ifEvent);
+                      if (thumb) {
+                        return (
+                          <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+                            <img
+                              src={thumb.src}
+                              alt={thumb.alt || ifEvent.name}
+                              style={thumb.style}
+                              className="w-full h-full object-cover object-center"
+                              loading="lazy"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-surface)] via-[var(--bg-surface)]/92 to-[var(--bg-surface)]/25 pointer-events-none" />
+                          </div>
+                        );
+                      }
+                      return (
+                        <div className="absolute inset-0 z-0 bg-[var(--bg-surface)] overflow-hidden pointer-events-none">
+                          <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-surface)] via-[var(--bg-surface)]/95 to-[var(--bg-surface)]/75" />
+                        </div>
+                      );
+                    })()}
 
                     <div className="absolute top-3.5 right-3.5 z-20 pointer-events-none">
                       <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[var(--accent)] text-white shadow-xs inline-flex items-center gap-1">
@@ -4253,19 +4340,28 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
             className="t-modal-in ui-modal-dialog w-full max-w-xl my-auto overflow-y-auto ui-scrollbar rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl space-y-5 select-text"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Image Header (if event has image) */}
-            {selectedEvent.image && (
-              <div className="h-48 w-full relative overflow-hidden bg-[var(--bg-elevated)] border-b border-[var(--border-subtle)]">
-                <img
-                  src={selectedEvent.image}
-                  alt={selectedEvent.name}
-                  className="w-full h-full object-cover"
+            {/* Modal Image Header (if event has visible image) */}
+            {selectedPrimaryImage && (
+              <div className="w-full relative overflow-hidden bg-[var(--bg-elevated)] border-b border-[var(--border-subtle)]">
+                <AttributedImage
+                  image={selectedPrimaryImage}
+                  variant="full"
+                  fallbackArc={selectedIfRoute?.slug || "general"}
+                  fallbackAlt={selectedEvent.name}
+                  showAttribution={selectedVisibleImages.length > 0}
+                  priority
+                  className="w-full"
+                  imgClassName={
+                    selectedVisibleImages.length > 0
+                      ? "w-full max-h-72 object-cover"
+                      : "w-full h-48 object-cover"
+                  }
                 />
                 <button
                   type="button"
                   onClick={handleCloseModal}
                   aria-label="Close dialog"
-                  className="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center bg-black/60 hover:bg-black/80 text-white transition-colors cursor-pointer shadow-md"
+                  className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full flex items-center justify-center bg-black/60 hover:bg-black/80 text-white transition-colors cursor-pointer shadow-md"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -4274,7 +4370,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
               </div>
             )}
 
-            <div className={`p-6 space-y-5 ${selectedEvent.image ? "pt-4" : "pt-6"}`}>
+            <div className={`p-6 space-y-5 ${selectedPrimaryImage ? "pt-4" : "pt-6"}`}>
               {/* Header Title & Tags */}
               <div className="flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
                 <div className="space-y-1.5">
@@ -4327,7 +4423,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                   </h3>
                 </div>
 
-                {!selectedEvent.image && (
+                {!selectedPrimaryImage && (
                   <button
                     type="button"
                     onClick={handleCloseModal}
@@ -4404,6 +4500,23 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                   {selectedEvent.description}
                 </p>
               </div>
+
+              {/* Additional Event Images Gallery with Lightbox */}
+              {selectedVisibleImages.length > 1 && (
+                <div className="space-y-2 pt-2 border-t border-[var(--border-subtle)]">
+                  <h4 className="text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] font-bold">
+                    Gallery
+                  </h4>
+                  <ImageGallery
+                    images={selectedVisibleImages}
+                    fallbackArc={selectedIfRoute?.slug || "general"}
+                    fallbackAlt={selectedEvent.name}
+                    compact
+                    columns={2}
+                    showAttribution
+                  />
+                </div>
+              )}
 
               {/* Characters Involved */}
               {(selectedEvent.characters || []).length > 0 && (

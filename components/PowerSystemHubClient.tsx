@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getArcMetadata, isArcSpoiler } from "../lib/arc-utils";
 import { usePreferences } from "../lib/preferences";
 import { useAdmin } from "../lib/admin-auth";
+import { filterVisibleImages, resolveImageUrl } from "../lib/media-utils";
 import {
   POWER_SYSTEM_CATEGORIES,
   POWER_SYSTEM_CATEGORY_MAP,
@@ -28,7 +29,16 @@ export function PowerSystemHubClient({
   entries: baseEntries,
 }: PowerSystemHubClientProps) {
   const { spoilerArc, allowedIfRoutes, mounted } = usePreferences();
-  const { admin, openEditor, overlay } = useAdmin();
+  const { admin, openEditor, overlay, apiBase } = useAdmin();
+
+  const pendingSet = useMemo(
+    () => new Set(overlay.pendingMediaIds ?? []),
+    [overlay.pendingMediaIds]
+  );
+  const removedSet = useMemo(
+    () => new Set(overlay.removedMediaIds ?? []),
+    [overlay.removedMediaIds]
+  );
 
   const categories = useMemo(
     () => mergePowerSystemCategories(baseCategories, overlay.powerSystemCategories),
@@ -169,9 +179,15 @@ export function PowerSystemHubClient({
             const meta = POWER_SYSTEM_CATEGORY_MAP[cat.slug];
             const stats = countsByCategory.get(cat.slug) || { visible: 0, hidden: 0 };
 
-            const firstSafeCatImg = cat.images.find(
-              (im) => !mounted || !isArcSpoiler(im.arc || "general", spoilerArc, allowedIfRoutes)
+            const firstSafeCatImg = filterVisibleImages(cat.images, removedSet).find(
+              (im) =>
+                !mounted ||
+                (!isArcSpoiler(im.arc || "general", spoilerArc, allowedIfRoutes) &&
+                  (!im.ifRoute || !isArcSpoiler(im.ifRoute, spoilerArc, allowedIfRoutes)))
             );
+            const firstSafeCatImgSrc = firstSafeCatImg
+              ? resolveImageUrl(firstSafeCatImg, "thumb", pendingSet, apiBase)
+              : null;
 
             return (
               <Card
@@ -179,15 +195,25 @@ export function PowerSystemHubClient({
                 interactive
                 className="overflow-hidden flex flex-col justify-between"
               >
-                {firstSafeCatImg && (
+                {firstSafeCatImg && firstSafeCatImgSrc && (
                   <Link
                     href={`/power-system/${cat.slug}`}
                     className="block border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={firstSafeCatImg.url}
+                      src={firstSafeCatImgSrc}
                       alt={firstSafeCatImg.alt || cat.name}
+                      width={firstSafeCatImg.width}
+                      height={firstSafeCatImg.height}
+                      loading="lazy"
+                      decoding="async"
+                      style={{
+                        backgroundColor: firstSafeCatImg.dominantColor || undefined,
+                        objectPosition: firstSafeCatImg.focalPoint
+                          ? `${firstSafeCatImg.focalPoint.x * 100}% ${firstSafeCatImg.focalPoint.y * 100}%`
+                          : undefined,
+                      }}
                       className="w-full h-36 object-cover"
                     />
                   </Link>

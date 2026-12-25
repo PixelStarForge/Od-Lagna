@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getArcMetadata, isArcSpoiler } from "../lib/arc-utils";
 import { usePreferences } from "../lib/preferences";
 import { useAdmin } from "../lib/admin-auth";
+import { filterVisibleImages } from "../lib/media-utils";
 import {
   POWER_SYSTEM_CATEGORY_MAP,
   type PowerSystemEntry,
@@ -51,7 +52,16 @@ export function PowerSystemDetailView({
   onBack,
 }: PowerSystemDetailViewProps) {
   const { spoilerArc, allowedIfRoutes, mounted } = usePreferences();
-  const { admin, openEditor, apiFetch, applyLocalOverlay, configs } = useAdmin();
+  const { admin, openEditor, overlay, apiFetch, applyLocalOverlay, configs } = useAdmin();
+
+  const removedSet = useMemo(
+    () => new Set(overlay.removedMediaIds ?? []),
+    [overlay.removedMediaIds]
+  );
+  const visibleImages = useMemo(
+    () => filterVisibleImages(entry.images, removedSet),
+    [entry.images, removedSet]
+  );
   const [entryRevealed, setEntryRevealed] = useState(false);
   const [revealedKeys, setRevealedKeys] = useState<Record<string, boolean>>({});
   const [editingSummary, setEditingSummary] = useState(false);
@@ -628,14 +638,14 @@ export function PowerSystemDetailView({
             </section>
           )}
 
-          {/* Future-Ready Images Gallery (rendered only when images exist) */}
-          {entry.images.length > 0 && (
+          {/* Future-Ready Images Gallery (rendered only when visible images exist) */}
+          {visibleImages.length > 0 && (
             <section className="space-y-3">
               <h2 className="text-lg sm:text-xl font-bold tracking-tight text-[var(--text-main)]">
                 Reference Images
               </h2>
               <PowerSystemImageGallery
-                images={entry.images}
+                images={visibleImages}
                 fallbackArc={entry.arc}
                 fallbackAlt={entry.name}
               />
