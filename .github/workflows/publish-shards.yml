@@ -70,3 +70,43 @@ jobs:
             git push origin HEAD:main
           fi
           npx tsx scripts/sync-remote-shards.ts --mark-clean-only
+
+      - name: Check pending/removed media in D1
+        id: media_check
+        env:
+          WORKER_API_URL: ${{ vars.WORKER_API_URL || 'https://od-lagna.pages.dev' }}
+          EXPORT_SECRET: ${{ secrets.EXPORT_SECRET }}
+        run: npx tsx scripts/sync-remote-media.ts --check-only
+
+      - name: Checkout od-lagna-media repository
+        if: ${{ steps.media_check.outputs.has_changes == 'true' }}
+        uses: actions/checkout@v4
+        with:
+          repository: PixelStarForge/od-lagna-media
+          token: ${{ secrets.MEDIA_REPO_TOKEN }}
+          path: .media-repo
+          fetch-depth: 1
+
+      - name: Sync media files, deploy Pages, push repo & mark D1 synced/purged
+        if: ${{ steps.media_check.outputs.has_changes == 'true' }}
+        env:
+          WORKER_API_URL: ${{ vars.WORKER_API_URL || 'https://od-lagna.pages.dev' }}
+          EXPORT_SECRET: ${{ secrets.EXPORT_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          MEDIA_REPO_DIR: ${{ github.workspace }}/.media-repo
+        run: |
+          npx tsx scripts/sync-remote-media.ts
+          (
+            cd "$MEDIA_REPO_DIR"
+            npx --yes wrangler@4 pages deploy public --project-name=od-lagna-media --branch=main
+            if [ -n "$(git status --porcelain public/)" ]; then
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git add public/
+              git commit -m "chore(media): sync media assets [skip ci]"
+              git pull --rebase origin main
+              git push origin HEAD:main
+            fi
+          )
+          npx tsx scripts/sync-remote-media.ts --mark-only
