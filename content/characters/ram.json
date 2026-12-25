@@ -28,47 +28,5 @@
     "Oni Village"
   ],
   "description": "Ram is Rem's older twin sister and a head maid serving Margrave Roswaal L. Mathers at Roswaal Manor. Formerly celebrated as a prodigy regarded as the reincarnation of the Oni God before her horn was severed by the Witch Cult, she is sharp-tongued, observant, and deeply devoted to Roswaal and her sister, serving as a core member of the Emilia Camp.",
-  "link": "https://rezero.fandom.com/wiki/Ram",
-  "relationships": [
-    {
-      "targetId": "rem",
-      "states": [
-        {
-          "arc": "arc-2",
-          "type": "siblings",
-          "tier": "core",
-          "label": "Cherished younger twin",
-          "note": "[DUMMY] Quietly protective of Rem."
-        }
-      ]
-    },
-    {
-      "targetId": "roswaal-l-mathers",
-      "states": [
-        {
-          "arc": "arc-2",
-          "type": "servant",
-          "tags": [
-            "romantic"
-          ],
-          "tier": "core",
-          "label": "Devoted servant",
-          "note": "[DUMMY] Multi-type example: servant + romantic."
-        }
-      ]
-    },
-    {
-      "targetId": "natsuki-subaru",
-      "states": [
-        {
-          "arc": "arc-2",
-          "type": "friendship",
-          "tier": "close",
-          "label": "Reluctant fondness",
-          "note": "[DUMMY] Teases Barusu relentlessly."
-        }
-      ]
-    }
-  ],
-  "image": "https://static.wikia.nocookie.net/rezero/images/7/7d/Episode_73_Anime_Site_Preview_7.png/revision/latest/scale-to-width-down/240?cb=20260517073736"
+  "link": "https://rezero.fandom.com/wiki/Ram"
 }

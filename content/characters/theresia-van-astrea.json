@@ -31,20 +31,5 @@
     "Royal Capital"
   ],
   "description": "Theresia van Astrea was the previous generation's Sword Saint, the beloved wife of Wilhelm van Astrea, mother of Heinkel, and grandmother of Reinhard. A gentle girl who cherished flowers and hated fighting, she shouldered the blade to end the Demi-Human War forty years ago. Slain during the Great Subjugation against the White Whale, her resurrected corpse was wielded as a puppet by the Witch Cult in Arc 5 before finally finding peace.",
-  "link": "https://rezero.fandom.com/wiki/Theresia_van_Astrea",
-  "relationships": [
-    {
-      "targetId": "wilhelm-van-astrea",
-      "states": [
-        {
-          "arc": "arc-3",
-          "type": "wife",
-          "tier": "core",
-          "label": "Beloved wife",
-          "note": "[DUMMY] Canon husband & wife example."
-        }
-      ]
-    }
-  ],
-  "image": "https://static.wikia.nocookie.net/rezero/images/4/47/Theresia_van_Astrea_flashback.png/revision/latest/scale-to-width-down/240?cb=20210322134847"
+  "link": "https://rezero.fandom.com/wiki/Theresia_van_Astrea"
 }

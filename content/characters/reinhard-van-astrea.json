@@ -40,35 +40,5 @@
     "Felt Camp"
   ],
   "description": "Reinhard van Astrea is the current Sword Saint, an elite member of the Royal Guard, and Felt's knight in the Royal Selection. Widely recognized as the single strongest being in the world and the embodiment of an ideal hero, he effortlessly dispatched Elsa Granhiert during the loot cellar battle in Arc 1 and serves as the ultimate protector of the realm.",
-  "link": "https://rezero.fandom.com/wiki/Reinhard_van_Astrea",
-  "relationships": [
-    {
-      "targetId": "wilhelm-van-astrea",
-      "states": [
-        {
-          "arc": "arc-3",
-          "type": "relative",
-          "tier": "close",
-          "label": "Distant grandson",
-          "note": "[DUMMY] Carries quiet family weight."
-        }
-      ]
-    },
-    {
-      "targetId": "natsuki-subaru",
-      "states": [
-        {
-          "arc": "arc-1",
-          "type": "friendship",
-          "tags": [
-            "ally"
-          ],
-          "tier": "close",
-          "label": "Saved his life",
-          "note": "[DUMMY] Warmly regards Subaru as a friend."
-        }
-      ]
-    }
-  ],
-  "image": "https://static.wikia.nocookie.net/rezero/images/5/5a/Episode_52_Anime_Site_Preview_3.png/revision/latest/scale-to-width-down/240?cb=20241008151610"
+  "link": "https://rezero.fandom.com/wiki/Reinhard_van_Astrea"
 }

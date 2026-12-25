@@ -45,20 +45,5 @@
     "Filore Camp"
   ],
   "description": "Heinkel Astrea is the Patriarch of House Astrea and the Deputy Commander of the Royal Guard. The son of Wilhelm van Astrea and Theresia van Astrea, and the estranged father of Reinhard van Astrea, he is deeply burdened by complex feelings of inadequacy, grief, and family strife. Introduced in Arc 5, he plays complicated roles across Arcs 5, 7, 8, 9, and 10.",
-  "link": "https://rezero.fandom.com/wiki/Heinkel_Astrea",
-  "relationships": [
-    {
-      "targetId": "wilhelm-van-astrea",
-      "states": [
-        {
-          "arc": "arc-5",
-          "type": "child",
-          "tier": "close",
-          "label": "Bitter son",
-          "note": "[DUMMY] Unresolved resentment."
-        }
-      ]
-    }
-  ],
-  "image": "https://static.wikia.nocookie.net/rezero/images/3/3c/Episode_51_Heinkel_No.2.png/revision/latest/scale-to-width-down/240?cb=20250310113833"
+  "link": "https://rezero.fandom.com/wiki/Heinkel_Astrea"
 }

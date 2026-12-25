@@ -37,5 +37,23 @@
     "Japan"
   ],
   "description": "Aldebaran, commonly known as Al, is a former member of the Priscilla Camp who played the role of Priscilla Barielle's knight. Though only having supporting roles in Arc 3 and Arc 5, he is a major character in Arc 7,8 and 9.",
-  "link": "https://rezero.fandom.com/wiki/Al"
+  "link": "https://rezero.fandom.com/wiki/Al",
+  "images": [
+    {
+      "mediaId": "7dcf2bbea2578c8f",
+      "format": "webp",
+      "role": "portrait",
+      "width": 1000,
+      "height": 563,
+      "dominantColor": "#504e4e",
+      "hasAlpha": false,
+      "creditName": "Anime",
+      "creditUrl": null,
+      "sourceLabel": null,
+      "sourceUrl": "https://rezero.fandom.com/wiki/Al?file=Episode+63+Anime+Site+Preview+8.png",
+      "sourceType": "official-ln",
+      "arc": "arc-5"
+    }
+  ],
+  "relationships": []
 }

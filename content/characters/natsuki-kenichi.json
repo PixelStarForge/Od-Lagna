@@ -20,20 +20,5 @@
     "Japan"
   ],
   "description": "Natsuki Kenichi is the father of Natsuki Subaru and husband of Natsuki Naoko. A charismatic, athletic, and universally admired man in his neighborhood in modern-day Japan, Subaru spent years trying to emulate him. He appears prominently in Subaru's First Trial in the Sanctuary during Arc 4, helping Subaru reconcile his insecurities and move forward.",
-  "link": "https://rezero.fandom.com/wiki/Natsuki_Kenichi",
-  "relationships": [
-    {
-      "targetId": "natsuki-subaru",
-      "states": [
-        {
-          "arc": "arc-4",
-          "type": "parent",
-          "tier": "core",
-          "label": "Proud father",
-          "note": "[DUMMY] Trial projection / memory."
-        }
-      ]
-    }
-  ],
-  "image": "https://static.wikia.nocookie.net/rezero/images/7/74/Natsuki_Kenichi_ep.29_5.png/revision/latest/scale-to-width-down/240?cb=20200729161518"
+  "link": "https://rezero.fandom.com/wiki/Natsuki_Kenichi"
 }

@@ -43,31 +43,5 @@
     "Sanctuary"
   ],
   "description": "Echidna was the Witch of Greed who lived 400 years ago. Driven by an insatiable thirst for knowledge, she created the Sanctuary, the Forbidden Library, and artificial spirits including Beatrice and Puck. Her soul lingered within the Castle of Dreams in Arc 4.",
-  "link": "https://rezero.fandom.com/wiki/Echidna",
-  "relationships": [
-    {
-      "targetId": "natsuki-subaru",
-      "states": [
-        {
-          "arc": "arc-4",
-          "type": "acquaintance",
-          "tier": "outer",
-          "label": "Fascinating subject",
-          "note": "[DUMMY] Observes Subaru curiosity in canon."
-        },
-        {
-          "arc": "arc-4",
-          "ifRoute": "if-greed",
-          "type": "contract",
-          "tags": [
-            "mentor"
-          ],
-          "tier": "core",
-          "label": "Bound advisor",
-          "note": "[DUMMY] Greed IF override: guides every loop."
-        }
-      ]
-    }
-  ],
-  "image": "https://static.wikia.nocookie.net/rezero/images/0/02/Echidna_Anime_PV_2.png/revision/latest/scale-to-width-down/240?cb=20200611134057"
+  "link": "https://rezero.fandom.com/wiki/Echidna"
 }

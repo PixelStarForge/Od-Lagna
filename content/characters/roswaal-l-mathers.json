@@ -39,42 +39,5 @@
     "Emilia Camp"
   ],
   "description": "Roswaal L. Mathers is the Margrave of the Mathers domain, lord of Roswaal Manor, and the Head Court Mage of the Kingdom of Lugunica. The primary sponsor of the Emilia Camp, his body is inhabited by the transferred soul of his ancestor Roswaal A. Mathers. Obsessed with resurrecting his teacher Echidna according to his Book of Wisdom, he orchestrated early crises and acted as the primary antagonist of Arc 4.",
-  "link": "https://rezero.fandom.com/wiki/Roswaal_L._Mathers",
-  "relationships": [
-    {
-      "targetId": "ram",
-      "states": [
-        {
-          "arc": "arc-2",
-          "type": "master",
-          "tags": [
-            "mentor"
-          ],
-          "tier": "close",
-          "label": "Master & tutor",
-          "note": "[DUMMY] Multi-type example: master + mentor."
-        }
-      ]
-    },
-    {
-      "targetId": "natsuki-subaru",
-      "states": [
-        {
-          "arc": "arc-2",
-          "type": "ally",
-          "tier": "outer",
-          "label": "Useful pawn",
-          "note": "[DUMMY] Keeps an eye on Subaru potential."
-        },
-        {
-          "arc": "arc-4",
-          "type": "rival",
-          "tier": "close",
-          "label": "Opposing wills",
-          "note": "[DUMMY] Tests Subaru resolve at Sanctuary."
-        }
-      ]
-    }
-  ],
-  "image": "https://static.wikia.nocookie.net/rezero/images/0/0a/Roswaal_L_Mathers_ep.12_%284%29.png/revision/latest/scale-to-width-down/240?cb=20210322133502"
+  "link": "https://rezero.fandom.com/wiki/Roswaal_L._Mathers"
 }

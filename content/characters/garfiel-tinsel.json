@@ -39,30 +39,5 @@
     "Sanctuary"
   ],
   "description": "Garfiel Tinsel is the former guardian of the Sanctuary and the fierce military officer of the Emilia Camp. The younger half-brother of Frederica Baumann and a powerful Beast Human hybrid, he was initially an antagonist during the first half of Arc 4 before joining Subaru's side, becoming a crucial powerhouse throughout Arcs 4, 5, 7, 8, 9, and 10.",
-  "link": "https://rezero.fandom.com/wiki/Garfiel_Tinzel",
-  "relationships": [
-    {
-      "targetId": "natsuki-subaru",
-      "states": [
-        {
-          "arc": "arc-4",
-          "type": "rival",
-          "tier": "close",
-          "label": "Outsider challenger",
-          "note": "[DUMMY] Initially distrusts Subaru."
-        },
-        {
-          "arc": "arc-5",
-          "type": "ally",
-          "tags": [
-            "friendship"
-          ],
-          "tier": "close",
-          "label": "Respected Captain",
-          "note": "[DUMMY] Loyal shield of the Emilia camp."
-        }
-      ]
-    }
-  ],
-  "image": "https://static.wikia.nocookie.net/rezero/images/4/48/Episode_53_Garfiel_No.2.png/revision/latest/scale-to-width-down/240?cb=20250305040907"
+  "link": "https://rezero.fandom.com/wiki/Garfiel_Tinzel"
 }

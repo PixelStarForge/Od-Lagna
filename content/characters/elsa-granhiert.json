@@ -26,20 +26,5 @@
     "Gusteko"
   ],
   "description": "Elsa Granhiert was a notorious assassin known as the 'Bowel Hunter' hailing from the Holy Kingdom of Gusteko. Working alongside Meili Portroute under 'Mother', she was the primary antagonist of Arc 1 and a secondary antagonist of Arc 4.",
-  "link": "https://rezero.fandom.com/wiki/Elsa_Granhiert",
-  "relationships": [
-    {
-      "targetId": "natsuki-subaru",
-      "states": [
-        {
-          "arc": "arc-1",
-          "type": "enemy",
-          "tier": "close",
-          "label": "Intriguing prey",
-          "note": "[DUMMY] Enjoyed crossing blades with him."
-        }
-      ]
-    }
-  ],
-  "image": "https://static.wikia.nocookie.net/rezero/images/8/83/Elsa_Granhirte_Anime.png/revision/latest/scale-to-width-down/240?cb=20160408205432"
+  "link": "https://rezero.fandom.com/wiki/Elsa_Granhiert"
 }

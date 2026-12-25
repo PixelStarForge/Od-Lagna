@@ -44,20 +44,5 @@
     "Witch Cult"
   ],
   "description": "Petelgeuse Romanée-Conti was the Sin Archbishop of the Witch Cult representing Sloth and the primary antagonist of Arc 3. A manic spirit who inhabited various host bodies dubbed 'Fingers', he fanatically pursued the Witch of Envy's love. A century prior, he was known as the gentle spirit Geuse, a co-founder of the Witch Cult's moderate faction who protected Fortuna and young Emilia before being corrupted by the Sloth Witch Factor in Arc 4.",
-  "link": "https://rezero.fandom.com/wiki/Petelgeuse_Roman%C3%A9e-Conti",
-  "relationships": [
-    {
-      "targetId": "natsuki-subaru",
-      "states": [
-        {
-          "arc": "arc-3",
-          "type": "enemy",
-          "tier": "core",
-          "label": "Suspected Pride",
-          "note": "[DUMMY] Fanatical enemy."
-        }
-      ]
-    }
-  ],
-  "image": "https://static.wikia.nocookie.net/rezero/images/1/1f/Betelgeuse_Opening.png/revision/latest/scale-to-width-down/240?cb=20160703180106"
+  "link": "https://rezero.fandom.com/wiki/Petelgeuse_Roman%C3%A9e-Conti"
 }

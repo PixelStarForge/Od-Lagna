@@ -57,6 +57,23 @@
   ],
   "description": "Natsuki Subaru is the main protagonist of Re:Zero kara Hajimeru Isekai Seikatsu. A former hikikomori, he was transported to Lugunica through unknown means, where he was given the Authority which he calls \"Return by Death\" by Satella and became the knight of the Kingdom and the personal knight of the Royal Selection Candidate Emilia.",
   "link": "https://rezero.fandom.com/wiki/Natsuki_Subaru",
+  "images": [
+    {
+      "mediaId": "1a67c0b98a3645ce",
+      "format": "gif",
+      "role": "portrait",
+      "width": 356,
+      "height": 200,
+      "dominantColor": "#786e6f",
+      "hasAlpha": false,
+      "creditName": "Anime",
+      "creditUrl": null,
+      "sourceLabel": null,
+      "sourceUrl": null,
+      "sourceType": "official-ln",
+      "arc": "arc-4"
+    }
+  ],
   "relationships": [
     {
       "targetId": "emilia",
@@ -337,6 +354,5 @@
         }
       ]
     }
-  ],
-  "image": "https://static.wikia.nocookie.net/rezero/images/c/cf/Episode_56_Subaru.png/revision/latest/scale-to-width-down/240?cb=20250410075333"
+  ]
 }
