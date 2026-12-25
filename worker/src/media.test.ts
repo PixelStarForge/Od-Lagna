@@ -533,6 +533,34 @@ async function runTests() {
     `Expected 400 or 413 for oversized thumb, got ${oversizedThumbRes.status}`
   );
 
+  // Oversized File.size rejected BEFORE calling arrayBuffer()
+  const noBufferReq = {
+    formData: async () => ({
+      get: (key: string) => {
+        if (key === "full") {
+          return {
+            size: MEDIA_MAX_FULL_BYTES + 1,
+            arrayBuffer: async () => {
+              throw new Error("arrayBuffer must not be called for oversized full File");
+            },
+          };
+        }
+        if (key === "thumb") {
+          return {
+            size: thumbWebp.length,
+            arrayBuffer: async () => toBlobPart(thumbWebp),
+          };
+        }
+        if (key === "metadata") {
+          return JSON.stringify({ width: 1200, height: 1200, creditName: null, sourceUrl: null });
+        }
+        return null;
+      },
+    }),
+  } as unknown as Request;
+  const noBufferRes = await handleAdminMediaUpload(noBufferReq, env, editor, cors);
+  assert.equal(noBufferRes.status, 413);
+
   // Valid WebP upload with explicit null attribution
   const okWebpRes = await handleAdminMediaUpload(
     buildUploadRequest({

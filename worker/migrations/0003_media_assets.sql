@@ -4,8 +4,8 @@
 
 CREATE TABLE IF NOT EXISTS media_assets (
   media_id TEXT PRIMARY KEY,              -- 16-char lowercase hex SHA-256 prefix
-  status TEXT NOT NULL DEFAULT 'pending', -- 'pending' | 'synced' | 'removed' | 'purged'
-  format TEXT NOT NULL DEFAULT 'webp',    -- 'webp' | 'gif' (full variant; thumb is always webp)
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'synced', 'removed', 'purged')), -- 'pending' | 'synced' | 'removed' | 'purged'
+  format TEXT NOT NULL DEFAULT 'webp' CHECK (format IN ('webp', 'gif')), -- 'webp' | 'gif' (full variant; thumb is always webp)
   width INTEGER NOT NULL,
   height INTEGER NOT NULL,
   dominant_color TEXT,                    -- '#rrggbb'

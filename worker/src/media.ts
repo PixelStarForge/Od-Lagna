@@ -267,6 +267,21 @@ export async function handleAdminMediaUpload(
     return jsonWithCors({ error: "Missing 'metadata' JSON field" }, 400, cors);
   }
 
+  if (typeof fullFile.size === "number" && fullFile.size > MEDIA_MAX_FULL_BYTES) {
+    return jsonWithCors(
+      { error: `'full' image exceeds ${MEDIA_MAX_FULL_BYTES} byte limit` },
+      413,
+      cors
+    );
+  }
+  if (typeof thumbFile.size === "number" && thumbFile.size > MEDIA_MAX_THUMB_BYTES) {
+    return jsonWithCors(
+      { error: `'thumb' image exceeds ${MEDIA_MAX_THUMB_BYTES} byte limit` },
+      413,
+      cors
+    );
+  }
+
   const fullBytes = new Uint8Array(await fullFile.arrayBuffer());
   const thumbBytes = new Uint8Array(await thumbFile.arrayBuffer());
 
@@ -656,10 +671,10 @@ export async function handleAdminMediaPatch(
   mediaId: string,
   request: Request,
   env: Env,
-  admin: { id: string; username: string; role?: "owner" | "editor" },
+  admin: { id: string; username: string; role: "owner" | "editor" },
   cors: HeadersInit
 ): Promise<Response> {
-  if (admin.role !== undefined && admin.role !== "owner") {
+  if (admin.role !== "owner") {
     return jsonWithCors({ error: "Owner access required" }, 403, cors);
   }
 
