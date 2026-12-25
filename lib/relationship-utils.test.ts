@@ -238,6 +238,7 @@ const charA: CharacterDetail = {
   aliases: [],
   affiliation: [],
   description: "Hero",
+  images: [],
   relationships: [
     {
       targetId: "emilia",
@@ -260,6 +261,7 @@ const charB: CharacterDetail = {
   aliases: [],
   affiliation: [],
   description: "Heroine",
+  images: [],
   relationships: [
     {
       targetId: "natsuki-subaru",
@@ -274,6 +276,7 @@ const charIncomingOnly: CharacterDetail = {
   aliases: [],
   affiliation: [],
   description: "Maid",
+  images: [],
   relationships: [
     {
       targetId: "natsuki-subaru",
@@ -288,6 +291,7 @@ const charSpoiled: CharacterDetail = {
   aliases: [],
   affiliation: [],
   description: "Sage apprentice",
+  images: [],
   relationships: [],
 };
 const charGhost: CharacterDetail = {
@@ -297,6 +301,7 @@ const charGhost: CharacterDetail = {
   aliases: [],
   affiliation: [],
   description: "Deleted",
+  images: [],
   relationships: [],
 };
 
@@ -367,6 +372,7 @@ const manyChars: CharacterDetail[] = [
     aliases: [],
     affiliation: [],
     description: "Center",
+    images: [],
     relationships: Array.from({ length: 16 }, (_, i) => ({
       targetId: `n-${i}`,
       states: [{ arc: "arc-1", type: "ally" as const, tier: "close" as const }],
@@ -379,6 +385,7 @@ const manyChars: CharacterDetail[] = [
     aliases: [],
     affiliation: [],
     description: "Neighbor",
+    images: [],
     relationships: [],
   })),
 ];
@@ -539,6 +546,7 @@ const diffChars: CharacterDetail[] = [
     aliases: [],
     affiliation: [],
     description: "Hero",
+    images: [],
     relationships: [
       {
         targetId: "rem",
@@ -560,6 +568,7 @@ const diffChars: CharacterDetail[] = [
     aliases: [],
     affiliation: [],
     description: "Maid",
+    images: [],
     relationships: [
       {
         targetId: "natsuki-subaru",
@@ -577,6 +586,7 @@ const diffChars: CharacterDetail[] = [
     aliases: [],
     affiliation: [],
     description: "Heroine",
+    images: [],
     relationships: [],
   },
 ];

@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { characterLoreItemSchema, qnaSourceSchema } from "./schema";
+import {
+  characterLoreItemSchema,
+  mediaImageSchema,
+  qnaSourceSchema,
+  type MediaImage,
+} from "./schema";
 
 export const POWER_SYSTEM_CATEGORY_SLUGS = [
   "witch-factors",
@@ -131,19 +136,9 @@ export function getPowerSystemCategoryMeta(
 
 export const powerSystemCategorySlugSchema = z.enum(POWER_SYSTEM_CATEGORY_SLUGS);
 
-export const powerSystemImageSchema = z.object({
-  id: z.string().min(1).optional(),
-  url: z.string().min(1, "Image URL is required"),
-  alt: z.string().optional(),
-  caption: z.string().optional(),
-  creditName: z.string().optional(),
-  creditUrl: z.string().url("Credit URL must be valid").or(z.literal("")).optional(),
-  sourceLabel: z.string().optional(),
-  sourceUrl: z.string().url("Source URL must be valid").or(z.literal("")).optional(),
-  arc: z.string().min(1).optional(),
-});
+export const powerSystemImageSchema = mediaImageSchema;
 
-export type PowerSystemImage = z.infer<typeof powerSystemImageSchema>;
+export type PowerSystemImage = MediaImage;
 
 export const powerSystemSectionSchema = z.object({
   id: z.string().min(1, "Section ID is required"),

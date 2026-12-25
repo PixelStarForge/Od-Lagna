@@ -196,7 +196,7 @@ export function CharacterDetailClient({
             {admin && (
               <button
                 type="button"
-                onClick={() => openEditor({ type: "character", entry: character })}
+                onClick={() => openEditor({ type: "character", entry: { ...character, images: character.images ?? [] } })}
                 className="text-xs font-mono font-semibold px-3 py-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
               >
                 Edit Character

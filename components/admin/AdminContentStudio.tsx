@@ -653,6 +653,7 @@ export function AdminContentStudio({
                       headline: "",
                       description: "",
                       image: "/images/if-default.jpg",
+                      images: [],
                       href: "/ifs",
                     })
                   }

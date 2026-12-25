@@ -17,6 +17,7 @@ import {
   CharacterDetail,
   CharacterLoreItem,
   CharacterRelationship,
+  MediaImage,
   twitterShortStorySchema,
   TwitterShortStory,
   ReadingGuideData,
@@ -363,6 +364,7 @@ export interface CharacterCatalogItem {
   description: string;
   link?: string;
   image?: string;
+  images?: MediaImage[];
   divineProtections?: CharacterLoreItem[];
   authorities?: CharacterLoreItem[];
   relationships: CharacterRelationship[];
@@ -463,6 +465,7 @@ export function getAllCharacterCatalogItems(): CharacterCatalogItem[] {
         description: profile.description,
         link: profile.link,
         image: profile.image,
+        images: profile.images || [],
         divineProtections: profile.divineProtections,
         authorities: profile.authorities,
         relationships: profile.relationships || [],

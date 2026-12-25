@@ -161,7 +161,7 @@ function ImagesListEditor({
           size="xs"
           onClick={() => {
             setOpen(true);
-            onChange([...images, { url: "", caption: "", creditName: "", sourceLabel: "" }]);
+            onChange([...images, { url: "", caption: "", creditName: "", sourceLabel: "", arc: "general" }]);
           }}
         >
           + Add Image
@@ -385,7 +385,7 @@ export function PowerSystemCategoryEditor({
             content: s.content.trim(),
           }))
           .filter((s) => s.title && s.content),
-        images: images.filter((i) => i.url.trim()),
+        images: images.filter((i) => Boolean(i.mediaId || i.url?.trim())),
         sources: sources.filter((s) => (s.value || "").trim().length > 0),
       };
 
@@ -633,7 +633,7 @@ export function PowerSystemEntryEditor({
           .map((s) => s.trim())
           .filter(Boolean),
         topics,
-        images: images.filter((img) => img.url.trim().length > 0),
+        images: images.filter((img) => Boolean(img.mediaId || img.url?.trim())),
         sources: sources.filter((s) => (s.value || "").trim().length > 0),
         verified,
       };
