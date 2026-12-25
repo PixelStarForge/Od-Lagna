@@ -11,12 +11,14 @@ import type {
   CharacterRelationship,
   EpisodeCommentary,
   IfRouteConfig,
+  MediaImage,
   SupplementEntry,
   TwitterShortStory,
 } from "../../lib/schema";
 import type { CharacterStarRecord, ConstellationRecord, StarRecord } from "../../lib/constellation-schema";
 import { CustomSelect, type SelectOption } from "../CustomSelect";
 import { Badge, Button, inputVariants } from "../ui";
+import { MediaImageField, normalizeMediaImagesForSave } from "./MediaImageField";
 import { RelationshipEditorSection } from "./RelationshipEditorSection";
 import { TagPicker } from "./TagPicker";
 
@@ -126,6 +128,7 @@ export function CharacterEditor({
   const [birthday, setBirthday] = useState(entry?.birthday || "");
   const [link, setLink] = useState(entry?.link || "");
   const [image, setImage] = useState(entry?.image || "");
+  const [images, setImages] = useState<MediaImage[]>(entry?.images || []);
   const [description, setDescription] = useState(entry?.description || "");
   const [affiliation, setAffiliation] = useState<string[]>(entry?.affiliation || []);
   const [aliases, setAliases] = useState<CharacterLoreItem[]>(entry?.aliases || []);
@@ -212,6 +215,7 @@ export function CharacterEditor({
         ...(birthday.trim() ? { birthday: birthday.trim() } : {}),
         ...(link.trim() ? { link: link.trim() } : {}),
         ...(image.trim() ? { image: image.trim() } : {}),
+        images: normalizeMediaImagesForSave(images),
         description,
         affiliation,
         aliases: cleanLore(aliases),
@@ -320,6 +324,14 @@ export function CharacterEditor({
             arcOptions={arcOptions}
             disabledReason={divineProtections.length > 0 ? "Clear Divine Protections first (mutually exclusive schema rule)." : undefined}
           />
+          <MediaImageField
+            label="Character Images & Portraits"
+            images={images}
+            onChange={setImages}
+            arcOptions={arcOptions}
+            defaultRole="portrait"
+            defaultArc={arc}
+          />
           <RelationshipEditorSection
             currentCharacterId={id.trim() || entry?.id || ""}
             relationships={relationships}
@@ -377,7 +389,7 @@ export function CharacterEditor({
               <input className={inputVariants({ size: "sm", className: "font-mono" })} value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://rezero.fandom.com/..." />
             </div>
             <div className="col-span-2 space-y-1">
-              <label className="text-[11px] font-mono text-[var(--text-muted)]">Portrait Image URL (optional)</label>
+              <label className="text-[11px] font-mono text-[var(--text-muted)]">Legacy Portrait Image URL (optional fallback)</label>
               <div className="flex items-center gap-2">
                 {image.trim() && (
                   /* eslint-disable-next-line @next/next/no-img-element */

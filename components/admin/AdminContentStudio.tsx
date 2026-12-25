@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useAdmin } from "../../lib/admin-auth";
 import type {
@@ -34,7 +34,9 @@ import {
 } from "../../lib/power-system-utils";
 import { mergeCharactersWithOverlay } from "../../lib/relationship-utils";
 import { Badge, Button, Card, inputVariants } from "../ui";
+import type { SelectOption } from "../CustomSelect";
 import { ContributorsManager } from "./ContributorsManager";
+import { MediaImageField, normalizeMediaImagesForSave } from "./MediaImageField";
 
 type TabKey =
   | "timeline"
@@ -57,7 +59,26 @@ export function AdminContentStudio({
 }: {
   onStatus: (msg: string | null) => void;
 }) {
-  const { admin, apiFetch, openEditor, applyLocalOverlay, overlay } = useAdmin();
+  const { admin, apiFetch, configs, openEditor, applyLocalOverlay, overlay } = useAdmin();
+  const arcOptions = useMemo<SelectOption[]>(
+    () => [
+      { value: "general", label: "General / No Story Spoilers", group: "General" },
+      ...configs.arcs
+        .slice()
+        .sort((a, b) => a.order - b.order)
+        .map((a) => ({
+          value: a.slug,
+          label: `Arc ${a.order}: ${a.name}`,
+          group: "Main Story Arcs",
+        })),
+      ...configs.ifRoutes.map((r) => ({
+        value: r.slug,
+        label: r.name,
+        group: r.type === "side-story" ? "Side Stories" : "IF Routes",
+      })),
+    ],
+    [configs.arcs, configs.ifRoutes]
+  );
   const [tab, setTab] = useState<TabKey>("timeline");
   const [filter, setFilter] = useState("");
   const [loading, setLoading] = useState(false);
@@ -308,9 +329,21 @@ export function AdminContentStudio({
       return;
     }
     onStatus(null);
+    const normalizedIfRoute: TimelineIfRoute = {
+      ...editingIfRoute,
+      images: normalizeMediaImagesForSave(editingIfRoute.images || []),
+      ...(editingIfRoute.events
+        ? {
+            events: editingIfRoute.events.map((ev) => ({
+              ...ev,
+              images: normalizeMediaImagesForSave(ev.images || []),
+            })),
+          }
+        : {}),
+    };
     const res = await apiFetch(`/api/admin/timeline-ifs/${encodeURIComponent(editingIfRoute.slug.trim())}`, {
       method: "PUT",
-      body: JSON.stringify(editingIfRoute),
+      body: JSON.stringify(normalizedIfRoute),
     });
     const data = (await res.json().catch(() => ({}))) as {
       entry?: TimelineIfRoute;
@@ -585,6 +618,55 @@ export function AdminContentStudio({
                 }
                 placeholder="Branch description..."
               />
+              <div className="space-y-1">
+                <label className="text-[11px] font-mono text-[var(--text-muted)]">
+                  Legacy Banner URL (optional fallback)
+                </label>
+                <input
+                  className={inputVariants({ size: "sm", className: "font-mono" })}
+                  value={editingIfRoute.image || ""}
+                  onChange={(e) =>
+                    setEditingIfRoute({
+                      ...editingIfRoute,
+                      image: e.target.value.trim() ? e.target.value : undefined,
+                    })
+                  }
+                  placeholder="/images/if-default.jpg"
+                />
+              </div>
+              <MediaImageField
+                label="IF Route Banner & Gallery Images"
+                images={editingIfRoute.images || []}
+                onChange={(next) => setEditingIfRoute({ ...editingIfRoute, images: next })}
+                arcOptions={arcOptions}
+                defaultRole="banner"
+                defaultArc={editingIfRoute.slug || "general"}
+              />
+              {editingIfRoute.events && editingIfRoute.events.length > 0 && (
+                <div className="space-y-2 pt-2 border-t border-[var(--border-subtle)]">
+                  <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    IF Branch Event Images ({editingIfRoute.events.length})
+                  </span>
+                  {editingIfRoute.events.map((ev, evIdx) => (
+                    <MediaImageField
+                      key={ev.id || evIdx}
+                      label={`Event: ${ev.name || ev.id}`}
+                      images={ev.images || []}
+                      onChange={(next) =>
+                        setEditingIfRoute({
+                          ...editingIfRoute,
+                          events: editingIfRoute.events?.map((item, i) =>
+                            i === evIdx ? { ...item, images: next } : item
+                          ),
+                        })
+                      }
+                      arcOptions={arcOptions}
+                      defaultRole="gallery"
+                      defaultArc={editingIfRoute.slug || "general"}
+                    />
+                  ))}
+                </div>
+              )}
               <div className="flex justify-end">
                 <Button variant="primary" size="xs" onClick={saveIfRoute}>
                   Save IF Route

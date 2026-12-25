@@ -20,6 +20,7 @@ import {
 import { CustomSelect, type SelectOption } from "../CustomSelect";
 import { Button, inputVariants } from "../ui";
 import { LoreItemListEditor } from "./ExtraEditors";
+import { MediaImageField, normalizeMediaImagesForSave } from "./MediaImageField";
 import { TagPicker } from "./TagPicker";
 
 type FrameComponent = React.ComponentType<{
@@ -131,159 +132,6 @@ function SectionsListEditor({
           />
         </div>
       ))}
-    </div>
-  );
-}
-
-function normalizeImageForSave(img: PowerSystemImage): PowerSystemImage {
-  const cleanOpt = (v: string | null | undefined): string | null | undefined => {
-    if (typeof v !== "string") return v;
-    const trimmed = v.trim();
-    return trimmed.length > 0 ? trimmed : undefined;
-  };
-  return {
-    ...img,
-    url: cleanOpt(img.url) ?? undefined,
-    creditName: img.mediaId ? img.creditName : cleanOpt(img.creditName),
-    creditUrl: cleanOpt(img.creditUrl),
-    sourceLabel: cleanOpt(img.sourceLabel),
-    sourceUrl: img.mediaId ? img.sourceUrl : cleanOpt(img.sourceUrl),
-  };
-}
-
-function ImagesListEditor({
-  images,
-  onChange,
-  arcOptions,
-}: {
-  images: PowerSystemImage[];
-  onChange: (next: PowerSystemImage[]) => void;
-  arcOptions: SelectOption[];
-}) {
-  const [open, setOpen] = useState(images.length > 0);
-  return (
-    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--text-muted)] cursor-pointer hover:text-[var(--text-main)]"
-        >
-          Images &amp; Credits ({images.length}) {open ? "▾" : "▸"}
-        </button>
-        <Button
-          type="button"
-          variant="outline"
-          size="xs"
-          onClick={() => {
-            setOpen(true);
-            onChange([...images, { url: "", arc: "general" }]);
-          }}
-        >
-          + Add Image
-        </Button>
-      </div>
-      {open && (
-        <div className="space-y-3">
-          {images.length === 0 ? (
-            <p className="text-xs text-[var(--text-faint)]">
-              Image hosting/upload will be added later; URL, credit, and source fields added here are stored cleanly.
-            </p>
-          ) : (
-            images.map((img, idx) => (
-              <div
-                key={idx}
-                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-2"
-              >
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <input
-                    className={inputVariants({ size: "sm" })}
-                    value={img.url || ""}
-                    onChange={(e) =>
-                      onChange(images.map((im, i) => (i === idx ? { ...im, url: e.target.value } : im)))
-                    }
-                    placeholder="Image URL (e.g. https://... or /images/...)"
-                  />
-                  <input
-                    className={inputVariants({ size: "sm" })}
-                    value={img.caption || ""}
-                    onChange={(e) =>
-                      onChange(
-                        images.map((im, i) => (i === idx ? { ...im, caption: e.target.value } : im))
-                      )
-                    }
-                    placeholder="Caption (optional)"
-                  />
-                  <input
-                    className={inputVariants({ size: "sm" })}
-                    value={img.creditName || ""}
-                    onChange={(e) => {
-                      const next = e.target.value.trim() ? e.target.value : img.mediaId ? null : undefined;
-                      onChange(
-                        images.map((im, i) => (i === idx ? { ...im, creditName: next } : im))
-                      );
-                    }}
-                    placeholder="Credit / Illustrator name"
-                  />
-                  <input
-                    className={inputVariants({ size: "sm" })}
-                    value={img.creditUrl || ""}
-                    onChange={(e) => {
-                      const next = e.target.value.trim() ? e.target.value : undefined;
-                      onChange(
-                        images.map((im, i) => (i === idx ? { ...im, creditUrl: next } : im))
-                      );
-                    }}
-                    placeholder="Credit URL (optional)"
-                  />
-                  <input
-                    className={inputVariants({ size: "sm" })}
-                    value={img.sourceLabel || ""}
-                    onChange={(e) => {
-                      const next = e.target.value.trim() ? e.target.value : undefined;
-                      onChange(
-                        images.map((im, i) => (i === idx ? { ...im, sourceLabel: next } : im))
-                      );
-                    }}
-                    placeholder="Source label (e.g. LN Vol. 15)"
-                  />
-                  <input
-                    className={inputVariants({ size: "sm" })}
-                    value={img.sourceUrl || ""}
-                    onChange={(e) => {
-                      const next = e.target.value.trim() ? e.target.value : img.mediaId ? null : undefined;
-                      onChange(
-                        images.map((im, i) => (i === idx ? { ...im, sourceUrl: next } : im))
-                      );
-                    }}
-                    placeholder="Source URL (optional)"
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="w-52">
-                    <CustomSelect
-                      value={img.arc || "general"}
-                      onChange={(arc) =>
-                        onChange(images.map((im, i) => (i === idx ? { ...im, arc } : im)))
-                      }
-                      options={arcOptions}
-                      showSearch
-                    />
-                  </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    onClick={() => onChange(images.filter((_, i) => i !== idx))}
-                  >
-                    Remove
-                  </Button>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      )}
     </div>
   );
 }
@@ -405,7 +253,7 @@ export function PowerSystemCategoryEditor({
             content: s.content.trim(),
           }))
           .filter((s) => s.title && s.content),
-        images: images.filter((i) => Boolean(i.mediaId || i.url?.trim())).map(normalizeImageForSave),
+        images: normalizeMediaImagesForSave(images),
         sources: sources.filter((s) => (s.value || "").trim().length > 0),
       };
 
@@ -470,7 +318,13 @@ export function PowerSystemCategoryEditor({
         arcOptions={arcOptions}
       />
 
-      <ImagesListEditor images={images} onChange={setImages} arcOptions={arcOptions} />
+      <MediaImageField
+        images={images}
+        onChange={setImages}
+        arcOptions={arcOptions}
+        defaultRole="banner"
+        defaultArc={category.arc || "general"}
+      />
 
       <SourcesListEditor sources={sources} onChange={setSources} />
     </Frame>
@@ -653,7 +507,7 @@ export function PowerSystemEntryEditor({
           .map((s) => s.trim())
           .filter(Boolean),
         topics,
-        images: images.filter((img) => Boolean(img.mediaId || img.url?.trim())).map(normalizeImageForSave),
+        images: normalizeMediaImagesForSave(images),
         sources: sources.filter((s) => (s.value || "").trim().length > 0),
         verified,
       };
@@ -1367,7 +1221,13 @@ export function PowerSystemEntryEditor({
         />
       </div>
 
-      <ImagesListEditor images={images} onChange={setImages} arcOptions={arcOptions} />
+      <MediaImageField
+        images={images}
+        onChange={setImages}
+        arcOptions={arcOptions}
+        defaultRole="gallery"
+        defaultArc={arc || "general"}
+      />
 
       <SourcesListEditor sources={sources} onChange={setSources} />
     </Frame>

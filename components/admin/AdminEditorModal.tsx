@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useAdmin } from "../../lib/admin-auth";
 import {
   getEntrySources,
+  type MediaImage,
   type QnaEntry,
   type QnaSource,
   type TimelineEvent,
@@ -12,6 +13,7 @@ import {
 import { parseQuickPaste, parseTriviaQuickPaste } from "../../tools/admin/utils";
 import { CustomSelect, type SelectOption } from "../CustomSelect";
 import { Badge, Button, inputVariants, Modal } from "../ui";
+import { MediaImageField, normalizeMediaImagesForSave } from "./MediaImageField";
 import { TagPicker } from "./TagPicker";
 import {
   AnimeCommentEditor,
@@ -210,6 +212,9 @@ export function AdminEditorModal() {
   const [approxStartDate, setApproxStartDate] = useState(initialTimeline?.approxStartDate || "");
   const [location, setLocation] = useState(initialTimeline?.location || "");
   const [timelineTopic, setTimelineTopic] = useState(initialTimeline?.topic || "Lore");
+  const [timelineImages, setTimelineImages] = useState<MediaImage[]>(
+    initialTimeline?.images || []
+  );
 
   const [showQuickPaste, setShowQuickPaste] = useState(false);
   const [quickPaste, setQuickPaste] = useState("");
@@ -458,6 +463,7 @@ export function AdminEditorModal() {
           characters: characterList,
           importance: Math.min(5, Math.max(1, importance ?? 3)),
           description: bodyOrAnswer,
+          images: normalizeMediaImagesForSave(timelineImages),
         };
       }
 
@@ -634,34 +640,44 @@ export function AdminEditorModal() {
           </div>
 
           {editingTarget.type === "timeline" ? (
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div className="space-y-1.5">
-                <label className="text-xs font-mono text-[var(--text-muted)]">Approx Start Date</label>
-                <input
-                  className={inputVariants({ size: "sm" })}
-                  value={approxStartDate}
-                  onChange={(e) => setApproxStartDate(e.target.value)}
-                  required
-                />
+            <div className="space-y-4">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-mono text-[var(--text-muted)]">Approx Start Date</label>
+                  <input
+                    className={inputVariants({ size: "sm" })}
+                    value={approxStartDate}
+                    onChange={(e) => setApproxStartDate(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-mono text-[var(--text-muted)]">Location</label>
+                  <input
+                    className={inputVariants({ size: "sm" })}
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-mono text-[var(--text-muted)]">Topic</label>
+                  <input
+                    className={inputVariants({ size: "sm" })}
+                    value={timelineTopic}
+                    onChange={(e) => setTimelineTopic(e.target.value)}
+                    required
+                  />
+                </div>
               </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-mono text-[var(--text-muted)]">Location</label>
-                <input
-                  className={inputVariants({ size: "sm" })}
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-mono text-[var(--text-muted)]">Topic</label>
-                <input
-                  className={inputVariants({ size: "sm" })}
-                  value={timelineTopic}
-                  onChange={(e) => setTimelineTopic(e.target.value)}
-                  required
-                />
-              </div>
+              <MediaImageField
+                label="Event Images & Credits"
+                images={timelineImages}
+                onChange={setTimelineImages}
+                arcOptions={arcOptions}
+                defaultRole="banner"
+                defaultArc="general"
+              />
             </div>
           ) : (
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-3">

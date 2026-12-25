@@ -147,6 +147,12 @@ export function getEditorTargetKey(target: EditorTarget): string {
   }
 }
 
+export interface MediaOverlayChange {
+  addPending?: string[];
+  addRemoved?: string[];
+  removePending?: string[];
+}
+
 interface AdminContextValue {
   admin: AdminProfile | null;
   token: string | null;
@@ -171,6 +177,7 @@ interface AdminContextValue {
     typeOrUpdate: "qna" | "trivia" | "timeline" | OverlayUpdate,
     edit?: OverlayEdit<QnaEntry | TriviaEntry | TimelineEvent>
   ) => void;
+  updateMediaOverlay: (change: MediaOverlayChange) => void;
 }
 
 const DEFAULT_CONFIGS: AdminConfigs = {
@@ -195,6 +202,8 @@ const EMPTY_OVERLAY: RecentEditsPayload = {
   constellationData: {},
   powerSystemCategories: [],
   powerSystemEntries: [],
+  pendingMediaIds: [],
+  removedMediaIds: [],
 };
 
 const emptySubscribe = () => () => {};
@@ -223,7 +232,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       if (token && !headers.has("Authorization")) {
         headers.set("Authorization", `Bearer ${token}`);
       }
-      if (init?.body && !headers.has("Content-Type")) {
+      if (init?.body && !(init.body instanceof FormData) && !headers.has("Content-Type")) {
         headers.set("Content-Type", "application/json");
       }
       return fetch(`${base}${path}`, {
@@ -449,6 +458,34 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
+  const updateMediaOverlay = useCallback((change: MediaOverlayChange) => {
+    setOverlay((prev) => {
+      const pending = new Set(prev.pendingMediaIds || []);
+      const removed = new Set(prev.removedMediaIds || []);
+
+      if (change.removePending) {
+        for (const id of change.removePending) pending.delete(id);
+      }
+      if (change.addRemoved) {
+        for (const id of change.addRemoved) {
+          removed.add(id);
+          pending.delete(id);
+        }
+      }
+      if (change.addPending) {
+        for (const id of change.addPending) {
+          if (!removed.has(id)) pending.add(id);
+        }
+      }
+
+      return {
+        ...prev,
+        pendingMediaIds: Array.from(pending),
+        removedMediaIds: Array.from(removed),
+      };
+    });
+  }, []);
+
   const value = useMemo<AdminContextValue>(
     () => ({
       admin,
@@ -467,6 +504,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       logout,
       apiFetch,
       applyLocalOverlay,
+      updateMediaOverlay,
     }),
     [
       admin,
@@ -481,6 +519,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       logout,
       apiFetch,
       applyLocalOverlay,
+      updateMediaOverlay,
     ]
   );
 
@@ -507,6 +546,7 @@ export function useAdmin(): AdminContextValue {
       logout: async () => {},
       apiFetch: async () => new Response(null, { status: 500 }),
       applyLocalOverlay: () => {},
+      updateMediaOverlay: () => {},
     };
   }
   return ctx;

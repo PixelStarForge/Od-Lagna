@@ -63,6 +63,8 @@ export interface RecentEditsPayload {
   };
   powerSystemCategories?: PowerSystemCategoryOverview[];
   powerSystemEntries?: Array<OverlayEdit<PowerSystemEntry> & { id: string }>;
+  pendingMediaIds?: string[];
+  removedMediaIds?: string[];
 }
 
 export function mergeOverlayEntries<T extends { id: string }>(
