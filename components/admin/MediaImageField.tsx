@@ -240,12 +240,14 @@ function FocalPointPicker({
   alt,
   dominantColor,
   focalPoint,
+  emptyLabel,
   onChange,
 }: {
   src: string | null;
   alt?: string;
   dominantColor?: string;
   focalPoint?: { x: number; y: number };
+  emptyLabel?: string;
   onChange: (next: { x: number; y: number } | undefined) => void;
 }) {
   const fx = focalPoint?.x ?? 0.5;
@@ -278,8 +280,8 @@ function FocalPointPicker({
             style={{ objectPosition: `${fx * 100}% ${fy * 100}%` }}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-[11px] font-mono text-[var(--text-faint)]">
-            No preview
+          <div className="w-full h-full flex items-center justify-center p-2 text-center text-[11px] font-mono text-[var(--text-faint)]">
+            {emptyLabel || "No preview"}
           </div>
         )}
         <span
@@ -494,14 +496,14 @@ function UploadMediaModal({
       title="Upload Image"
       description="Static images are resized to WebP in your browser. Animated GIFs (≤ 1.6 MB) keep their animation."
       maxWidth="3xl"
-      contentClassName="overflow-visible"
-      bodyClassName="p-4 sm:p-6 overflow-visible space-y-4"
+      contentClassName="max-h-[92vh]"
+      bodyClassName="p-4 sm:p-6 overflow-y-auto ui-scrollbar space-y-4"
       footer={
-        <div className="flex items-center justify-between gap-2 w-full">
-          <div className="text-xs text-red-600 dark:text-red-400 truncate">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2 w-full">
+          <div className="text-xs text-red-600 dark:text-red-400 break-words leading-snug">
             {error || ""}
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center justify-end gap-2 shrink-0">
             <Button type="button" variant="ghost" size="sm" onClick={resetAndClose}>
               Cancel
             </Button>
@@ -699,12 +701,17 @@ function UploadMediaModal({
               <label className="text-[11px] font-mono text-[var(--text-muted)]">
                 Source Type
               </label>
-              <CustomSelect
+              <select
+                className={inputVariants({ size: "sm" })}
                 value={sourceType}
-                onChange={(v) => setSourceType(v as MediaSourceType)}
-                options={SOURCE_TYPE_OPTIONS}
-                compact
-              />
+                onChange={(e) => setSourceType(e.target.value as MediaSourceType)}
+              >
+                {SOURCE_TYPE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="space-y-1">
@@ -729,34 +736,47 @@ function UploadMediaModal({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="space-y-1">
               <label className="text-[11px] font-mono text-[var(--text-muted)]">Role</label>
-              <CustomSelect
+              <select
+                className={inputVariants({ size: "sm" })}
                 value={role}
-                onChange={(v) => setRole(v as MediaRole)}
-                options={ROLE_OPTIONS}
-                compact
-              />
+                onChange={(e) => setRole(e.target.value as MediaRole)}
+              >
+                {ROLE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="space-y-1">
               <label className="text-[11px] font-mono text-[var(--text-muted)]">Arc</label>
-              <CustomSelect
+              <select
+                className={inputVariants({ size: "sm" })}
                 value={arc}
-                onChange={setArc}
-                options={arcOptions}
-                compact
-                showSearch
-              />
+                onChange={(e) => setArc(e.target.value)}
+              >
+                {arcOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="space-y-1">
               <label className="text-[11px] font-mono text-[var(--text-muted)]">
                 IF Route (optional)
               </label>
-              <CustomSelect
+              <select
+                className={inputVariants({ size: "sm" })}
                 value={ifRoute}
-                onChange={setIfRoute}
-                options={ifRouteSelectOptions}
-                compact
-                showSearch
-              />
+                onChange={(e) => setIfRoute(e.target.value)}
+              >
+                {ifRouteSelectOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
             </div>
             <input
               className={inputVariants({ size: "sm" })}
@@ -935,6 +955,8 @@ function LibraryPickerModal({
       setFeedback(
         `Updated attribution for ${mediaId} (${data.propagation?.updatedEntities ?? 0} entities synced).`
       );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Network error while updating attribution.");
     } finally {
       setSavingEdit(false);
     }
@@ -950,21 +972,25 @@ function LibraryPickerModal({
     }
     setError(null);
     setFeedback(null);
-    const res = await apiFetch(`/api/admin/media/${encodeURIComponent(asset.mediaId)}`, {
-      method: "PATCH",
-      body: JSON.stringify({ status: "removed" }),
-    });
-    const data = (await res.json().catch(() => ({}))) as {
-      asset?: MediaAssetRecord;
-      error?: string;
-    };
-    if (!res.ok || !data.asset) {
-      setError(data.error || "Failed to remove asset.");
-      return;
+    try {
+      const res = await apiFetch(`/api/admin/media/${encodeURIComponent(asset.mediaId)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: "removed" }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        asset?: MediaAssetRecord;
+        error?: string;
+      };
+      if (!res.ok || !data.asset) {
+        setError(data.error || "Failed to remove asset.");
+        return;
+      }
+      setItems((prev) => prev.map((it) => (it.mediaId === asset.mediaId ? data.asset! : it)));
+      updateMediaOverlay({ addRemoved: [asset.mediaId] });
+      setFeedback(`Removed asset ${asset.mediaId}. It will be purged from CDN on next sync.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Network error while removing asset.");
     }
-    setItems((prev) => prev.map((it) => (it.mediaId === asset.mediaId ? data.asset! : it)));
-    updateMediaOverlay({ addRemoved: [asset.mediaId] });
-    setFeedback(`Removed asset ${asset.mediaId}. It will be purged from CDN on next sync.`);
   };
 
   return (
@@ -979,15 +1005,15 @@ function LibraryPickerModal({
       contentClassName="lg:max-w-5xl overflow-visible"
       bodyClassName="p-4 sm:p-6 overflow-visible space-y-4"
       footer={
-        <div className="flex items-center justify-between gap-2 w-full">
-          <div className="text-xs truncate">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2 w-full">
+          <div className="text-xs break-words leading-snug">
             {error ? (
               <span className="text-red-600 dark:text-red-400">{error}</span>
             ) : feedback ? (
               <span className="text-[var(--verified-text)]">{feedback}</span>
             ) : null}
           </div>
-          <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+          <Button type="button" variant="ghost" size="sm" className="shrink-0 self-end sm:self-auto" onClick={onClose}>
             Close
           </Button>
         </div>
@@ -1197,6 +1223,9 @@ function LibraryPickerModal({
                         size="xs"
                         disabled={isDead}
                         onClick={() => {
+                          if (asset.status === "pending") {
+                            updateMediaOverlay({ addPending: [asset.mediaId] });
+                          }
                           onPick(
                             buildMediaImageFromAsset(asset, {
                               role: defaultRole,
@@ -1384,9 +1413,12 @@ export function MediaImageField({
           ) : (
             images.map((img, idx) => {
               const isManaged = Boolean(img.mediaId);
+              const isRemoved = Boolean(img.mediaId && removedSet.has(img.mediaId));
               const isArtistUnknown = isManaged && img.creditName === null;
               const isSourceMissing = isManaged && img.sourceUrl === null;
-              const previewSrc = resolveImageUrl(img, "thumb", pendingSet, apiBase);
+              const previewSrc = isRemoved
+                ? null
+                : resolveImageUrl(img, "thumb", pendingSet, apiBase);
               const missingCredit = isManaged && !isArtistUnknown && !img.creditName?.trim();
               const missingSource = isManaged && !isSourceMissing && !img.sourceUrl?.trim();
 
@@ -1458,6 +1490,7 @@ export function MediaImageField({
                       alt={img.alt || img.caption}
                       dominantColor={img.dominantColor}
                       focalPoint={img.focalPoint}
+                      emptyLabel={isRemoved ? "Taken down / removed" : undefined}
                       onChange={(focalPoint) => updateAt(idx, { focalPoint })}
                     />
 
