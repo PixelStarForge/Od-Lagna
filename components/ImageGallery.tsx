@@ -6,7 +6,11 @@ import { useAdmin } from "../lib/admin-auth";
 import { filterVisibleImages } from "../lib/media-utils";
 import { usePreferences } from "../lib/preferences";
 import type { MediaImage } from "../lib/schema";
-import { AttributedImage, ImageAttribution } from "./AttributedImage";
+import {
+  AttributedImage,
+  hasImageAttribution,
+  ImageAttribution,
+} from "./AttributedImage";
 import { Card, cn, Modal } from "./ui";
 
 export interface ImageGalleryProps {
@@ -79,14 +83,16 @@ export function ImageGallery({
   const goPrev = useCallback(() => {
     setActiveIndex((prev) => {
       if (prev === null || visibleImages.length <= 1) return prev;
-      return (prev - 1 + visibleImages.length) % visibleImages.length;
+      const current = Math.min(prev, visibleImages.length - 1);
+      return (current - 1 + visibleImages.length) % visibleImages.length;
     });
   }, [visibleImages.length]);
 
   const goNext = useCallback(() => {
     setActiveIndex((prev) => {
       if (prev === null || visibleImages.length <= 1) return prev;
-      return (prev + 1) % visibleImages.length;
+      const current = Math.min(prev, visibleImages.length - 1);
+      return (current + 1) % visibleImages.length;
     });
   }, [visibleImages.length]);
 
@@ -124,6 +130,10 @@ export function ImageGallery({
 
   const activeIsSpoiled =
     activeImage && activeKey ? isImageSpoiled(activeImage, activeKey) : false;
+  const activeHasFooterAttribution =
+    Boolean(activeImage && !activeIsSpoiled && hasImageAttribution(activeImage, false));
+  const showLightboxFooter =
+    Boolean(activeImage && (activeHasFooterAttribution || visibleImages.length > 1));
 
   return (
     <>
@@ -179,13 +189,14 @@ export function ImageGallery({
             : activeImage?.caption || activeImage?.alt || fallbackAlt
         }
         footer={
-          activeImage ? (
+          showLightboxFooter && activeImage ? (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
               <div className="min-w-0 flex-1">
-                {!activeIsSpoiled && (
+                {activeHasFooterAttribution && (
                   <ImageAttribution
                     image={activeImage}
                     showCaption={false}
+                    as="div"
                     className="p-0 sm:p-0 border-t-0 bg-transparent"
                   />
                 )}
@@ -256,7 +267,7 @@ export function ImageGallery({
               setRevealedKeys((prev) => ({ ...prev, [activeKey]: true }))
             }
             className="w-full flex items-center justify-center"
-            imgClassName="max-h-[68vh] w-auto max-w-full object-contain mx-auto rounded-lg"
+            imgClassName="max-h-[68vh] h-auto w-auto max-w-full object-contain mx-auto rounded-lg"
           />
         )}
       </Modal>

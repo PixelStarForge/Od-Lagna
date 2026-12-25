@@ -75,12 +75,32 @@ export interface ImageAttributionProps {
   >;
   className?: string;
   showCaption?: boolean;
+  as?: "figcaption" | "div";
+}
+
+export function hasImageAttribution(
+  image: Pick<
+    MediaImage,
+    "caption" | "creditName" | "creditUrl" | "sourceLabel" | "sourceUrl"
+  >,
+  showCaption = true
+): boolean {
+  const hasCredit = image.creditName !== undefined;
+  const sourceHref = safeHttpHref(image.sourceUrl);
+  const hasSource =
+    image.sourceUrl === null ||
+    Boolean(sourceHref) ||
+    (typeof image.sourceLabel === "string" && image.sourceLabel.length > 0);
+  const hasCaption =
+    showCaption && typeof image.caption === "string" && image.caption.length > 0;
+  return hasCaption || hasCredit || hasSource;
 }
 
 export function ImageAttribution({
   image,
   className,
   showCaption = true,
+  as: Tag = "figcaption",
 }: ImageAttributionProps) {
   const hasCredit = image.creditName !== undefined;
   const hasSource =
@@ -103,7 +123,7 @@ export function ImageAttribution({
         : image.sourceLabel || null;
 
   return (
-    <figcaption
+    <Tag
       className={cn(
         "p-3 sm:p-3.5 space-y-1 text-xs text-[var(--text-muted)] border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]",
         className
@@ -154,7 +174,7 @@ export function ImageAttribution({
           )}
         </div>
       )}
-    </figcaption>
+    </Tag>
   );
 }
 
