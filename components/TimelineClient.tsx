@@ -2729,7 +2729,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                     }
                   }}
                   style={{ left: `${((zoomLevel - 1) / 4) * 100}%` }}
-                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-[var(--accent)] text-white shadow-md flex items-center justify-center text-[11px] font-mono font-bold hover:scale-115 active:scale-105 transition-transform z-20 cursor-grab active:cursor-grabbing focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:ring-offset-2"
+                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-[var(--accent-solid)] text-white shadow-md flex items-center justify-center text-[11px] font-mono font-bold hover:scale-115 active:scale-105 transition-transform z-20 cursor-grab active:cursor-grabbing focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:ring-offset-2"
                 >
                   {zoomLevel}
                 </div>
@@ -2768,7 +2768,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                     }}
                     className={`py-1.5 px-1 rounded-lg text-xs font-mono font-medium transition-[color,background-color,border-color,box-shadow,filter] duration-200 text-center cursor-pointer ${
                       isCurrent
-                        ? "bg-[var(--accent)] text-white font-bold shadow-2xs"
+                        ? "bg-[var(--accent-solid)] text-white font-bold shadow-2xs"
                         : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface)]"
                     }`}
                     title={ZOOM_LEVEL_LABELS[lvl]?.desc}
@@ -2805,7 +2805,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Name, character..."
-                className="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)]"
+                className="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--ui-ring)]"
               />
               {searchQuery && (
                 <button
@@ -2852,7 +2852,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
               <button
                 type="button"
                 onClick={() => openEditor({ type: "timeline" })}
-                className="ml-2 px-2.5 py-1 rounded-md text-xs font-mono font-semibold border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+                className="ml-2 px-2.5 py-1 rounded-md text-xs font-mono font-semibold border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white transition-colors cursor-pointer"
               >
                 + New Event
               </button>
@@ -2930,7 +2930,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                   onClick={() => scrollToEra(era.id)}
                   className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg border text-xs font-medium transition-colors shrink-0 cursor-pointer ${
                     isActive
-                      ? "bg-[var(--accent)] text-white font-bold border-transparent"
+                      ? "bg-[var(--accent-solid)] text-white font-bold border-transparent"
                       : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
                   }`}
                 >
@@ -3058,7 +3058,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                             }}
                             className={`w-4 h-4 rounded flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
                               isSelected
-                                ? "bg-[var(--accent)] text-white"
+                                ? "bg-[var(--accent-solid)] text-white"
                                 : "border border-[var(--border-strong)] bg-[var(--bg-surface)]"
                             }`}
                             title={isSelected ? `Hide ${r.name}` : `Show & Jump to ${r.name}`}
@@ -3085,7 +3085,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1 shrink-0 ml-2" onClick={(e) => e.stopPropagation()}>
+                        <div role="group" aria-label={`Actions for ${r.name}`} className="flex items-center gap-1 shrink-0 ml-2" onClick={(e) => e.stopPropagation()}>
                           <button
                             type="button"
                             onClick={() => {
@@ -3109,7 +3109,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                             }}
                             className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold cursor-pointer transition-colors ${
                               isSolo
-                                ? "bg-[var(--accent)] text-white shadow-2xs"
+                                ? "bg-[var(--accent-solid)] text-white shadow-2xs"
                                 : "text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--bg-surface)] border border-[var(--border-subtle)]"
                             }`}
                             title={isSolo ? "Show all routes" : "Isolate this IF branch only"}
@@ -3161,7 +3161,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                         <span
                           className={`inline-flex items-center justify-center min-w-[1.25rem] h-4.5 px-1.5 rounded-full text-[10px] font-mono font-bold leading-none shrink-0 ${
                             isSolo
-                              ? "bg-[var(--accent)] text-white"
+                              ? "bg-[var(--accent-solid)] text-white"
                               : "bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[var(--border-subtle)]"
                           }`}
                         >
@@ -3175,7 +3175,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                           e.stopPropagation();
                           toggleIfRoute(r.slug);
                         }}
-                        className="pr-2 pl-0.5 py-1.5 text-[var(--text-muted)] hover:text-red-400 transition-colors cursor-pointer"
+                        className="pr-2 pl-0.5 py-1.5 text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors cursor-pointer"
                         title={`Hide ${r.name}`}
                         aria-label={`Hide ${r.name}`}
                       >
@@ -3256,7 +3256,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
             type="button"
             onClick={() => panTimeline("left")}
             aria-label="Pan left"
-            className="absolute left-3 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 backdrop-blur-md shadow-md flex items-center justify-center text-[var(--text-main)] hover:bg-[var(--accent)] hover:text-white transition-[opacity,background-color,color] duration-200 opacity-0 group-hover/canvas:opacity-100 cursor-pointer"
+            className="absolute left-3 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 backdrop-blur-md shadow-md flex items-center justify-center text-[var(--text-main)] hover:bg-[var(--accent-solid)] hover:text-white transition-[opacity,background-color,color] duration-200 opacity-0 group-hover/canvas:opacity-100 cursor-pointer"
           >
             <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
@@ -3268,7 +3268,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
             type="button"
             onClick={() => panTimeline("right")}
             aria-label="Pan right"
-            className="absolute right-3 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 backdrop-blur-md shadow-md flex items-center justify-center text-[var(--text-main)] hover:bg-[var(--accent)] hover:text-white transition-[opacity,background-color,color] duration-200 opacity-0 group-hover/canvas:opacity-100 cursor-pointer"
+            className="absolute right-3 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 backdrop-blur-md shadow-md flex items-center justify-center text-[var(--text-main)] hover:bg-[var(--accent-solid)] hover:text-white transition-[opacity,background-color,color] duration-200 opacity-0 group-hover/canvas:opacity-100 cursor-pointer"
           >
             <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
@@ -3294,7 +3294,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
               }}
               className={`px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold transition-[color,background-color,border-color,box-shadow,filter] duration-200 flex items-center gap-1.5 cursor-pointer ${
                 showIfBranches
-                  ? "bg-[var(--accent)] text-white shadow-2xs"
+                  ? "bg-[var(--accent-solid)] text-white shadow-2xs"
                   : "bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-main)] border border-[var(--border-subtle)]"
               }`}
               title={showIfBranches ? "Hide all IF branches" : "Restore IF branches"}
@@ -3391,7 +3391,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
               onClick={() => handleZoomStep("reset", 1.0)}
               className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold transition-[color,background-color,border-color,box-shadow,filter] duration-200 cursor-pointer flex items-center gap-1 ${
                 Math.round(desktopZoom * 100) === 100
-                  ? "bg-[var(--accent)] text-white shadow-2xs"
+                  ? "bg-[var(--accent-solid)] text-white shadow-2xs"
                   : "text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--bg-elevated)]"
               }`}
               title="Reset timeline to default zoom (100%)"
@@ -3458,7 +3458,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                       onPointerDown={handleMinimapPointerDown}
                       onPointerMove={handleMinimapPointerMove}
                       onPointerUp={handleMinimapPointerUp}
-                      className="relative w-full h-[62px] rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] overflow-hidden cursor-crosshair group/radar select-none"
+                      className="relative w-full h-[62px] rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] overflow-hidden cursor-crosshair group/radar select-none"
                     >
                       {/* Central Canon Spine */}
                       <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[1.5px] bg-[var(--border-strong)] opacity-80" />
@@ -3762,7 +3762,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
             onClick={() => setMobileViewMode("canon")}
             className={`py-2 px-3 rounded-lg transition-[color,background-color,border-color,box-shadow,filter] duration-200 text-center flex items-center justify-center gap-1.5 cursor-pointer ${
               mobileViewMode === "canon"
-                ? "bg-[var(--accent)] text-white shadow-2xs font-bold"
+                ? "bg-[var(--accent-solid)] text-white shadow-2xs font-bold"
                 : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
             }`}
           >
@@ -3780,7 +3780,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
             onClick={() => setMobileViewMode("if")}
             className={`py-2 px-3 rounded-lg transition-[color,background-color,border-color,box-shadow,filter] duration-200 text-center flex items-center justify-center gap-1.5 cursor-pointer ${
               mobileViewMode === "if"
-                ? "bg-[var(--accent)] text-white shadow-2xs font-bold"
+                ? "bg-[var(--accent-solid)] text-white shadow-2xs font-bold"
                 : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
             }`}
           >
@@ -3817,7 +3817,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                       onClick={() => setActiveEraId(era.id)}
                       className={`flex items-center justify-between px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
                         isActive
-                          ? "bg-[var(--accent)] text-white font-bold border-transparent"
+                          ? "bg-[var(--accent-solid)] text-white font-bold border-transparent"
                           : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
                       }`}
                     >
@@ -3924,7 +3924,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
 
                         {/* Top-Right Corner Action Badge on Mobile */}
                         <div className="absolute top-3.5 right-3.5 z-20 pointer-events-none">
-                          <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[var(--accent)] text-white shadow-xs inline-flex items-center gap-1">
+                          <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[var(--accent-solid)] text-white shadow-xs inline-flex items-center gap-1">
                             <span>Details</span>
                             <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -4085,7 +4085,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                       onClick={() => setSelectedIfSlug(r.slug)}
                       className={`flex items-center justify-between px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
                         isActive
-                          ? "bg-[var(--accent)] text-white font-bold border-transparent shadow-2xs"
+                          ? "bg-[var(--accent-solid)] text-white font-bold border-transparent shadow-2xs"
                           : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
                       }`}
                     >
@@ -4277,7 +4277,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                     })()}
 
                     <div className="absolute top-3.5 right-3.5 z-20 pointer-events-none">
-                      <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[var(--accent)] text-white shadow-xs inline-flex items-center gap-1">
+                      <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[var(--accent-solid)] text-white shadow-xs inline-flex items-center gap-1">
                         <span>Details</span>
                         <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -4425,7 +4425,7 @@ export function TimelineClient({ eras: baseEras, events: baseEvents, initialIfRo
                     ) : (
                       <>
                         {selectedEventEra && (
-                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[var(--accent)] text-white shadow-2xs">
+                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[var(--accent-solid)] text-white shadow-2xs">
                             {selectedEventEra.name}
                           </span>
                         )}

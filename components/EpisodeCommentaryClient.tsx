@@ -281,7 +281,7 @@ export function EpisodeCommentaryClient({
             <button
               type="button"
               onClick={() => openEditor({ type: "anime_comment", episode: liveEpisode })}
-              className="text-xs font-mono font-semibold px-2.5 py-1 rounded-md border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+              className="text-xs font-mono font-semibold px-2.5 py-1 rounded-md border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white transition-colors cursor-pointer"
             >
               + Add Comment
             </button>
@@ -340,7 +340,7 @@ export function EpisodeCommentaryClient({
                 value={searchFilter}
                 onChange={(e) => setSearchFilter(e.target.value)}
                 placeholder="Search text..."
-                className="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)]"
+                className="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--ui-ring)]"
               />
               {searchFilter && (
                 <button
@@ -349,7 +349,7 @@ export function EpisodeCommentaryClient({
                   aria-label="Clear search"
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
                 >
-                  ✕
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
               )}
             </div>
@@ -475,7 +475,7 @@ export function EpisodeCommentaryClient({
                     ? "Matching all selected characters (AND)"
                     : "Matching any selected character (OR)"
                 }
-                className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold"
+                className="text-xs font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold"
               >
                 Char: {characterMatchMode.toUpperCase()}
               </span>
@@ -505,7 +505,7 @@ export function EpisodeCommentaryClient({
                     ? "Matching all selected topics (AND)"
                     : "Matching any selected topic (OR)"
                 }
-                className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold"
+                className="text-xs font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold"
               >
                 Topic: {topicMatchMode.toUpperCase()}
               </span>
@@ -558,7 +558,7 @@ export function EpisodeCommentaryClient({
                         title={isSelected ? `Remove filter for ${char}` : `Filter by ${char}`}
                         className={`text-xs sm:text-sm font-medium font-sans px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${
                           isSelected
-                            ? "bg-[var(--accent)] text-white border-[var(--accent)] font-semibold"
+                            ? "bg-[var(--accent-solid)] text-white border-[var(--accent)] font-semibold"
                             : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-main)] hover:border-[var(--text-muted)]"
                         }`}
                       >
@@ -576,7 +576,7 @@ export function EpisodeCommentaryClient({
                         title={isSelected ? `Remove filter for ${topic}` : `Filter by ${topic}`}
                         className={`text-xs sm:text-sm font-medium font-sans px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${
                           isSelected
-                            ? "bg-[var(--accent)] text-white border-[var(--accent)] font-semibold"
+                            ? "bg-[var(--accent-solid)] text-white border-[var(--accent)] font-semibold"
                             : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-[var(--text-muted)]"
                         }`}
                       >
@@ -619,7 +619,7 @@ export function EpisodeCommentaryClient({
                       onClick={() =>
                         openEditor({ type: "anime_comment", episode: liveEpisode, comment })
                       }
-                      className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+                      className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white transition-colors cursor-pointer"
                     >
                       Edit
                     </button>

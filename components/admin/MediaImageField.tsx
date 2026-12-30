@@ -268,7 +268,7 @@ function FocalPointPicker({
         onClick={handleClick}
         title="Click anywhere on preview to set focal point"
         className="relative block w-full aspect-square rounded-lg border border-[var(--border-strong)] overflow-hidden cursor-crosshair focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ui-ring)]"
-        style={{ backgroundColor: dominantColor || "var(--bg-canvas)" }}
+        style={{ backgroundColor: dominantColor || "var(--bg-elevated)" }}
       >
         {src ? (
           /* eslint-disable-next-line @next/next/no-img-element */
@@ -1085,7 +1085,7 @@ function LibraryPickerModal({
                   <div className="flex gap-3 items-start">
                     <div
                       className="w-16 h-16 rounded-lg border border-[var(--border-subtle)] overflow-hidden shrink-0 flex items-center justify-center"
-                      style={{ backgroundColor: asset.dominantColor || "var(--bg-canvas)" }}
+                      style={{ backgroundColor: asset.dominantColor || "var(--bg-elevated)" }}
                     >
                       {thumbUrl ? (
                         /* eslint-disable-next-line @next/next/no-img-element */

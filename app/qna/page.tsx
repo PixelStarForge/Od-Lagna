@@ -14,7 +14,7 @@ export default function QnaPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-12 text-sm text-[var(--text-muted)] font-mono">
+        <div className="min-h-screen bg-[var(--bg-main)] flex items-center justify-center p-12 text-sm text-[var(--text-muted)] font-mono">
           Loading archive statement...
         </div>
       }

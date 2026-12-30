@@ -38,7 +38,7 @@ function SupplementCard({
             <button
               type="button"
               onClick={() => openEditor({ type: "supplement", storySlug, entry: supplement })}
-              className="text-xs font-mono font-semibold px-2.5 py-1 rounded-md border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+              className="text-xs font-mono font-semibold px-2.5 py-1 rounded-md border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white transition-colors cursor-pointer"
             >
               Edit
             </button>
@@ -153,7 +153,7 @@ export function SupplementsClient({ story: baseStory, baseRoute }: SupplementsCl
             <button
               type="button"
               onClick={() => openEditor({ type: "supplement", storySlug: story.slug })}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors text-xs sm:text-sm font-mono font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white transition-colors text-xs sm:text-sm font-mono font-semibold cursor-pointer"
             >
               + Add Supplement
             </button>

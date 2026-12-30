@@ -705,20 +705,24 @@ export function SearchModal() {
       }
     >
         {/* Search Input Bar */}
-        <div className="flex items-center gap-3 px-4 py-3.5 rounded-t-2xl border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] shrink-0">
-          <svg className="w-5 h-5 text-[var(--text-muted)] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="flex items-center gap-3 px-4 py-3.5 rounded-t-2xl border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] shrink-0 focus-within:ring-2 focus-within:ring-inset focus-within:ring-[var(--ui-ring)]">
+          <svg className="w-5 h-5 text-[var(--text-muted)] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           <input
             ref={inputRef}
             type="text"
+            role="combobox"
+            aria-expanded={groupedResults.flatList.length > 0}
+            aria-controls="search-modal-results"
+            aria-autocomplete="list"
             value={inputValue}
             onChange={(e) => {
               setInputValue(e.target.value);
               setSelectedIndex(0);
             }}
             placeholder="Search questions, answers, characters, topics, arcs, #ID..."
-            className="w-full bg-transparent text-sm focus:outline-none text-[var(--text-main)] placeholder-[var(--text-muted)]"
+            className="w-full bg-transparent text-base sm:text-sm focus:outline-none text-[var(--text-main)] placeholder-[var(--text-muted)]"
             autoComplete="off"
             spellCheck="false"
           />
@@ -783,7 +787,7 @@ export function SearchModal() {
                     }}
                     className={`px-2 py-1 rounded-md text-[11px] font-medium border cursor-pointer transition-colors ${
                       categoryFilter === val
-                        ? "bg-[var(--accent)] text-white border-[var(--accent)]"
+                        ? "bg-[var(--accent-solid)] text-white border-[var(--accent)]"
                         : "bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
                     }`}
                   >
@@ -817,7 +821,7 @@ export function SearchModal() {
                   setSelectedIndex(0);
                 }}
                 placeholder="Include words (e.g. magic, spirit)"
-                className="px-2.5 py-1.5 text-xs rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)]"
+                className="px-2.5 py-1.5 text-xs rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--ui-ring)]"
               />
               <input
                 type="text"
@@ -827,7 +831,7 @@ export function SearchModal() {
                   setSelectedIndex(0);
                 }}
                 placeholder="Exclude words (e.g. subaru)"
-                className="px-2.5 py-1.5 text-xs rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)]"
+                className="px-2.5 py-1.5 text-xs rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--ui-ring)]"
               />
               <input
                 type="text"
@@ -837,7 +841,7 @@ export function SearchModal() {
                   setSelectedIndex(0);
                 }}
                 placeholder='Exact phrase (e.g. "unseen hand")'
-                className="px-2.5 py-1.5 text-xs rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)]"
+                className="px-2.5 py-1.5 text-xs rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--ui-ring)]"
               />
             </div>
 
@@ -888,7 +892,22 @@ export function SearchModal() {
         )}
 
         {/* Results Body */}
-        <div ref={listRef} className="ui-search-results-scroll overflow-y-auto ui-scrollbar p-2 space-y-4 flex-1 min-h-0">
+        <div
+          id="search-modal-results"
+          ref={listRef}
+          role="listbox"
+          aria-label="Search results"
+          className="ui-search-results-scroll overflow-y-auto ui-scrollbar p-2 space-y-4 flex-1 min-h-0"
+        >
+          <p className="sr-only" aria-live="polite" aria-atomic="true">
+            {isLoading
+              ? "Loading search index"
+              : groupedResults.flatList.length > 0
+                ? `${groupedResults.flatList.length} results available`
+                : inputValue.trim()
+                  ? "No direct matches found"
+                  : ""}
+          </p>
           {isLoading && (
             <div className="p-8 text-center text-sm font-mono">
               <span className="t-shimmer" data-text="Loading search index...">
@@ -967,7 +986,7 @@ export function SearchModal() {
             <div className="space-y-1">
               <div className="px-3 py-1 text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center justify-between">
                 <span>Character Profiles</span>
-                <span className="text-[10px] font-normal normal-case text-[var(--text-muted)]">Direct Profile Page</span>
+                <span className="text-xs font-normal normal-case text-[var(--text-muted)]">Direct Profile Page</span>
               </div>
               {groupedResults.profiles.map((prof) => {
                 const itemIndex = currentItemOffset++;
@@ -975,6 +994,8 @@ export function SearchModal() {
                 return (
                   <div
                     key={prof.id}
+                    role="option"
+                    aria-selected={isSelected}
                     onClick={() =>
                       handleSelectItem({
                         type: "character-profile",
@@ -1033,7 +1054,7 @@ export function SearchModal() {
             <div className="space-y-1">
               <div className="px-3 py-1 text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center justify-between">
                 <span>Power System Codex ({groupedResults.powerSystem.length})</span>
-                <span className="text-[10px] font-normal normal-case text-[var(--text-muted)]">Direct Codex Entry</span>
+                <span className="text-xs font-normal normal-case text-[var(--text-muted)]">Direct Codex Entry</span>
               </div>
               {groupedResults.powerSystem.map((ps) => {
                 const itemIndex = currentItemOffset++;
@@ -1041,6 +1062,8 @@ export function SearchModal() {
                 return (
                   <div
                     key={ps.id}
+                    role="option"
+                    aria-selected={isSelected}
                     onClick={() => handleSelectItem({ type: "power-system", data: ps })}
                     className={`px-3 py-2.5 rounded-lg cursor-pointer text-xs sm:text-sm transition-colors space-y-1 ${
                       isSelected
@@ -1054,7 +1077,7 @@ export function SearchModal() {
                         <span>•</span>
                         <span>{ps.arcName}</span>
                       </div>
-                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-subtle)] shrink-0">
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-xs font-medium bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-subtle)] shrink-0">
                         <span>Codex</span>
                         <span>↗</span>
                       </span>
@@ -1076,7 +1099,7 @@ export function SearchModal() {
             <div className="space-y-1">
               <div className="px-3 py-1 text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center justify-between">
                 <span>Character Tags</span>
-                <span className="text-[10px] font-normal normal-case text-[var(--text-muted)]">Browse Filter</span>
+                <span className="text-xs font-normal normal-case text-[var(--text-muted)]">Browse Filter</span>
               </div>
               {groupedResults.characters.map((char) => {
                 const itemIndex = currentItemOffset++;
@@ -1084,6 +1107,8 @@ export function SearchModal() {
                 return (
                   <div
                     key={char}
+                    role="option"
+                    aria-selected={isSelected}
                     onClick={() => handleSelectItem({ type: "character", name: char })}
                     className={`flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-xs sm:text-sm transition-colors ${
                       isSelected
@@ -1112,7 +1137,7 @@ export function SearchModal() {
             <div className="space-y-1">
               <div className="px-3 py-1 text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center justify-between">
                 <span>Topics</span>
-                <span className="text-[10px] font-normal normal-case text-[var(--text-muted)]">Browse Filter</span>
+                <span className="text-xs font-normal normal-case text-[var(--text-muted)]">Browse Filter</span>
               </div>
               {groupedResults.topics.map((topic) => {
                 const itemIndex = currentItemOffset++;
@@ -1120,6 +1145,8 @@ export function SearchModal() {
                 return (
                   <div
                     key={topic}
+                    role="option"
+                    aria-selected={isSelected}
                     onClick={() => handleSelectItem({ type: "topic", name: topic })}
                     className={`flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-xs sm:text-sm transition-colors ${
                       isSelected
@@ -1148,7 +1175,7 @@ export function SearchModal() {
             <div className="space-y-1">
               <div className="px-3 py-1 text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center justify-between">
                 <span>Story Arcs &amp; Timelines</span>
-                <span className="text-[10px] font-normal normal-case text-[var(--text-muted)]">Browse Filter</span>
+                <span className="text-xs font-normal normal-case text-[var(--text-muted)]">Browse Filter</span>
               </div>
               {groupedResults.arcs.map((arc) => {
                 const itemIndex = currentItemOffset++;
@@ -1156,6 +1183,8 @@ export function SearchModal() {
                 return (
                   <div
                     key={arc.slug}
+                    role="option"
+                    aria-selected={isSelected}
                     onClick={() => handleSelectItem({ type: "arc", slug: arc.slug, name: arc.name })}
                     className={`flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-xs sm:text-sm transition-colors ${
                       isSelected
@@ -1184,7 +1213,7 @@ export function SearchModal() {
             <div className="space-y-1">
               <div className="px-3 py-1 text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center justify-between">
                 <span>Statements &amp; Answers ({groupedResults.qnas.length})</span>
-                <span className="text-[10px] font-normal normal-case text-[var(--text-muted)]">Direct Entry Page</span>
+                <span className="text-xs font-normal normal-case text-[var(--text-muted)]">Direct Entry Page</span>
               </div>
               {groupedResults.qnas.map((qna) => {
                 const itemIndex = currentItemOffset++;
@@ -1193,6 +1222,8 @@ export function SearchModal() {
                 return (
                   <div
                     key={qna.id}
+                    role="option"
+                    aria-selected={isSelected}
                     onClick={() => handleSelectItem({ type: "qna", data: qna })}
                     className={`px-3 py-2.5 rounded-lg cursor-pointer text-xs sm:text-sm transition-colors space-y-1 ${
                       isSelected
@@ -1220,7 +1251,7 @@ export function SearchModal() {
                             <span>Verified</span>
                           </span>
                         )}
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-subtle)]">
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-xs font-medium bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-subtle)]">
                           <span>Statement</span>
                           <span>↗</span>
                         </span>

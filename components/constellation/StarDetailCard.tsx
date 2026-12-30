@@ -185,7 +185,7 @@ export function StarDetailCard({ target, onClose }: StarDetailCardProps) {
                 characterStar: character || null,
               })
             }
-            className="w-full py-1.5 px-3 text-xs font-mono font-semibold rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+            className="w-full py-1.5 px-3 text-xs font-mono font-semibold rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white transition-colors cursor-pointer"
           >
             Edit Star / Lore
           </button>

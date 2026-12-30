@@ -30,8 +30,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <ShareProvider>
           <AdminProvider>
             <div className="flex flex-col min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] transition-colors">
+              <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[var(--accent-solid)] focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white/80"
+              >
+                Skip to main content
+              </a>
               <Header />
-              <main className="flex-1 pt-[calc(4rem+env(safe-area-inset-top,0px))]">{children}</main>
+              <main id="main-content" tabIndex={-1} className="flex-1 pt-[calc(4rem+env(safe-area-inset-top,0px))] focus:outline-none">{children}</main>
               <Footer />
               <SettingsModal />
               <OnboardingModal />

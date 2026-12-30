@@ -109,7 +109,7 @@ function PaginationNav({
               aria-current={currentPage === item ? "page" : undefined}
               className={`t-pager-btn w-8 h-8 rounded-lg text-xs font-mono font-semibold cursor-pointer shadow-2xs ${
                 currentPage === item
-                  ? "bg-[var(--accent)] text-white font-bold"
+                  ? "bg-[var(--accent-solid)] text-white font-bold"
                   : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
               }`}
             >
@@ -498,7 +498,7 @@ export function AnimeBrowseClient({
                 setCurrentPage(1);
               }}
               placeholder="Filter comments by keyword..."
-              className="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)]"
+              className="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--ui-ring)]"
             />
           </div>
 
@@ -597,7 +597,7 @@ export function AnimeBrowseClient({
         <div className="lg:col-span-3 space-y-6">
           {/* Controls Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs sm:text-sm">
-            <div className="text-[var(--text-muted)] font-medium">
+            <div aria-live="polite" aria-atomic="true" className="text-[var(--text-muted)] font-medium">
               Showing{" "}
               <strong className="text-[var(--text-main)]">
                 {sortedComments.length === 0
@@ -702,7 +702,7 @@ export function AnimeBrowseClient({
                       ? "Matching all selected characters (AND)"
                       : "Matching any selected character (OR)"
                   }
-                  className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold"
+                  className="text-xs font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold"
                 >
                   Char: {characterMatchMode.toUpperCase()}
                 </span>
@@ -736,7 +736,7 @@ export function AnimeBrowseClient({
                       ? "Matching all selected topics (AND)"
                       : "Matching any selected topic (OR)"
                   }
-                  className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold"
+                  className="text-xs font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold"
                 >
                   Topic: {topicMatchMode.toUpperCase()}
                 </span>

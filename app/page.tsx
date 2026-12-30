@@ -27,8 +27,8 @@ export default function HomePage() {
     <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-10 sm:py-16 space-y-16">
       {/* Hero Section */}
       <section className="text-center max-w-3xl mx-auto space-y-6">
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[var(--text-main)]">
-          Every Re:Zero Lore. <br />
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[var(--text-main)] text-balance">
+          Every Piece of Re:Zero Lore.{" "}
           <span className="text-[var(--accent)] italic">One Searchable Archive.</span>
         </h1>
 
@@ -62,7 +62,7 @@ export default function HomePage() {
             <p className="text-3xl font-extrabold text-[var(--text-main)] mt-1 font-mono">
               {stats.totalCount}
             </p>
-            <p className="text-sm text-[var(--text-muted)] mt-1 font-medium">Author Q&amp;A and Trivia</p>
+            <p className="text-sm text-[var(--text-muted)] mt-1 font-medium">Indexed archive statements</p>
           </div>
 
           <div className="p-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
@@ -393,14 +393,14 @@ export default function HomePage() {
                 return (
                   <div
                     key={release.id}
-                    className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] opacity-75 flex flex-col justify-between space-y-2"
+                    className="p-4 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] flex flex-col justify-between space-y-2"
                   >
                     <div className="space-y-1">
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
                         <span className="text-sm font-semibold text-[var(--text-main)]">
                           {release.title}
                         </span>
-                        <span className="text-xs font-mono font-medium text-[var(--unverified-text)]">
+                        <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-full border border-[var(--unverified-border)] bg-[var(--unverified-bg)] text-[var(--unverified-text)] shrink-0">
                           {release.year}
                         </span>
                       </div>
@@ -446,7 +446,7 @@ export default function HomePage() {
       )}
 
       {/* Download Offline App Section */}
-      <HomeDownloadSection />
+      <HomeDownloadSection totalCount={stats.totalCount} />
     </div>
   );
 }

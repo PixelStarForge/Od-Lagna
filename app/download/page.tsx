@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { DownloadPageContent } from "../../components/DownloadPageContent";
+import { getContentStats } from "../../lib/content-loader";
 
 export const metadata: Metadata = {
   title: "Download App — Od-Lagna Re:Zero Offline Archive",
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default function DownloadPage() {
-  return <DownloadPageContent />;
+  const { totalCount } = getContentStats();
+  return <DownloadPageContent totalCount={totalCount} />;
 }
 

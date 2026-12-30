@@ -44,7 +44,7 @@ Synthesizes dual-mode archive clarity (`mintlify`), crisp hairline Zinc geometry
 ## 4. Radii, Layout & Scrollbars
 
 - **Radii:** `6px` (`rounded-md`) compact chips/nav items · `8px` (`rounded-lg`) buttons, inputs, menu items · `12px` (`rounded-xl`) cards & popovers · `16px` (`rounded-2xl`) modals/dialogs · `9999px` (`rounded-full`) status pills & avatars.
-- **Container & Rhythm:** `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8` with `64px` (`h-16`) sticky header.
+- **Container & Rhythm:** Wide archive shell uses `max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6`; focused reading/prose views (e.g., Download, legal/docs) use `max-w-5xl` or `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8` with a `64px` (`h-16`) sticky header.
 - **Scrollbars:** Standard `scrollbar-color` with ≥3:1 thumb contrast (`--scrollbar-thumb` / `--scrollbar-track`) and `@supports not (scrollbar-color: auto)` WebKit fallback. Root viewport keeps `scrollbar-width: auto` for accessibility; internal scrollable lists/dialogs/timeline use `.ui-scrollbar`.
 
 ---

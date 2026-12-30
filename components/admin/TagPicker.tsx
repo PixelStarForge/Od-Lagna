@@ -125,7 +125,7 @@ export function TagPicker({
                 key={tag}
                 type="button"
                 onClick={() => addTag(tag)}
-                className="px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--bg-surface)] border border-[var(--accent-border)] text-[var(--text-main)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+                className="px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--bg-surface)] border border-[var(--accent-border)] text-[var(--text-main)] hover:bg-[var(--accent-solid)] hover:text-white transition-colors cursor-pointer"
               >
                 + {tag}
               </button>
@@ -223,7 +223,7 @@ export function TagPicker({
                 onClick={() => (active ? removeTag(tag) : addTag(tag))}
                 className={`px-2 py-0.5 rounded text-[11px] font-medium border transition-colors cursor-pointer ${
                   active
-                    ? "bg-[var(--accent)] text-white border-[var(--accent)]"
+                    ? "bg-[var(--accent-solid)] text-white border-[var(--accent)]"
                     : "bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-subtle)] hover:text-[var(--text-main)]"
                 }`}
               >

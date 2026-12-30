@@ -322,7 +322,14 @@ function ShareModalDialog({ entry, onClose }: ShareModalDialogProps) {
               <svg className="w-4 h-4 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
               </svg>
-              <span>{copiedAction === "markdown" ? "✓ Copied Markdown!" : "Copy Markdown"}</span>
+              <span className="inline-flex items-center gap-1.5">
+                {copiedAction === "markdown" && (
+                  <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                  </svg>
+                )}
+                {copiedAction === "markdown" ? "Copied Markdown!" : "Copy Markdown"}
+              </span>
             </Button>
 
             <Button
@@ -331,7 +338,14 @@ function ShareModalDialog({ entry, onClose }: ShareModalDialogProps) {
               onClick={handleCopyText}
               className="h-9 text-[var(--text-muted)]"
             >
-              <span>{copiedAction === "text" ? "✓ Copied!" : "Copy Plain Text"}</span>
+              <span className="inline-flex items-center gap-1.5">
+                {copiedAction === "text" && (
+                  <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                  </svg>
+                )}
+                {copiedAction === "text" ? "Copied!" : "Copy Plain Text"}
+              </span>
             </Button>
           </div>
         </div>

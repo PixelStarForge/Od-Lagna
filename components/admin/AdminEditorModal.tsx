@@ -819,7 +819,7 @@ export function AdminEditorModal() {
                     onClick={() => setImportance(n)}
                     className={`py-1.5 rounded-lg text-xs font-mono font-semibold border transition-colors cursor-pointer ${
                       active
-                        ? "bg-[var(--accent)] text-white border-[var(--accent)] shadow-2xs"
+                        ? "bg-[var(--accent-solid)] text-white border-[var(--accent)] shadow-2xs"
                         : "bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:text-[var(--text-main)]"
                     }`}
                   >

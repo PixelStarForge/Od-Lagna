@@ -133,7 +133,7 @@ function PaginationNav({
               aria-current={currentPage === item ? "page" : undefined}
               className={`t-pager-btn w-8 h-8 rounded-lg text-xs font-mono font-semibold cursor-pointer shadow-2xs ${
                 currentPage === item
-                  ? "bg-[var(--accent)] text-white font-bold"
+                  ? "bg-[var(--accent-solid)] text-white font-bold"
                   : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
               }`}
             >
@@ -321,7 +321,7 @@ export function TwitterShortStoriesClient({ stories: baseStories }: TwitterShort
   if (targetId) {
     if (!activeStory) {
       return (
-        <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-main)] py-12 sm:py-20">
+        <main className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] py-12 sm:py-20">
           <div className="max-w-2xl mx-auto px-4 text-center space-y-6">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-muted)]">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -352,7 +352,7 @@ export function TwitterShortStoriesClient({ stories: baseStories }: TwitterShort
     const recommendations = computeStoryRecommendations(activeStory, stories, 3);
 
     return (
-      <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-main)] py-8 sm:py-12">
+      <main className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] py-8 sm:py-12">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
           {/* Navigation Bar & Breadcrumb */}
           <div className="flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm font-mono text-[var(--text-muted)] border-b border-[var(--border-subtle)] pb-4">
@@ -467,7 +467,7 @@ export function TwitterShortStoriesClient({ stories: baseStories }: TwitterShort
             <button
               type="button"
               onClick={() => openEditor({ type: "twitter_story" })}
-              className="text-xs font-mono font-semibold px-3 py-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+              className="text-xs font-mono font-semibold px-3 py-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white transition-colors cursor-pointer"
             >
               + New Short Story
             </button>
@@ -496,7 +496,7 @@ export function TwitterShortStoriesClient({ stories: baseStories }: TwitterShort
                 value={searchQuery}
                 onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="Search by story text, title, or character..."
-                className="w-full px-3.5 py-2 pl-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-main)] text-sm text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+                className="w-full px-3.5 py-2 pl-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-main)] text-sm text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--ui-ring)] transition-colors"
               />
               <svg
                 className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -513,7 +513,7 @@ export function TwitterShortStoriesClient({ stories: baseStories }: TwitterShort
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[var(--text-muted)] hover:text-[var(--text-main)]"
                   title="Clear search"
                 >
-                  ✕
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
               )}
             </div>
@@ -572,7 +572,7 @@ export function TwitterShortStoriesClient({ stories: baseStories }: TwitterShort
                   className="hover:text-[var(--accent)] ml-0.5"
                   title="Remove character filter"
                 >
-                  ✕
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
               </span>
             )}
@@ -604,7 +604,7 @@ export function TwitterShortStoriesClient({ stories: baseStories }: TwitterShort
                   className="hover:text-[var(--accent)] ml-0.5"
                   title="Clear search query"
                 >
-                  ✕
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
               </span>
             )}

@@ -198,7 +198,7 @@ export function QnaDetailClient({ allQnas, allTrivia = [] }: QnaDetailClientProp
   const recommendations = computeRecommendations(entry, allEntries, 3);
 
   return (
-    <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-main)] py-8 sm:py-12">
+    <main className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] py-8 sm:py-12">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
         {/* Navigation Bar & Breadcrumb */}
         <div className="flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm font-mono text-[var(--text-muted)] border-b border-[var(--border-subtle)] pb-4">

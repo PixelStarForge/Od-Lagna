@@ -165,7 +165,7 @@ function EpisodePagination({
               <span
                 key={`ep-${position}-${item}`}
                 aria-current="page"
-                className="w-8 h-8 rounded-lg text-xs font-mono font-bold bg-[var(--accent)] text-white shadow-2xs flex items-center justify-center select-none"
+                className="w-8 h-8 rounded-lg text-xs font-mono font-bold bg-[var(--accent-solid)] text-white shadow-2xs flex items-center justify-center select-none"
               >
                 {item}
               </span>

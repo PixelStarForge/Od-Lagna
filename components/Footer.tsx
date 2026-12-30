@@ -39,7 +39,7 @@ export function Footer() {
           {/* Brand & Mission (Spans 2 columns on lg) */}
           <div className="col-span-2 space-y-4">
             <Link href="/" className="inline-flex items-center gap-2 group">
-              <span className="w-6 h-6 rounded bg-[var(--accent)] text-white flex items-center justify-center font-bold text-xs shadow-xs">
+              <span className="w-6 h-6 rounded bg-[var(--accent-solid)] text-white flex items-center justify-center font-bold text-xs shadow-xs">
                 Ω
               </span>
               <span className="font-bold text-base text-[var(--text-main)] group-hover:text-[var(--accent)] transition-colors">

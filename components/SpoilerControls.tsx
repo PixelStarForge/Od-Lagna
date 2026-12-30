@@ -204,6 +204,8 @@ export function SpoilerControls({
         {compact && (
           <button
             type="button"
+            aria-expanded={isIndividualExpanded}
+            aria-controls={`${idPrefix}-if-routes-list`}
             onClick={() => setIsIndividualExpanded(!isIndividualExpanded)}
             className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-main)] hover:border-[var(--border-strong)] transition-colors cursor-pointer min-w-0"
           >
@@ -224,7 +226,7 @@ export function SpoilerControls({
 
         {/* List of Individual IF Routes */}
         {(!compact || isIndividualExpanded) && (
-          <div className={compact ? "t-panel-in-top space-y-1.5 pt-1 min-w-0" : "grid grid-cols-1 md:grid-cols-2 gap-2 pt-1 min-w-0"}>
+          <div id={`${idPrefix}-if-routes-list`} className={compact ? "t-panel-in-top space-y-1.5 pt-1 min-w-0" : "grid grid-cols-1 md:grid-cols-2 gap-2 pt-1 min-w-0"}>
             {IF_ROUTES.map((route) => {
               const isAllowed = isIfRouteAllowed(route.slug);
               const checkboxId = `${idPrefix}-if-${route.slug}`;
@@ -261,7 +263,7 @@ export function SpoilerControls({
 
                   <span
                     title={badgeText}
-                    className="font-mono text-[10px] sm:text-xs px-2 py-0.5 rounded bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[var(--border-subtle)] max-w-[130px] sm:max-w-[180px] truncate text-right shrink-0"
+                    className="font-mono text-xs sm:text-xs px-2 py-0.5 rounded bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[var(--border-subtle)] max-w-[130px] sm:max-w-[180px] truncate text-right shrink-0"
                   >
                     {badgeText}
                   </span>

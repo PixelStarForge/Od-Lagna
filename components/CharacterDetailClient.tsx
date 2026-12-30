@@ -252,7 +252,7 @@ export function CharacterDetailClient({
               <button
                 type="button"
                 onClick={() => openEditor({ type: "character", entry: { ...character, images: character.images ?? [] } })}
-                className="text-xs font-mono font-semibold px-3 py-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+                className="text-xs font-mono font-semibold px-3 py-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white transition-colors cursor-pointer"
               >
                 Edit Character
               </button>
@@ -354,7 +354,7 @@ export function CharacterDetailClient({
                         title={`Contains spoiler from ${aliasArcMeta.name}. Click to reveal.`}
                         className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-500 hover:bg-amber-500/20 transition-colors cursor-pointer"
                       >
-                        <span>⚠️ Spoiler ({aliasArcMeta.name.split(":")[0]})</span>
+                        <span><svg className="w-3 h-3 inline shrink-0 mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>Spoiler ({aliasArcMeta.name.split(":")[0]})</span>
                         <span className="text-[10px] font-semibold underline">Reveal</span>
                       </button>
                     );
@@ -396,7 +396,7 @@ export function CharacterDetailClient({
                         title={`Contains spoiler from ${authArcMeta.name}. Click to reveal.`}
                         className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-500 hover:bg-amber-500/20 transition-colors cursor-pointer"
                       >
-                        <span>⚠️ Spoiler ({authArcMeta.name.split(":")[0]})</span>
+                        <span><svg className="w-3 h-3 inline shrink-0 mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>Spoiler ({authArcMeta.name.split(":")[0]})</span>
                         <span className="text-[10px] font-semibold underline">Reveal</span>
                       </button>
                     );
@@ -453,7 +453,7 @@ export function CharacterDetailClient({
                         title={`Contains spoiler from ${dpArcMeta.name}. Click to reveal.`}
                         className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-500 hover:bg-amber-500/20 transition-colors cursor-pointer"
                       >
-                        <span>⚠️ Spoiler ({dpArcMeta.name.split(":")[0]})</span>
+                        <span><svg className="w-3 h-3 inline shrink-0 mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>Spoiler ({dpArcMeta.name.split(":")[0]})</span>
                         <span className="text-[10px] font-semibold underline">Reveal</span>
                       </button>
                     );
@@ -515,7 +515,7 @@ export function CharacterDetailClient({
                         title={`Contains spoiler from ${linkArcMeta.name}. Click to reveal.`}
                         className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-500 hover:bg-amber-500/20 transition-colors cursor-pointer"
                       >
-                        <span>⚠️ Spoiler ({linkArcMeta.name.split(":")[0]})</span>
+                        <span><svg className="w-3 h-3 inline shrink-0 mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>Spoiler ({linkArcMeta.name.split(":")[0]})</span>
                         <span className="text-[10px] font-semibold underline">Reveal</span>
                       </button>
                     );
@@ -632,7 +632,7 @@ export function CharacterDetailClient({
               <div className="pt-2 text-center">
                 <Link
                   href={`/browse?character=${encodeURIComponent(character.name)}&type=trivia`}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white text-xs sm:text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white text-xs sm:text-sm font-semibold transition-colors"
                 >
                   <span>Show More Trivia ({trivia.length - PREVIEW_LIMIT} more)</span>
                   <span>→</span>
@@ -687,7 +687,7 @@ export function CharacterDetailClient({
               <div className="pt-2 text-center">
                 <Link
                   href={`/browse?character=${encodeURIComponent(character.name)}&type=qna`}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white text-xs sm:text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white text-xs sm:text-sm font-semibold transition-colors"
                 >
                   <span>Show More Q&amp;As ({qnas.length - PREVIEW_LIMIT} more)</span>
                   <span>→</span>

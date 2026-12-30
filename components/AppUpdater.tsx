@@ -166,6 +166,9 @@ export function AppUpdater() {
 
   return (
     <aside
+      role={updateInfo.status === "error" ? "alert" : "status"}
+      aria-live={updateInfo.status === "error" ? "assertive" : "polite"}
+      aria-atomic="true"
       aria-label="Application update announcement"
       className={`t-toast fixed bottom-5 right-5 z-50 max-w-sm w-[calc(100vw-2.5rem)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/98 backdrop-blur-md shadow-xl p-4 sm:p-5 ${
         visible ? "is-open" : ""
@@ -205,6 +208,7 @@ export function AppUpdater() {
 
         {updateInfo.status === "available" && (
           <button
+            type="button"
             onClick={() => {
               setVisible(false);
               setTimeout(() => setDismissed(true), 250);
@@ -280,7 +284,9 @@ export function AppUpdater() {
       {/* Done Feedback */}
       {updateInfo.status === "done" && (
         <div className="mt-2.5 p-2 rounded-lg border border-[var(--verified-border)] bg-[var(--verified-bg)] text-xs text-[var(--verified-text)] font-medium flex items-center gap-2">
-          <span>✓</span>
+          <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+          </svg>
           <span>Relaunching Od-Lagna...</span>
         </div>
       )}

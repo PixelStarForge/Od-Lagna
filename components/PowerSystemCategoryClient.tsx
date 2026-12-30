@@ -294,7 +294,7 @@ export function PowerSystemCategoryClient({
                     category: categoryOverview,
                   })
                 }
-                className="px-2.5 py-1 rounded-md border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white text-xs font-mono font-semibold transition-colors cursor-pointer"
+                className="px-2.5 py-1 rounded-md border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white text-xs font-mono font-semibold transition-colors cursor-pointer"
               >
                 Edit Overview
               </button>
@@ -398,7 +398,7 @@ export function PowerSystemCategoryClient({
                               <button
                                 type="button"
                                 onClick={() => startInlineSection(sec)}
-                                className="px-2 py-0.5 rounded border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white text-[11px] font-mono font-semibold transition-colors cursor-pointer"
+                                className="px-2 py-0.5 rounded border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white text-[11px] font-mono font-semibold transition-colors cursor-pointer"
                               >
                                 Edit Inline
                               </button>
@@ -416,7 +416,7 @@ export function PowerSystemCategoryClient({
                             }
                             className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 cursor-pointer font-medium"
                           >
-                            <span>⚠️ Spoiler ({arcMeta.name.split(":")[0]})</span>
+                            <span><svg className="w-3 h-3 inline shrink-0 mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>Spoiler ({arcMeta.name.split(":")[0]})</span>
                             <span className="underline font-semibold">Reveal Section</span>
                           </button>
                         ) : (
@@ -513,7 +513,7 @@ export function PowerSystemCategoryClient({
                 >
                   <div className="space-y-2">
                     <Badge variant="unverified" size="xs" className="font-mono">
-                      ⚠️ Spoiler ({arcMeta.name.split(":")[0]})
+                      <svg className="w-3 h-3 inline shrink-0 mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>Spoiler ({arcMeta.name.split(":")[0]})
                     </Badge>
                     <p className="text-sm font-semibold text-[var(--text-main)]">
                       Redacted {categoryMeta.shortLabel} Entry
@@ -614,7 +614,7 @@ export function PowerSystemCategoryClient({
                         onClick={() =>
                           openEditor({ type: "power_system_entry", entry })
                         }
-                        className="px-2 py-0.5 rounded border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white font-mono font-semibold transition-colors cursor-pointer"
+                        className="px-2 py-0.5 rounded border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white font-mono font-semibold transition-colors cursor-pointer"
                       >
                         Edit
                       </button>

@@ -455,7 +455,7 @@ export function AdminContentStudio({
             }}
             className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold border transition-colors cursor-pointer ${
               tab === t.key
-                ? "bg-[var(--accent)] text-white border-[var(--accent)]"
+                ? "bg-[var(--accent-solid)] text-white border-[var(--accent)]"
                 : "bg-[var(--bg-elevated)] text-[var(--text-muted)] border-[var(--border-subtle)] hover:text-[var(--text-main)]"
             }`}
           >

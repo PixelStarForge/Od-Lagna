@@ -251,7 +251,7 @@ export function PowerSystemHubClient({
                         onClick={() =>
                           openEditor({ type: "power_system_category", category: cat })
                         }
-                        className="px-2 py-0.5 rounded-md border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white font-mono font-semibold transition-colors cursor-pointer"
+                        className="px-2 py-0.5 rounded-md border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white font-mono font-semibold transition-colors cursor-pointer"
                       >
                         Edit
                       </button>

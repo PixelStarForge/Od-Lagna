@@ -228,10 +228,10 @@ export function CustomMultiSelect({
           aria-haspopup="listbox"
           aria-label={ariaLabel || placeholder}
           onClick={() => setIsOpen(!isOpen)}
-          className="flex-1 flex items-center gap-1.5 truncate text-left cursor-pointer focus:outline-none"
+          className="flex-1 flex items-center gap-1.5 truncate text-left cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           {values.length > 0 && (
-            <span className="inline-flex items-center justify-center px-1.5 py-0.2 rounded-full text-[10px] font-bold font-mono bg-[var(--accent)] text-white">
+            <span className="inline-flex items-center justify-center px-1.5 py-0.2 rounded-full text-xs font-bold font-mono bg-[var(--accent-solid)] text-white">
               {values.length}
             </span>
           )}
@@ -255,7 +255,8 @@ export function CustomMultiSelect({
                 handleClearAll();
               }}
               title="Clear selection"
-              className="p-0.5 rounded text-[var(--text-muted)] hover:text-red-400 hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
+              aria-label="Clear selection"
+              className="p-1.5 -m-0.5 rounded text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
             >
               <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
                 <path
@@ -315,7 +316,7 @@ export function CustomMultiSelect({
                   setHighlightedIndex(0);
                 }}
                 placeholder="Search filter options..."
-                className="w-full px-2.5 py-1.5 text-xs sm:text-sm rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
+                className="w-full px-2.5 py-1.5 text-base sm:text-sm rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--ui-ring)]"
               />
             )}
 
@@ -327,9 +328,9 @@ export function CustomMultiSelect({
                     <button
                       type="button"
                       onClick={() => onMatchModeChange("all")}
-                      className={`px-1.5 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-colors ${
+                      className={`px-1.5 py-0.5 rounded text-xs font-bold cursor-pointer transition-colors ${
                         matchMode === "all"
-                          ? "bg-[var(--accent)] text-white"
+                          ? "bg-[var(--accent-solid)] text-white"
                           : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
                       }`}
                       title="Match ALL selected (AND logic, e.g. both Subaru AND Emilia)"
@@ -339,9 +340,9 @@ export function CustomMultiSelect({
                     <button
                       type="button"
                       onClick={() => onMatchModeChange("any")}
-                      className={`px-1.5 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-colors ${
+                      className={`px-1.5 py-0.5 rounded text-xs font-bold cursor-pointer transition-colors ${
                         matchMode === "any"
-                          ? "bg-[var(--accent)] text-white"
+                          ? "bg-[var(--accent-solid)] text-white"
                           : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
                       }`}
                       title="Match ANY selected (OR logic, e.g. either Subaru OR Emilia)"
@@ -364,7 +365,7 @@ export function CustomMultiSelect({
                 <button
                   type="button"
                   onClick={handleClearAll}
-                  className="text-[var(--text-muted)] hover:text-red-400 hover:underline cursor-pointer"
+                  className="text-[var(--text-muted)] hover:text-[var(--accent)] hover:underline cursor-pointer"
                 >
                   Clear
                 </button>
@@ -382,7 +383,7 @@ export function CustomMultiSelect({
               groupedOptions.map((grp, gIdx) => (
                 <div key={grp.group || `grp-${gIdx}`} className="py-0.5">
                   {grp.group && (
-                    <div className="px-3 py-1 text-[10px] font-mono uppercase tracking-wider font-bold text-[var(--text-muted)] bg-[var(--bg-canvas)]/60">
+                    <div className="px-3 py-1 text-xs font-mono uppercase tracking-wider font-bold text-[var(--text-muted)] bg-[var(--bg-elevated)]">
                       {grp.group}
                     </div>
                   )}
@@ -409,14 +410,16 @@ export function CustomMultiSelect({
                         <input
                           type="checkbox"
                           checked={isSelected}
-                          onChange={() => {}} // Controlled by outer div click
+                          readOnly
+                          tabIndex={-1}
+                          aria-hidden="true"
                           className="h-3.5 w-3.5 rounded border-[var(--border-strong)] text-[var(--accent)] focus:ring-[var(--accent)] accent-[var(--accent)] cursor-pointer shrink-0 pointer-events-none"
                         />
                         <span className={`truncate flex-1 ${isSelected ? "font-semibold" : ""}`}>
                           <HighlightMatch label={opt.label} query={searchTerm.trim()} />
                         </span>
                         {opt.count !== undefined && (
-                          <span className="text-[10px] font-mono text-[var(--text-muted)] bg-[var(--bg-surface)] px-1.5 py-0.5 rounded border border-[var(--border-subtle)] shrink-0">
+                          <span className="text-xs font-mono text-[var(--text-muted)] bg-[var(--bg-surface)] px-1.5 py-0.5 rounded border border-[var(--border-subtle)] shrink-0">
                             {opt.count}
                           </span>
                         )}
@@ -436,7 +439,7 @@ export function CustomMultiSelect({
             <button
               type="button"
               onClick={closeDropdown}
-              className="px-3 py-1 text-xs font-semibold rounded bg-[var(--accent)] text-white hover:opacity-90 transition-opacity cursor-pointer"
+              className="px-3 py-1 text-xs font-semibold rounded bg-[var(--accent-solid)] text-white hover:opacity-90 transition-opacity cursor-pointer"
             >
               Done
             </button>

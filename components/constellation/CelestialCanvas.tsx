@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useRef, useCallback } from "react";
+import React, { useEffect, useRef, useCallback, useState } from "react";
+import Link from "next/link";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { CelestialEngine, type StarHitTarget } from "./CelestialEngine";
@@ -41,6 +42,8 @@ export function CelestialCanvas({
   onCoordinatesUpdate,
 }: CelestialCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [webglError, setWebglError] = useState<string | null>(null);
+  const [retryToken, setRetryToken] = useState(0);
 
   const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
@@ -100,7 +103,15 @@ export function CelestialCanvas({
     cameraRef.current = camera;
 
     // 3. Renderer (pure deep void black background)
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    } catch {
+      queueMicrotask(() => {
+        setWebglError("WebGL could not be initialized on this device or browser.");
+      });
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     renderer.setClearColor(0x000000, 1);
@@ -108,6 +119,20 @@ export function CelestialCanvas({
     renderer.toneMappingExposure = 1.15;
     container.appendChild(renderer.domElement);
     rendererRef.current = renderer;
+
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      setWebglError("The 3D graphics context was lost.");
+    };
+    const handleContextRestored = () => {
+      setWebglError(null);
+    };
+    renderer.domElement.addEventListener("webglcontextlost", handleContextLost);
+    renderer.domElement.addEventListener("webglcontextrestored", handleContextRestored);
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // 4. Lighting
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
@@ -149,22 +174,31 @@ export function CelestialCanvas({
     const animate = (time: number) => {
       animationFrameId = requestAnimationFrame(animate);
 
-      // Handle Camera Fly-To Animation
+      // Handle Camera Fly-To Animation (snap immediately under reduced motion)
       if (isFlyingRef.current) {
-        if (!flyToStartTimeRef.current) flyToStartTimeRef.current = time;
-        const elapsed = (time - flyToStartTimeRef.current) / 1000;
-        const flyDuration = 1.1;
-        const t = Math.min(elapsed / flyDuration, 1);
-        const ease = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
-
-        camera.position.lerpVectors(flyToFromPosRef.current, flyToTargetPosRef.current, ease);
-        controls.target.set(0, 0, 0);
-        controls.update();
-
-        if (t >= 1) {
+        if (prefersReducedMotion) {
+          camera.position.copy(flyToTargetPosRef.current);
+          controls.target.set(0, 0, 0);
+          controls.update();
           isFlyingRef.current = false;
           flyToStartTimeRef.current = null;
           onFlyToCompleteRef.current();
+        } else {
+          if (!flyToStartTimeRef.current) flyToStartTimeRef.current = time;
+          const elapsed = (time - flyToStartTimeRef.current) / 1000;
+          const flyDuration = 1.1;
+          const t = Math.min(elapsed / flyDuration, 1);
+          const ease = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+
+          camera.position.lerpVectors(flyToFromPosRef.current, flyToTargetPosRef.current, ease);
+          controls.target.set(0, 0, 0);
+          controls.update();
+
+          if (t >= 1) {
+            isFlyingRef.current = false;
+            flyToStartTimeRef.current = null;
+            onFlyToCompleteRef.current();
+          }
         }
       } else {
         // Smooth continuous zoom (prevents jamming at boundaries)
@@ -226,6 +260,8 @@ export function CelestialCanvas({
       cancelAnimationFrame(animationFrameId);
       container.removeEventListener("wheel", handleWheel);
       window.removeEventListener("resize", handleResize);
+      renderer.domElement.removeEventListener("webglcontextlost", handleContextLost);
+      renderer.domElement.removeEventListener("webglcontextrestored", handleContextRestored);
       renderer.dispose();
       controls.dispose();
       engine.dispose();
@@ -234,7 +270,7 @@ export function CelestialCanvas({
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Run once on mount
+  }, [retryToken]); // Re-init only on explicit retry
 
   // Sync visibility toggles
   useEffect(() => {
@@ -372,9 +408,51 @@ export function CelestialCanvas({
     []
   );
 
+  if (webglError) {
+    return (
+      <div
+        role="alert"
+        className="w-full h-full flex items-center justify-center p-6 bg-[var(--bg-main)] text-[var(--text-main)]"
+      >
+        <div className="max-w-md w-full p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-center space-y-4">
+          <div className="w-11 h-11 rounded-full bg-[var(--accent-bg)] border border-[var(--accent-border)] text-[var(--accent)] flex items-center justify-center mx-auto">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+            </svg>
+          </div>
+          <div className="space-y-1">
+            <h2 className="text-base font-bold text-[var(--text-main)]">3D Sky View Unavailable</h2>
+            <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+              {webglError} You can still explore characters and their lore directly in the database.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setWebglError(null);
+                setRetryToken((n) => n + 1);
+              }}
+              className="px-4 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-main)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+            >
+              Retry WebGL
+            </button>
+            <Link
+              href="/characters"
+              className="px-4 py-2 rounded-lg bg-[var(--accent-solid)] text-white text-xs font-semibold hover:bg-[var(--accent-solid-hover)] transition-colors"
+            >
+              Open Character Database
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       ref={containerRef}
+      aria-label="Interactive 3D constellation sky canvas"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}

@@ -188,7 +188,7 @@ export function TwitterShortStoryCard({
                 title={isSelected ? `Remove filter for ${char}` : `Filter by ${char}`}
                 className={`text-xs sm:text-sm font-medium font-sans px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${
                   isSelected
-                    ? "bg-[var(--accent)] text-white border-[var(--accent)] font-semibold"
+                    ? "bg-[var(--accent-solid)] text-white border-[var(--accent)] font-semibold"
                     : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-main)] hover:border-[var(--text-muted)]"
                 }`}
               >

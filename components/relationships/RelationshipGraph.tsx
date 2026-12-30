@@ -716,7 +716,7 @@ export const RelationshipGraph = forwardRef<RelationshipGraphHandle, Relationshi
                       data-node-interactive="true"
                       data-dimmed={isDimmed ? "true" : "false"}
                       data-selected={isSelected ? "true" : "false"}
-                      className="rel-node cursor-pointer focus:outline-none"
+                      className="rel-node cursor-pointer"
                       style={{ transform: `translate(${node.x}px, ${node.y}px)` }}
                       role="button"
                       tabIndex={0}
@@ -845,7 +845,7 @@ export const RelationshipGraph = forwardRef<RelationshipGraphHandle, Relationshi
                 <g
                   key={`center-${bloomKey}`}
                   data-node-interactive="true"
-                  className="rel-node cursor-pointer focus:outline-none"
+                  className="rel-node cursor-pointer"
                   style={{ transform: `translate(${GRAPH_CENTER.x}px, ${GRAPH_CENTER.y}px)` }}
                   role="button"
                   tabIndex={0}

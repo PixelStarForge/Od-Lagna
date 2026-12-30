@@ -196,7 +196,7 @@ export function ConstellationClient({
                     defaultConstellationId: selectedConstellationId || constellations[0]?.id || "ori",
                   })
                 }
-                className="px-2.5 py-1 rounded-md text-xs font-mono font-semibold border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+                className="px-2.5 py-1 rounded-md text-xs font-mono font-semibold border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white transition-colors cursor-pointer"
               >
                 + New Star
               </button>

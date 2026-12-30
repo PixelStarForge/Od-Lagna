@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { usePreferences } from "../lib/preferences";
@@ -44,6 +44,21 @@ export function Header() {
     setPrevPathname(pathname);
     setIsMobileMenuOpen(false);
   }
+
+  // Close mobile menu on Escape and lock body scroll while open
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isMobileMenuOpen]);
 
   const handleSurpriseMe = async () => {
     if (isRolling) return;
@@ -113,6 +128,7 @@ export function Header() {
           <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 shrink-0">
             <Link
               href="/browse"
+              aria-current={isBrowseActive ? "page" : undefined}
               className={`px-2.5 xl:px-3 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
                 isBrowseActive
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
@@ -168,6 +184,7 @@ export function Header() {
             </DropdownMenu>
             <Link
               href="/anime"
+              aria-current={isAnimeActive ? "page" : undefined}
               className={`px-2.5 xl:px-3 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
                 isAnimeActive
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
@@ -178,6 +195,7 @@ export function Header() {
             </Link>
             <Link
               href="/timeline"
+              aria-current={isTimelineActive ? "page" : undefined}
               className={`px-2.5 xl:px-3 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
                 isTimelineActive
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
@@ -188,6 +206,7 @@ export function Header() {
             </Link>
             <Link
               href="/constellation"
+              aria-current={isConstellationActive ? "page" : undefined}
               className={`px-2.5 xl:px-3 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
                 isConstellationActive
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
@@ -198,6 +217,7 @@ export function Header() {
             </Link>
             <Link
               href="/power-system"
+              aria-current={isPowerSystemActive ? "page" : undefined}
               className={`px-2.5 xl:px-3 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
                 isPowerSystemActive
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
@@ -587,16 +607,26 @@ export function Header() {
 
       {/* Mobile Navigation Dropdown Menu */}
       {isMobileMenuOpen && (
-        <div className="t-panel-in-top ui-mobile-menu-scroll lg:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 space-y-3 shadow-lg overflow-y-auto ui-scrollbar">
+        <>
+          <div
+            className="fixed inset-x-0 bottom-0 top-[calc(4rem+env(safe-area-inset-top,0px))] z-30 bg-black/40 lg:hidden"
+            onClick={() => setIsMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+          <nav
+            role="dialog"
+            aria-label="Mobile navigation"
+            className="relative z-40 t-panel-in-top ui-mobile-menu-scroll lg:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 space-y-3 shadow-lg overflow-y-auto ui-scrollbar"
+          >
           {/* Section: Explore */}
           <div className="space-y-1">
-            <div className="px-3 pt-1 pb-1 text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] font-semibold">
+            <div className="px-3 pt-1 pb-1 text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] font-semibold">
               Explore
             </div>
             <Link
               href="/"
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 pathname === "/"
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -610,7 +640,7 @@ export function Header() {
             <Link
               href="/browse"
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 isBrowseActive
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -624,7 +654,7 @@ export function Header() {
             <Link
               href="/characters"
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 isCharactersActive
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -638,7 +668,7 @@ export function Header() {
             <Link
               href="/relationships"
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 isRelationshipsActive
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -652,7 +682,7 @@ export function Header() {
             <Link
               href="/anime"
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 isAnimeActive
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -666,7 +696,7 @@ export function Header() {
             <Link
               href="/timeline"
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 isTimelineActive
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -680,7 +710,7 @@ export function Header() {
             <Link
               href="/constellation"
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 isConstellationActive
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -694,7 +724,7 @@ export function Header() {
             <Link
               href="/power-system"
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 isPowerSystemActive
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -709,13 +739,13 @@ export function Header() {
 
           {/* Section: Stories & Lore */}
           <div className="space-y-1 pt-2 border-t border-[var(--border-subtle)]">
-            <div className="px-3 pt-1 pb-1 text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] font-semibold">
+            <div className="px-3 pt-1 pb-1 text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] font-semibold">
               Stories &amp; Lore
             </div>
             <Link
               href="/side-stories"
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 pathname?.startsWith("/side-stories")
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -729,7 +759,7 @@ export function Header() {
             <Link
               href="/ifs"
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 pathname?.startsWith("/ifs")
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -743,7 +773,7 @@ export function Header() {
             <Link
               href="/twitter-short-stories"
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 pathname?.startsWith("/twitter-short-stories")
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -758,13 +788,13 @@ export function Header() {
 
           {/* Section: Project */}
           <div className="space-y-1 pt-2 border-t border-[var(--border-subtle)]">
-            <div className="px-3 pt-1 pb-1 text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] font-semibold">
+            <div className="px-3 pt-1 pb-1 text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] font-semibold">
               Project &amp; Guides
             </div>
             <Link
               href="/guide"
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 isGuideActive
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -778,7 +808,7 @@ export function Header() {
             <Link
               href="/about"
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 pathname === "/about"
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -792,7 +822,7 @@ export function Header() {
             <Link
               href="/contribute"
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 pathname === "/contribute"
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -807,7 +837,7 @@ export function Header() {
               <Link
                 href="/download"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                   pathname === "/download"
                     ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                     : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -821,7 +851,7 @@ export function Header() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)] transition-colors"
+              className="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)] transition-colors"
             >
               <span>GitHub Repository</span>
               <span className="text-xs font-mono text-[var(--text-muted)]">↗</span>
@@ -830,13 +860,13 @@ export function Header() {
 
           {/* Section: Admin & Profile */}
           <div className="space-y-1 pt-2 border-t border-[var(--border-subtle)]">
-            <div className="px-3 pt-1 pb-1 text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] font-semibold">
+            <div className="px-3 pt-1 pb-1 text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] font-semibold">
               Admin &amp; Profile
             </div>
             <Link
               href="/admin"
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 pathname?.startsWith("/admin")
                   ? "bg-[var(--bg-elevated)] text-[var(--accent)] font-semibold"
                   : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
@@ -884,7 +914,8 @@ export function Header() {
               <span className="text-xs font-mono text-[var(--accent)] font-semibold">Random Lore</span>
             </button>
           </div>
-        </div>
+        </nav>
+        </>
       )}
     </header>
   );

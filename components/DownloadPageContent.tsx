@@ -41,8 +41,9 @@ function getDetectedOs(): string {
   return "linux";
 }
 
-export function DownloadPageContent() {
+export function DownloadPageContent({ totalCount }: { totalCount?: number }) {
   const inApp = useIsApp();
+  const countLabel = totalCount && totalCount > 0 ? `${totalCount.toLocaleString()} ` : "thousands of ";
   const [releaseAssets, setReleaseAssets] = useState<Record<string, string>>({});
 
   const detectedOs = useSyncExternalStore(
@@ -191,7 +192,7 @@ export function DownloadPageContent() {
           Download Od-Lagna
         </h1>
         <p className="text-base sm:text-lg text-[var(--text-muted)] leading-relaxed">
-          Access the complete Re:Zero canon database offline anywhere. 4,100+ verified Q&amp;As,
+          Access the complete Re:Zero canon database offline anywhere. {countLabel}Q&amp;As,
           world chronology, side stories, and character profiles stored directly on your device.
         </p>
       </div>
@@ -260,7 +261,7 @@ export function DownloadPageContent() {
                     <h3 className="font-bold text-base text-[var(--text-main)] flex items-center gap-2">
                       <span>{p.name}</span>
                       {isDetected && (
-                        <span className="text-[10px] font-mono uppercase border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] px-1.5 py-0.2 rounded font-semibold">
+                        <span className="text-xs font-mono uppercase border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] px-1.5 py-0.2 rounded font-semibold">
                           Your OS
                         </span>
                       )}

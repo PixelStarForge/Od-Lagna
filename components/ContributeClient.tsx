@@ -78,7 +78,7 @@ function ContributorLinkPill({ link }: { link: ContributorLink }) {
       >
         <PlatformIcon platform={link.platform} />
         <span className="truncate max-w-[190px]">{label}</span>
-        <span className="text-[10px] opacity-75">↗</span>
+        <span className="text-xs opacity-75">↗</span>
       </a>
     );
   }

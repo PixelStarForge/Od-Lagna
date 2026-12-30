@@ -112,7 +112,7 @@ function PaginationNav({
               aria-current={currentPage === item ? "page" : undefined}
               className={`t-pager-btn w-8 h-8 rounded-lg text-xs font-mono font-semibold cursor-pointer shadow-2xs ${
                 currentPage === item
-                  ? "bg-[var(--accent)] text-white font-bold"
+                  ? "bg-[var(--accent-solid)] text-white font-bold"
                   : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
               }`}
             >
@@ -690,7 +690,7 @@ export function SavedClient({
                     onClick={() => setSearchQuery("")}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
                   >
-                    ✕
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                   </button>
                 )}
               </div>
@@ -702,7 +702,7 @@ export function SavedClient({
                   onClick={() => setTypeFilter("all")}
                   className={`flex items-center justify-center px-2 sm:px-3 py-1.5 rounded-md transition-colors cursor-pointer text-center ${
                     typeFilter === "all"
-                      ? "bg-[var(--accent)] text-white font-semibold shadow-2xs"
+                      ? "bg-[var(--accent-solid)] text-white font-semibold shadow-2xs"
                       : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
                   }`}
                 >
@@ -713,7 +713,7 @@ export function SavedClient({
                   onClick={() => setTypeFilter("qna")}
                   className={`flex items-center justify-center px-2 sm:px-3 py-1.5 rounded-md transition-colors cursor-pointer text-center ${
                     typeFilter === "qna"
-                      ? "bg-[var(--accent)] text-white font-semibold shadow-2xs"
+                      ? "bg-[var(--accent-solid)] text-white font-semibold shadow-2xs"
                       : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
                   }`}
                 >
@@ -724,7 +724,7 @@ export function SavedClient({
                   onClick={() => setTypeFilter("trivia")}
                   className={`flex items-center justify-center px-2 sm:px-3 py-1.5 rounded-md transition-colors cursor-pointer text-center ${
                     typeFilter === "trivia"
-                      ? "bg-[var(--accent)] text-white font-semibold shadow-2xs"
+                      ? "bg-[var(--accent-solid)] text-white font-semibold shadow-2xs"
                       : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
                   }`}
                 >
@@ -735,7 +735,7 @@ export function SavedClient({
                   onClick={() => setTypeFilter("twitter-story")}
                   className={`flex items-center justify-center px-2 sm:px-3 py-1.5 rounded-md transition-colors cursor-pointer text-center ${
                     typeFilter === "twitter-story"
-                      ? "bg-[var(--accent)] text-white font-semibold shadow-2xs"
+                      ? "bg-[var(--accent-solid)] text-white font-semibold shadow-2xs"
                       : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
                   }`}
                 >
@@ -886,7 +886,7 @@ export function SavedClient({
                 {selectedCharacters.length > 1 && (
                   <span
                     title={characterMatchMode === "all" ? "Matching all selected characters (AND)" : "Matching any selected character (OR)"}
-                    className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold"
+                    className="text-xs font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold"
                   >
                     Chars: {characterMatchMode.toUpperCase()}
                   </span>
@@ -914,7 +914,7 @@ export function SavedClient({
                 {selectedTopics.length > 1 && (
                   <span
                     title={topicMatchMode === "all" ? "Matching all selected topics (AND)" : "Matching any selected topic (OR)"}
-                    className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold"
+                    className="text-xs font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold"
                   >
                     Topics: {topicMatchMode.toUpperCase()}
                   </span>
@@ -934,7 +934,7 @@ export function SavedClient({
 
           {/* Results Count Header */}
           <div className="flex items-center justify-between text-xs sm:text-sm text-[var(--text-muted)] font-mono">
-            <span>
+            <span aria-live="polite" aria-atomic="true">
               Showing{" "}
               <strong className="text-[var(--text-main)]">
                 {filteredItems.length === 0

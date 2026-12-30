@@ -313,7 +313,7 @@ export function AnimeSearchModal({
                 ? `Search live-tweets in Episode ${currentEpisodeNumber} (keyword, character, topic)...`
                 : "Search all author live-tweets, lore, characters, or topics..."
             }
-            className="w-full bg-transparent text-sm sm:text-base text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none"
+            className="w-full bg-transparent text-base sm:text-sm text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none rounded focus-visible:ring-2 focus-visible:ring-[var(--ui-ring)]"
           />
 
           {query && (
@@ -323,7 +323,9 @@ export function AnimeSearchModal({
               onClick={() => setQuery("")}
               aria-label="Clear search"
             >
-              ✕
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
             </Button>
           )}
 

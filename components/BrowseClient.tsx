@@ -122,7 +122,7 @@ function PaginationNav({
               aria-current={currentPage === item ? "page" : undefined}
               className={`t-pager-btn w-8 h-8 rounded-lg text-xs font-mono font-semibold cursor-pointer shadow-2xs ${
                 currentPage === item
-                  ? "bg-[var(--accent)] text-white font-bold"
+                  ? "bg-[var(--accent-solid)] text-white font-bold"
                   : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
               }`}
             >
@@ -847,7 +847,7 @@ export function BrowseClient({
                 setCurrentPage(1);
               }}
               placeholder='Keyword, -exclude, "exact phrase"...'
-              className="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)]"
+              className="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--ui-ring)]"
             />
             {isAdvancedSearchOpen && (
               <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-2.5">
@@ -863,7 +863,7 @@ export function BrowseClient({
                       setCurrentPage(1);
                     }}
                     placeholder="e.g. magic, gate"
-                    className="w-full px-2.5 py-1.5 text-xs rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)]"
+                    className="w-full px-2.5 py-1.5 text-xs rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--ui-ring)]"
                   />
                 </div>
                 <div className="space-y-1">
@@ -878,7 +878,7 @@ export function BrowseClient({
                       setCurrentPage(1);
                     }}
                     placeholder="e.g. reinhard, anime"
-                    className="w-full px-2.5 py-1.5 text-xs rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)]"
+                    className="w-full px-2.5 py-1.5 text-xs rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--ui-ring)]"
                   />
                 </div>
                 <div className="space-y-1">
@@ -893,7 +893,7 @@ export function BrowseClient({
                       setCurrentPage(1);
                     }}
                     placeholder='e.g. "sword saint"'
-                    className="w-full px-2.5 py-1.5 text-xs rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)]"
+                    className="w-full px-2.5 py-1.5 text-xs rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--ui-ring)]"
                   />
                 </div>
               </div>
@@ -1002,7 +1002,7 @@ export function BrowseClient({
                 }}
                 className={`py-1.5 px-2 rounded-md text-center transition-colors cursor-pointer ${
                   verifiedFilter === "all"
-                    ? "bg-[var(--accent)] text-white font-bold"
+                    ? "bg-[var(--accent-solid)] text-white font-bold"
                     : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
                 }`}
               >
@@ -1020,7 +1020,10 @@ export function BrowseClient({
                     : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
                 }`}
               >
-                <span>✓</span> Verified
+                <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Verified</span>
               </button>
               <button
                 type="button"
@@ -1034,7 +1037,10 @@ export function BrowseClient({
                     : "text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
                 }`}
               >
-                <span>⚠</span> Unverified
+                <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                </svg>
+                <span>Unverified</span>
               </button>
             </div>
           </div>
@@ -1057,7 +1063,7 @@ export function BrowseClient({
         <div className="lg:col-span-3 space-y-6">
           {/* Controls Bar: Sort, Count & Active Filter Pills */}
           <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs sm:text-sm">
-            <div className="text-[var(--text-muted)] font-medium">
+            <div aria-live="polite" aria-atomic="true" className="text-[var(--text-muted)] font-medium">
               Showing{" "}
               <strong className="text-[var(--text-main)]">
                 {sortedEntries.length === 0
@@ -1156,7 +1162,7 @@ export function BrowseClient({
               {selectedCharacters.length > 1 && (
                 <span
                   title={characterMatchMode === "all" ? "Matches all selected characters" : "Matches any selected character"}
-                  className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold"
+                  className="text-xs font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold"
                 >
                   Chars: {characterMatchMode === "all" ? "Match All" : "Match Any"}
                 </span>
@@ -1183,7 +1189,7 @@ export function BrowseClient({
               {selectedTopics.length > 1 && (
                 <span
                   title={topicMatchMode === "all" ? "Matches all selected topics" : "Matches any selected topic"}
-                  className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold"
+                  className="text-xs font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold"
                 >
                   Topics: {topicMatchMode === "all" ? "Match All" : "Match Any"}
                 </span>
@@ -1265,11 +1271,14 @@ export function BrowseClient({
               {gatedSelectedIfRoutes.map((route) => (
                 <div
                   key={route.slug}
-                  className="p-4 rounded-xl border border-[var(--warning-border)] bg-[var(--warning-bg)] flex flex-wrap items-center justify-between gap-3"
+                  className="p-4 rounded-xl border border-[var(--unverified-border)] bg-[var(--unverified-bg)] flex flex-wrap items-center justify-between gap-3"
                 >
-                  <div className="flex items-center gap-2 text-xs sm:text-sm text-[var(--warning-text)]">
+                  <div className="flex items-center gap-2 text-xs sm:text-sm text-[var(--unverified-text)]">
+                    <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                    </svg>
                     <span>
-                      ⚠️ Spoilers for <strong>{route.name}</strong> are currently hidden by your spoiler filter. Individual cards below are masked.
+                      Spoilers for <strong>{route.name}</strong> are currently hidden by your spoiler filter. Individual cards below are masked.
                     </span>
                   </div>
                   <button

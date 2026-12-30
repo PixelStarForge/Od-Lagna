@@ -64,7 +64,7 @@ export function StoryDetailClient({
               <button
                 type="button"
                 onClick={() => openEditor({ type: "story", entry: story })}
-                className="px-3.5 py-2 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors text-xs sm:text-sm font-mono font-semibold cursor-pointer"
+                className="px-3.5 py-2 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white transition-colors text-xs sm:text-sm font-mono font-semibold cursor-pointer"
               >
                 Edit Story
               </button>

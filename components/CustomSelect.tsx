@@ -240,7 +240,7 @@ export function CustomSelect({
                   setHighlightedIndex(0);
                 }}
                 placeholder="Search options..."
-                className="w-full px-2.5 py-1.5 text-xs sm:text-sm rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
+                className="w-full px-2.5 py-1.5 text-base sm:text-sm rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-main)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--ui-ring)]"
               />
             </div>
           )}
@@ -255,7 +255,7 @@ export function CustomSelect({
               groupedOptions.map((grp, gIdx) => (
                 <div key={grp.group || `grp-${gIdx}`} className="py-0.5">
                   {grp.group && (
-                    <div className="px-3 py-1 text-xs font-mono uppercase tracking-wider font-bold text-[var(--text-muted)] bg-[var(--bg-canvas)]/60">
+                    <div className="px-3 py-1 text-xs font-mono uppercase tracking-wider font-bold text-[var(--text-muted)] bg-[var(--bg-elevated)]">
                       {grp.group}
                     </div>
                   )}

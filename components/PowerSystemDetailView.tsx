@@ -40,7 +40,7 @@ function SpoilerMaskButton({
       title={`Contains spoiler from ${arcMeta.name}. Click to reveal.`}
       className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 transition-colors cursor-pointer font-medium"
     >
-      <span>⚠️ Spoiler ({arcMeta.name.split(":")[0]})</span>
+      <span><svg className="w-3 h-3 inline shrink-0 mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>Spoiler ({arcMeta.name.split(":")[0]})</span>
       <span className="underline font-semibold">{label}</span>
     </button>
   );
@@ -181,7 +181,7 @@ export function PowerSystemDetailView({
       {isShielded ? (
         <Card className="p-8 sm:p-12 text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-bg)] border border-[var(--accent-border)] text-[var(--accent)] text-xs font-mono font-bold uppercase tracking-wider">
-            ⚠️ Spoiler Protection Active
+            <svg className="w-3 h-3 inline shrink-0 mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>Spoiler Protection Active
           </div>
           <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-main)]">
             This entry contains {entryArcMeta.name} spoilers
@@ -237,7 +237,7 @@ export function PowerSystemDetailView({
                   <button
                     type="button"
                     onClick={() => openEditor({ type: "power_system_entry", entry })}
-                    className="px-3 py-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white text-xs font-mono font-semibold transition-colors cursor-pointer shrink-0"
+                    className="px-3 py-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white text-xs font-mono font-semibold transition-colors cursor-pointer shrink-0"
                   >
                     Full Editor
                   </button>
@@ -324,7 +324,7 @@ export function PowerSystemDetailView({
                         setInlineError(null);
                         setEditingSummary(true);
                       }}
-                      className="px-2 py-0.5 rounded border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white text-[11px] font-mono font-semibold transition-colors cursor-pointer shrink-0"
+                      className="px-2 py-0.5 rounded border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white text-[11px] font-mono font-semibold transition-colors cursor-pointer shrink-0"
                     >
                       Edit Inline
                     </button>
@@ -498,7 +498,7 @@ export function PowerSystemDetailView({
                   <button
                     type="button"
                     onClick={() => openEditor({ type: "power_system_entry", entry })}
-                    className="px-2.5 py-1 rounded-md border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white text-xs font-mono font-semibold transition-colors cursor-pointer"
+                    className="px-2.5 py-1 rounded-md border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white text-xs font-mono font-semibold transition-colors cursor-pointer"
                   >
                     + Manage Sections
                   </button>
@@ -605,7 +605,7 @@ export function PowerSystemDetailView({
                                     setInlineSecArc(sec.arc);
                                     setInlineError(null);
                                   }}
-                                  className="px-2 py-0.5 rounded border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white text-[11px] font-mono font-semibold transition-colors cursor-pointer"
+                                  className="px-2 py-0.5 rounded border border-[var(--accent-border)] bg-[var(--accent-bg)] text-[var(--accent-text)] hover:bg-[var(--accent-solid)] hover:text-white text-[11px] font-mono font-semibold transition-colors cursor-pointer"
                                 >
                                   Edit Inline
                                 </button>
@@ -669,7 +669,14 @@ export function PowerSystemDetailView({
                         href={`/power-system/${rel.category}?id=${encodeURIComponent(rel.id)}`}
                         className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] hover:border-[var(--accent-border)] text-[var(--text-main)] transition-colors"
                       >
-                        <span>{relSpoiled ? `⚠️ ${rel.category} Spoiler` : rel.name}</span>
+                        <span className="inline-flex items-center gap-1">
+                          {relSpoiled && (
+                            <svg className="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                            </svg>
+                          )}
+                          {relSpoiled ? `${rel.category} Spoiler` : rel.name}
+                        </span>
                         <span className="text-[var(--accent)]">→</span>
                       </Link>
                     );
