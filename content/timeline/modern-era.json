@@ -6,7 +6,9 @@
     "approxStartDate": "~7 Years Ago",
     "duration": "1 Day",
     "location": "Frozen Elior Forest",
-    "characters": ["Emilia"],
+    "characters": [
+      "Emilia"
+    ],
     "topic": "Emilia Camp",
     "importance": 2,
     "description": "The Great Spirit of Fire (in feline form) awakens Emilia from nearly a century of frozen stasis, contracting with her as her guardian spirit.",
@@ -38,7 +40,10 @@
     "approxStartDate": "Day 0 (Present Day)",
     "duration": "Instantaneous",
     "location": "Royal Capital of Lugunica Market",
-    "characters": ["Natsuki Subaru", "Emilia"],
+    "characters": [
+      "Natsuki Subaru",
+      "Emilia"
+    ],
     "topic": "Return by Death",
     "importance": 1,
     "description": "Ordinary high schooler Natsuki Subaru is abruptly transported from a convenience store in Japan to Lugunica, quickly discovering his terrifying ability: Return by Death.",
@@ -54,7 +59,12 @@
     "approxStartDate": "Day 1",
     "duration": "Several Death Loops",
     "location": "Capital Slums Loot House",
-    "characters": ["Natsuki Subaru", "Emilia", "Elsa Granhiert", "Felt"],
+    "characters": [
+      "Natsuki Subaru",
+      "Emilia",
+      "Elsa Granhiert",
+      "Felt"
+    ],
     "topic": "Emilia Camp",
     "importance": 3,
     "description": "Subaru navigates multiple deadly loops to save Emilia from the Bowel Hunter Elsa Granhiert, aided at the final hour by the modern Sword Saint Reinhard.",
@@ -70,7 +80,10 @@
     "approxStartDate": "Week 2",
     "duration": "Several Death Loops",
     "location": "Roswaal Manor & Arlam Village Forest",
-    "characters": ["Natsuki Subaru", "Beatrice"],
+    "characters": [
+      "Natsuki Subaru",
+      "Beatrice"
+    ],
     "topic": "Mabeasts",
     "importance": 4,
     "description": "Subaru overcomes the cursed shaman bites of the Wolgarm puppy mabeasts, earns the deep trust of Rem and Ram, and secures his standing in the manor.",
@@ -86,7 +99,15 @@
     "approxStartDate": "Month 1",
     "duration": "1 Day",
     "location": "Lugunica Royal Throne Room",
-    "characters": ["Emilia", "Natsuki Subaru", "Crusch Karsten", "Priscilla Barielle", "Anastasia Hoshin", "Felt", "Reinhard van Astrea"],
+    "characters": [
+      "Emilia",
+      "Natsuki Subaru",
+      "Crusch Karsten",
+      "Priscilla Barielle",
+      "Anastasia Hoshin",
+      "Felt",
+      "Reinhard van Astrea"
+    ],
     "topic": "Royal Selection",
     "importance": 1,
     "description": "The five chosen candidates assemble before the Council of Wise Men. With the Dragon's insignia responding to each priestess, the contest for the royal crown of Lugunica officially commences.",
@@ -102,7 +123,12 @@
     "approxStartDate": "Month 2",
     "duration": "Several Days",
     "location": "Flugel's Tree (Lifaus Plains)",
-    "characters": ["Natsuki Subaru", "Wilhelm van Astrea", "Crusch Karsten", "Anastasia Hoshin"],
+    "characters": [
+      "Natsuki Subaru",
+      "Wilhelm van Astrea",
+      "Crusch Karsten",
+      "Anastasia Hoshin"
+    ],
     "topic": "Great Mabeasts",
     "importance": 1,
     "description": "Subaru orchestrates a joint crusade with Crusch and Anastasia, successfully felling the legendary White Whale and avenging Theresia van Astrea after fourteen years.",
@@ -118,11 +144,32 @@
     "approxStartDate": "Month 2 (End)",
     "duration": "1 Day",
     "location": "Mathers Domain Forest",
-    "characters": ["Natsuki Subaru", "Julius Juukulius", "Petelgeuse Romanee-Conti"],
+    "characters": [
+      "Natsuki Subaru",
+      "Julius Juukulius",
+      "Petelgeuse Romanee-Conti"
+    ],
     "topic": "Sin Archbishops",
     "importance": 2,
     "description": "Through an unprecedented union of Subaru's sight and Julius's spirit blade, Petelgeuse's Unseen Hands are cut down, ending the mad Sin Archbishop's reign of terror.",
     "image": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1200&q=80",
+    "images": [
+      {
+        "mediaId": "cb249124a3934c82",
+        "format": "webp",
+        "role": "diagram",
+        "width": 686,
+        "height": 386,
+        "dominantColor": "#ad815d",
+        "hasAlpha": false,
+        "creditName": null,
+        "creditUrl": null,
+        "sourceLabel": null,
+        "sourceUrl": null,
+        "sourceType": "official-anime",
+        "arc": "general"
+      }
+    ],
     "source": {
       "title": "Light Novel Volumes 8–9"
     }
@@ -134,7 +181,13 @@
     "approxStartDate": "Month 3",
     "duration": "Several Weeks",
     "location": "The Sanctuary (Cremaldy Forest)",
-    "characters": ["Natsuki Subaru", "Emilia", "Beatrice", "Garfiel Tinsel", "Echidna"],
+    "characters": [
+      "Natsuki Subaru",
+      "Emilia",
+      "Beatrice",
+      "Garfiel Tinsel",
+      "Echidna"
+    ],
     "topic": "Great Mabeasts",
     "importance": 2,
     "description": "Emilia passes the trials of the Tomb. Subaru contracts with Beatrice to vanquish the infinite swarm of the Great Rabbit into an alternate dimension, ending the 400-year barrier.",
@@ -150,7 +203,13 @@
     "approxStartDate": "One Year Later",
     "duration": "Several Days",
     "location": "Water Gate City Priestella",
-    "characters": ["Natsuki Subaru", "Emilia", "Garfiel Tinsel", "Julius Juukulius", "Capella Emerada Lugnica"],
+    "characters": [
+      "Natsuki Subaru",
+      "Emilia",
+      "Garfiel Tinsel",
+      "Julius Juukulius",
+      "Capella Emerada Lugnica"
+    ],
     "topic": "Sin Archbishops",
     "importance": 2,
     "description": "Four Sin Archbishops seize control of Priestella's control towers. A unified camp coalition defeats Greed (Regulus) and repels Wrath and Lust, though Gluttony exacts heavy casualties.",
@@ -166,11 +225,32 @@
     "approxStartDate": "One Year Later (Mid)",
     "duration": "Several Hours",
     "location": "Priestella City Hall",
-    "characters": ["Natsuki Subaru", "Emilia", "Garfiel Tinsel"],
+    "characters": [
+      "Natsuki Subaru",
+      "Emilia",
+      "Garfiel Tinsel"
+    ],
     "topic": "Emilia Camp",
     "importance": 3,
     "description": "Using the magic communication mirrors of Priestella, Subaru delivers an inspiring address to thousands of terrified refugees, banishing despair across all four quadrants.",
     "image": "https://images.unsplash.com/photo-1514890547357-a9ee288728e0?auto=format&fit=crop&w=1200&q=80",
+    "images": [
+      {
+        "mediaId": "f71d513ed7f25791",
+        "format": "webp",
+        "role": "banner",
+        "width": 1000,
+        "height": 558,
+        "dominantColor": "#aa7333",
+        "hasAlpha": false,
+        "creditName": null,
+        "creditUrl": null,
+        "sourceLabel": null,
+        "sourceUrl": null,
+        "sourceType": "official-ln",
+        "arc": "general"
+      }
+    ],
     "source": {
       "title": "Light Novel Volume 18"
     }
@@ -182,7 +262,12 @@
     "approxStartDate": "Month 14",
     "duration": "Several Weeks",
     "location": "Pleiades Watchtower & Hall of Memories",
-    "characters": ["Natsuki Subaru", "Emilia", "Beatrice", "Julius Juukulius"],
+    "characters": [
+      "Natsuki Subaru",
+      "Emilia",
+      "Beatrice",
+      "Julius Juukulius"
+    ],
     "topic": "Pleiades Watchtower",
     "importance": 2,
     "description": "Subaru and allies traverse the Augria Sand Dunes to conquer the Sage's Trials, encounter the scorpion guardian Shaula, and confront the Sin Archbishop of Gluttony.",
@@ -198,7 +283,10 @@
     "approxStartDate": "Month 15",
     "duration": "Ongoing Saga",
     "location": "Sacred Empire of Vollachia",
-    "characters": ["Natsuki Subaru", "Vincent Vollachia"],
+    "characters": [
+      "Natsuki Subaru",
+      "Vincent Vollachia"
+    ],
     "topic": "Vollachia Empire",
     "importance": 3,
     "description": "Subaru and Rem are teleported to southern Vollachia, fighting alongside Emperor Vincent against imperial usurpers and the resurrected dead army of Sphinx.",
